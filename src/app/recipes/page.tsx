@@ -8,11 +8,12 @@ import { PageHeader } from "@/components/layout/app-shell";
 import { Button } from "@/components/ui/button";
 import { Badge, Chip, EmptyState, Input } from "@/components/ui/primitives";
 import { checkRecipe } from "@/domain/filters";
+import { isHealthy } from "@/domain/healthy";
 import { dishCost, type CatalogIndex } from "@/domain/pricing";
 import type { MealType } from "@/domain/types";
 import { formatMoney } from "@/domain/units";
 import { MEAL_LABELS } from "@/lib/labels";
-import { cn } from "@/lib/utils";
+import { cn, plural } from "@/lib/utils";
 import { useApp } from "@/store/app-store";
 
 function RecipesView({ index }: { index: CatalogIndex }) {
@@ -25,6 +26,7 @@ function RecipesView({ index }: { index: CatalogIndex }) {
   const [onlySafe, setOnlySafe] = React.useState(true);
   const [quick, setQuick] = React.useState(false);
   const [mine, setMine] = React.useState(false);
+  const [pp, setPp] = React.useState(false);
 
   const list = React.useMemo(() => {
     const query = q.trim().toLowerCase();
@@ -34,16 +36,17 @@ function RecipesView({ index }: { index: CatalogIndex }) {
       .filter((r) => !onlyFav || favorites.includes(r.id))
       .filter((r) => !quick || r.timeMin <= 30)
       .filter((r) => !mine || r.custom)
+      .filter((r) => !pp || isHealthy(r, index.products))
       .map((r) => ({ r, check: checkRecipe(r, { ...settings, maxTime: null }, index.products) }))
       .filter((x) => !onlySafe || x.check.allowed)
       .sort((a, b) => Number(!!b.r.custom) - Number(!!a.r.custom) || a.r.name.localeCompare(b.r.name, "ru"));
-  }, [q, meal, onlyFav, quick, mine, onlySafe, index, favorites, settings]);
+  }, [q, meal, onlyFav, quick, mine, pp, onlySafe, index, favorites, settings]);
 
   return (
     <>
       <PageHeader
         title="Рецепты"
-        description={`${index.recipes.size} блюд с пошаговыми инструкциями`}
+        description={`${index.recipes.size} ${plural(index.recipes.size, "блюдо", "блюда", "блюд")} с пошаговыми инструкциями`}
         actions={
           <>
             <Button variant="outline" asChild>
@@ -79,6 +82,9 @@ function RecipesView({ index }: { index: CatalogIndex }) {
             </Chip>
           ))}
           <span className="mx-1 w-px shrink-0 bg-border" />
+          <Chip selected={pp} onClick={() => setPp((v) => !v)}>
+            🥦 Правильное питание
+          </Chip>
           <Chip selected={onlySafe} onClick={() => setOnlySafe((v) => !v)}>
             <ShieldCheck /> Под мои ограничения
           </Chip>
@@ -118,11 +124,10 @@ function RecipesView({ index }: { index: CatalogIndex }) {
                       </span>
                       <span className="tabular">≈ {formatMoney(cost)}/порц.</span>
                     </div>
-                    {r.custom && (
-                      <Badge tone="accent" className="mt-1.5">
-                        мой рецепт
-                      </Badge>
-                    )}
+                    <div className="mt-1.5 flex flex-wrap gap-1">
+                      {isHealthy(r, index.products) && <Badge tone="primary">ПП</Badge>}
+                      {r.custom && <Badge tone="accent">мой рецепт</Badge>}
+                    </div>
                     {!check.allowed && (
                       <Badge tone="danger" className="mt-1.5">
                         не подходит под ограничения

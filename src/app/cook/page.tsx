@@ -42,7 +42,7 @@ function CookView({ index }: { index: CatalogIndex }) {
   }, [mode, pantry, plan, shopping, index]);
 
   const suggestions = React.useMemo(() => {
-    const list = suggestFromStock(stock, { ...settings, maxTime: null }, index, servings, 0.5);
+    const list = suggestFromStock(stock, { ...settings, maxTime: null }, index, servings, 0);
     if (mode !== "leftovers") return list.slice(0, 18);
     // В режиме остатков — сначала блюда, которые используют именно остатки.
     return list
@@ -88,7 +88,7 @@ function CookView({ index }: { index: CatalogIndex }) {
               }
             />
           ) : suggestions.length === 0 ? (
-            <EmptyState icon={<ChefHat />} title="Подходящих блюд не нашлось" text="Добавьте ещё продуктов — нужно, чтобы было хотя бы половина ингредиентов блюда." />
+            <EmptyState icon={<ChefHat />} title="Подходящих блюд не нашлось" text="Ни одно блюдо из каталога не использует эти продукты с учётом ваших аллергий и ограничений. Добавьте другие продукты." />
           ) : (
             <ul className="grid gap-3 sm:grid-cols-2">
               {suggestions.map((s) => (

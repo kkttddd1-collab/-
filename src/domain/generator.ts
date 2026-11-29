@@ -2,6 +2,7 @@ import { computeNeeds } from "./aggregate";
 import { basketTotals, buildBasket } from "./basket";
 import { checkRecipe, matchesText } from "./filters";
 import { dishCost, type CatalogIndex } from "./pricing";
+import { isHealthy } from "./healthy";
 import { effectiveBudget, familyServings } from "./scaling";
 import type { MealType, MenuPlan, PantryItem, PlanDay, PlanEntry, PlannerSettings, Recipe } from "./types";
 import { formatMoney } from "./units";
@@ -19,6 +20,8 @@ export interface Candidate {
   overrides: Record<string, string>;
   /** Ориентировочная стоимость 1 порции. */
   costPerServing: number;
+  /** Блюдо правильного питания. */
+  healthy: boolean;
 }
 
 /** Детерминированный генератор случайных чисел (mulberry32). */
@@ -46,7 +49,7 @@ export function candidatesFor(mealType: MealType, s: PlannerSettings, index: Cat
     if (!recipe.mealTypes.includes(mealType)) continue;
     const check = checkRecipe(recipe, s, index.products);
     if (!check.allowed) continue;
-    out.push({ recipe, overrides: check.overrides, costPerServing: dishCost(index, recipe, 1, s.storeIds, check.overrides) });
+    out.push({ recipe, overrides: check.overrides, costPerServing: dishCost(index, recipe, 1, s.storeIds, check.overrides), healthy: isHealthy(recipe, index.products) });
   }
   return out;
 }
@@ -59,15 +62,16 @@ interface Weights {
   variety: number;
   protein: number;
   pantry: number;
+  healthy: number;
 }
 
 function weights(s: PlannerSettings): Weights {
   const w: Weights =
     s.mode === "economy"
-      ? { cost: 3, time: 0.3, like: 1, reuse: 1.6, variety: 1, protein: 0.3, pantry: 1.5 }
+      ? { cost: 3, time: 0.3, like: 1, reuse: 1.6, variety: 1, protein: 0.3, pantry: 1.5, healthy: 0.4 }
       : s.mode === "quick"
-        ? { cost: 0.7, time: 3, like: 1, reuse: 1, variety: 1, protein: 0.4, pantry: 1 }
-        : { cost: 1, time: 0.4, like: 1.3, reuse: 1, variety: 2, protein: 0.8, pantry: 1 };
+        ? { cost: 0.7, time: 3, like: 1, reuse: 1, variety: 1, protein: 0.4, pantry: 1, healthy: 0.4 }
+        : { cost: 1, time: 0.4, like: 1.3, reuse: 1, variety: 2, protein: 0.8, pantry: 1, healthy: 1.4 };
   if (s.minimizeTime) w.time += 2;
   return w;
 }
@@ -127,7 +131,8 @@ function scoreCandidate(
     w.like * fav +
     w.reuse * (reused / n) +
     w.pantry * (inPantry / n) +
-    w.protein * proteinScore -
+    w.protein * proteinScore +
+    w.healthy * (c.healthy ? 1 : 0) -
     w.variety * varietyPenalty +
     random() * 0.6
   );

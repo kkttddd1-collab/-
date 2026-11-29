@@ -52,3 +52,37 @@ describe("Список «Докупить»", () => {
     expect(r.list.length).toBe(list.length - 1);
   });
 });
+
+import { buildDemoCatalog } from "@/data/catalog";
+import { DEFAULT_SETTINGS, INITIAL_SETTINGS } from "@/domain/defaults";
+import { generatePlan } from "@/domain/generator";
+import { isHealthy } from "@/domain/healthy";
+import { CatalogIndex } from "@/domain/pricing";
+import { suggestFromStock } from "@/domain/suggestions";
+
+describe("Подбор блюд из запасов", () => {
+  const index = new CatalogIndex(buildDemoCatalog());
+  it("находит блюда, даже если способы готовки не выбраны", () => {
+    const stock = new Map([["minced_turkey", 500], ["potato", 1000]]);
+    const res = suggestFromStock(stock, INITIAL_SETTINGS, index, 2);
+    expect(res.length).toBeGreaterThan(2);
+    expect(res.some((r) => r.recipe.ingredients.some((i) => i.productId === "minced_turkey"))).toBe(true);
+    expect(res[0].coverage).toBeGreaterThanOrEqual(res[res.length - 1].coverage);
+  });
+});
+
+describe("Правильное питание", () => {
+  const index = new CatalogIndex(buildDemoCatalog());
+  it("в каталоге много блюд ПП, а колбасные и жирные не считаются", () => {
+    const all = [...index.recipes.values()];
+    expect(all.filter((r) => isHealthy(r, index.products)).length).toBeGreaterThan(50);
+    expect(isHealthy(index.recipes.get("cabbage_sausages")!, index.products)).toBe(false);
+    expect(isHealthy(index.recipes.get("cod_placeholder") ?? index.recipes.get("baked_cod_vegetables")!, index.products)).toBe(true);
+  });
+  it("сбалансированное меню состоит в основном из блюд ПП", () => {
+    const plan = generatePlan({ ...DEFAULT_SETTINGS, mode: "balanced", budget: 20000, days: 7 }, index, { seed: 4 });
+    const entries = plan.days.flatMap((d) => d.entries);
+    const pp = entries.filter((e) => isHealthy(index.recipes.get(e.recipeId)!, index.products)).length;
+    expect(pp / entries.length).toBeGreaterThan(0.6);
+  });
+});

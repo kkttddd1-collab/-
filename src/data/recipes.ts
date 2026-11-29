@@ -1,4 +1,5 @@
 import type { CookMethod, Equipment, MealType, Recipe } from "@/domain/types";
+import { PP_RECIPES } from "./recipes-pp";
 
 /**
  * Каталог рецептов. Количество ингредиентов указано НА 1 ПОРЦИЮ.
@@ -42,7 +43,7 @@ const L: MealType[] = ["lunch"];
 const LD: MealType[] = ["lunch", "dinner"];
 const S: MealType[] = ["snack"];
 
-export const RECIPES: Recipe[] = [
+const BASE_RECIPES: Recipe[] = [
   // ───── Завтраки ─────
   R("omelet", "Омлет на молоке", "🍳", B, 10, ["pan"], [280, 17, 21, 4], "eggs:2,milk:40,butter:5", [
     "Взбейте яйца с молоком и щепоткой соли до однородности.",
@@ -455,3 +456,6 @@ export const RECIPES: Recipe[] = [
     "Подавайте с нарезанным огурцом.",
   ]),
 ];
+
+/** Весь каталог: базовые рецепты + рецепты правильного питания. */
+export const RECIPES: Recipe[] = [...BASE_RECIPES, ...PP_RECIPES];

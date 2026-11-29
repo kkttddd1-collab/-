@@ -24,7 +24,7 @@ export function suggestFromStock(
   s: PlannerSettings,
   index: CatalogIndex,
   servings: number,
-  minCoverage = 0.5,
+  minCoverage = 0,
 ): CookSuggestion[] {
   const out: CookSuggestion[] = [];
   for (const recipe of index.recipes.values()) {

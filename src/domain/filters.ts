@@ -85,7 +85,8 @@ export function checkRecipe(recipe: Recipe, s: PlannerSettings, products: Map<st
 
   if (s.diet.lowFat && recipe.fat > LOW_FAT_LIMIT) reasons.push({ kind: "diet", rule: "lowFat" });
   if (s.diet.lowCarb && recipe.carbs > LOW_CARB_LIMIT) reasons.push({ kind: "diet", rule: "lowCarb" });
-  if (!recipe.methods.some((m) => s.methods.includes(m))) reasons.push({ kind: "method" });
+  // Пустой список способов = «не ограничивать» (при составлении меню сайт требует выбрать способы отдельно).
+  if (s.methods.length > 0 && !recipe.methods.some((m) => s.methods.includes(m))) reasons.push({ kind: "method" });
   if ((recipe.equipment ?? []).some((e) => !s.equipment.includes(e))) reasons.push({ kind: "equipment" });
   if (s.maxTime !== null && recipe.timeMin > s.maxTime) reasons.push({ kind: "time" });
 
