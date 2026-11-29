@@ -14,7 +14,7 @@ import { MenuHistory } from "@/components/profile/history";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card-section";
 import { Badge, Input, Label, Segmented } from "@/components/ui/primitives";
-import { DEFAULT_SETTINGS } from "@/domain/defaults";
+import { INITIAL_SETTINGS } from "@/domain/defaults";
 import type { CatalogIndex } from "@/domain/pricing";
 import { ALLERGEN_LABELS, DIET_LABELS, MODE_LABELS } from "@/lib/labels";
 import { EMPTY_SHOPPING, useApp } from "@/store/app-store";
@@ -56,7 +56,7 @@ function AccountCard() {
           await signOut({ redirect: false });
           // Не оставляем личные данные в браузере после выхода.
           useApp.setState({
-            settings: DEFAULT_SETTINGS,
+            settings: INITIAL_SETTINGS,
             plan: null,
             shopping: EMPTY_SHOPPING,
             pantry: [],

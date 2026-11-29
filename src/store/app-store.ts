@@ -2,7 +2,7 @@
 
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
-import { DEFAULT_SETTINGS } from "@/domain/defaults";
+import { INITIAL_SETTINGS } from "@/domain/defaults";
 import type { MenuPlan, PantryItem, PlannerSettings, Recipe, ShopCategory, Store, StorePrice } from "@/domain/types";
 import type { UserData } from "@/lib/schemas";
 import { addManualToBuyList, addRecipeToBuyList, moveBoughtToPantry, type BuyItem, type RecipeNeedRow } from "@/domain/pantry-check";
@@ -108,7 +108,7 @@ export const useApp = create<AppState>()(
   persist(
     (set, get) => ({
       hydrated: false,
-      settings: DEFAULT_SETTINGS,
+      settings: INITIAL_SETTINGS,
       plan: null,
       shopping: EMPTY_SHOPPING,
       pantry: [],
@@ -123,7 +123,7 @@ export const useApp = create<AppState>()(
       dirtyAt: 0,
 
       setSettings: (patch) => set((s) => ({ settings: { ...s.settings, ...patch }, ...touch() })),
-      resetSettings: () => set({ settings: DEFAULT_SETTINGS, ...touch() }),
+      resetSettings: () => set({ settings: INITIAL_SETTINGS, ...touch() }),
       setPlan: (plan, opts) => set((s) => ({ plan, shopping: opts?.keepShopping ? s.shopping : EMPTY_SHOPPING })),
       updatePlan: (fn) => set((s) => (s.plan ? { plan: fn(s.plan) } : {})),
       setShopping: (fn) => set((s) => ({ shopping: fn(s.shopping) })),
@@ -210,7 +210,7 @@ export const useApp = create<AppState>()(
       },
       applyUserData: (d) =>
         set({
-          settings: { ...DEFAULT_SETTINGS, ...d.settings } as PlannerSettings,
+          settings: { ...INITIAL_SETTINGS, ...d.settings } as PlannerSettings,
           family: d.family,
           pantry: d.pantry,
           buyList: d.buyList ?? [],

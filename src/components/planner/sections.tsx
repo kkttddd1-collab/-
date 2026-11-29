@@ -274,7 +274,8 @@ export function RestrictionsSection({ s, set }: SectionProps) {
 export function CookingSection({ s, set, errors }: SectionProps) {
   return (
     <Card icon={<Clock />} title="Готовка" id="cooking">
-      <Label>Доступные способы приготовления</Label>
+      <Label>Чем вы готовите</Label>
+      <p className="text-xs text-muted-foreground">Отметьте доступные способы — меню подберётся только из них.</p>
       <div className="mt-2 flex flex-wrap gap-2">
         {(Object.keys(METHOD_LABELS) as CookMethod[]).map((m) => (
           <Chip key={m} selected={s.methods.includes(m)} onClick={() => set({ methods: toggle(s.methods, m) })}>
@@ -284,6 +285,7 @@ export function CookingSection({ s, set, errors }: SectionProps) {
       </div>
       <FieldError>{errors.methods}</FieldError>
       <Label className="mt-4 block">Кухонная техника</Label>
+      <p className="text-xs text-muted-foreground">Блюда, для которых нужна неотмеченная техника, в меню не попадут.</p>
       <div className="mt-2 flex flex-wrap gap-2">
         {(Object.keys(EQUIPMENT_LABELS) as Equipment[]).map((m) => (
           <Chip key={m} selected={s.equipment.includes(m)} onClick={() => set({ equipment: toggle(s.equipment, m) })}>

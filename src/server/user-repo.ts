@@ -1,6 +1,6 @@
 import "server-only";
 import type { Prisma } from "@prisma/client";
-import { DEFAULT_SETTINGS } from "@/domain/defaults";
+import { INITIAL_SETTINGS } from "@/domain/defaults";
 import type { CookMethod, Equipment, MealType, PlannerSettings } from "@/domain/types";
 import { z } from "zod";
 import { buyItemSchema, logoSchema, settingsSchema, type UserData } from "@/lib/schemas";
@@ -32,8 +32,8 @@ export async function loadUserData(userId: string): Promise<UserData> {
     prisma.recipe.findMany({ where: { userId }, include: { ingredients: { orderBy: { position: "asc" } } } }),
   ]);
 
-  const parsed = settingsSchema.safeParse({ ...DEFAULT_SETTINGS, ...((profile?.settings as object) ?? {}) });
-  const settings: PlannerSettings = parsed.success ? (parsed.data as PlannerSettings) : DEFAULT_SETTINGS;
+  const parsed = settingsSchema.safeParse({ ...INITIAL_SETTINGS, ...((profile?.settings as object) ?? {}) });
+  const settings: PlannerSettings = parsed.success ? (parsed.data as PlannerSettings) : INITIAL_SETTINGS;
   // Предпочтения хранятся нормализованно — собираем их обратно в настройки.
   settings.preferences = Object.fromEntries(prefs.map((p) => [p.productId, p.preference]));
   const storeIdMap = (id: string) => (id.includes("__") ? unns(id) : id);
