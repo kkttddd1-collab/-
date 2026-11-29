@@ -10,6 +10,8 @@ const inter = Inter({ subsets: ["latin", "cyrillic"], variable: "--font-inter", 
 export const metadata: Metadata = {
   title: { default: "Умная продуктовая корзина", template: "%s · Умная корзина" },
   description: "Меню на неделю под ваш бюджет и точный список покупок с расчётом стоимости.",
+  applicationName: "Умная корзина",
+  appleWebApp: { capable: true, title: "Умная корзина", statusBarStyle: "default" },
 };
 
 export const viewport: Viewport = {
