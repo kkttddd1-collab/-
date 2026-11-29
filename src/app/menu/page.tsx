@@ -76,7 +76,7 @@ function MenuView({ index, plan }: { index: CatalogIndex; plan: MenuPlan }) {
 
       <BudgetSummary plan={plan} view={view} />
 
-      <div className="sticky top-[57px] z-20 -mx-4 mt-5 bg-background/95 px-4 py-2 backdrop-blur lg:top-0 lg:mx-0 lg:px-0">
+      <div className="sticky top-[101px] z-20 -mx-4 mt-5 bg-background/95 px-4 py-2 backdrop-blur lg:top-[65px] lg:mx-0 lg:px-0">
         <div className="flex gap-2 overflow-x-auto scrollbar-none" role="tablist" aria-label="Дни">
           {plan.days.map((d) => {
             const t = dayTitle(d.index);
