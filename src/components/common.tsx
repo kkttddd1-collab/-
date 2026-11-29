@@ -36,7 +36,7 @@ export function RecipeImage({ recipe, className, size = "md" }: { recipe: Pick<R
   const emojiSize = { sm: "text-2xl", md: "text-5xl", lg: "text-7xl" }[size];
   if (recipe.imageUrl && !failed) {
     // eslint-disable-next-line @next/next/no-img-element
-    return <img src={recipe.imageUrl} alt={recipe.name} onError={() => setFailed(true)} className={cn("object-cover", className)} loading="lazy" />;
+    return <img src={recipe.imageUrl} alt={recipe.name} onError={() => setFailed(true)} referrerPolicy="no-referrer" className={cn("object-cover", className)} loading="lazy" />;
   }
   return (
     <div role="img" aria-label={recipe.name} className={cn("grid place-items-center bg-gradient-to-br", GRADIENTS[hashIdx(recipe.id, GRADIENTS.length)], className)}>

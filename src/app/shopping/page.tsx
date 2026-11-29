@@ -1,11 +1,13 @@
 "use client";
 
-import { Archive, ListChecks, Lightbulb, Pencil, Plus, RotateCcw, Sparkles, Trash2, Undo2 } from "lucide-react";
+import { Archive, FileSpreadsheet, ListChecks, Printer, Lightbulb, Pencil, Plus, RotateCcw, Sparkles, Trash2, Undo2 } from "lucide-react";
 import Link from "next/link";
 import * as React from "react";
 import { toast } from "sonner";
 import { DemoPricesNote, StoreDot, WithCatalog } from "@/components/common";
 import { PageHeader } from "@/components/layout/app-shell";
+import { buildExportData } from "@/lib/export-data";
+import { downloadExcel } from "@/lib/export-excel";
 import { BudgetSummary } from "@/components/menu/budget-summary";
 import { ItemDialog } from "@/components/shopping/item-dialog";
 import { ManualItemDialog } from "@/components/shopping/manual-item-dialog";
@@ -160,6 +162,19 @@ function ShoppingView({ index, plan }: { index: CatalogIndex; plan: MenuPlan }) 
           <>
             <Button variant="outline" onClick={() => setAdding(true)}>
               <Plus /> Добавить вручную
+            </Button>
+            <Button
+              variant="outline"
+              onClick={() =>
+                downloadExcel(buildExportData(index, plan, pantry, shopping), "Цены ориентировочные (демонстрационные или введённые вручную)").catch(() => toast.error("Не удалось создать Excel"))
+              }
+            >
+              <FileSpreadsheet /> Excel
+            </Button>
+            <Button variant="outline" asChild>
+              <Link href="/print">
+                <Printer /> Печать / PDF
+              </Link>
             </Button>
             <Button variant="outline" asChild>
               <Link href="/stores">Сравнить магазины</Link>

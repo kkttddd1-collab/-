@@ -1,6 +1,6 @@
 "use client";
 
-import { ChefHat, Clock, Flame, Heart, Plus, Search, ShieldCheck } from "lucide-react";
+import { ChefHat, Clock, Flame, Heart, Link2, Plus, Search, ShieldCheck } from "lucide-react";
 import Link from "next/link";
 import * as React from "react";
 import { RecipeImage, WithCatalog } from "@/components/common";
@@ -49,6 +49,11 @@ function RecipesView({ index }: { index: CatalogIndex }) {
             <Button variant="outline" asChild>
               <Link href="/cook">
                 <ChefHat /> Что приготовить сегодня?
+              </Link>
+            </Button>
+            <Button variant="outline" asChild>
+              <Link href="/recipes/import">
+                <Link2 /> Импорт по ссылке
               </Link>
             </Button>
             <Button asChild>

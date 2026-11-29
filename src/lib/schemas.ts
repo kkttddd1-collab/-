@@ -66,6 +66,7 @@ export const recipeSchema = z.object({
   id: z.string().regex(/^custom_[a-z0-9_]{3,60}$/),
   name: shortText,
   emoji: z.string().max(8),
+  imageUrl: z.string().url().max(2000).regex(/^https?:\/\//).optional(),
   mealTypes: z.array(z.enum(MEALS)).min(1),
   timeMin: z.number().int().min(1).max(600),
   methods: z.array(z.enum(METHODS)).min(1),

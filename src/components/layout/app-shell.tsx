@@ -93,7 +93,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   return (
     <div className="min-h-dvh lg:flex">
       {/* Боковая навигация (компьютер) */}
-      <aside className="hidden lg:flex lg:w-64 lg:shrink-0 lg:flex-col lg:gap-6 lg:border-r lg:bg-card lg:px-4 lg:py-6 lg:sticky lg:top-0 lg:h-dvh">
+      <aside className="print:!hidden hidden lg:flex lg:w-64 lg:shrink-0 lg:flex-col lg:gap-6 lg:border-r lg:bg-card lg:px-4 lg:py-6 lg:sticky lg:top-0 lg:h-dvh">
         <div className="px-2">
           <Logo />
         </div>
@@ -125,16 +125,16 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
       <div className="flex min-w-0 flex-1 flex-col">
         {/* Шапка (смартфон/планшет) */}
-        <header className="sticky top-0 z-30 flex items-center justify-between border-b bg-card/90 px-4 py-2.5 backdrop-blur lg:hidden">
+        <header className="print:hidden sticky top-0 z-30 flex items-center justify-between border-b bg-card/90 px-4 py-2.5 backdrop-blur lg:hidden">
           <Logo />
           <ThemeToggle className="px-2" />
         </header>
 
-        <main className="mx-auto w-full max-w-6xl flex-1 px-4 pt-4 pb-28 sm:px-6 lg:px-10 lg:pt-8 lg:pb-12">{children}</main>
+        <main className="mx-auto w-full max-w-6xl flex-1 px-4 pt-4 pb-28 print:max-w-none print:p-0 sm:px-6 lg:px-10 lg:pt-8 lg:pb-12">{children}</main>
       </div>
 
       {/* Нижняя навигация (смартфон/планшет) */}
-      <nav className="fixed inset-x-0 bottom-0 z-40 border-t bg-card/95 backdrop-blur pb-safe lg:hidden" aria-label="Навигация">
+      <nav className="print:hidden fixed inset-x-0 bottom-0 z-40 border-t bg-card/95 backdrop-blur pb-safe lg:hidden" aria-label="Навигация">
         <div className="mx-auto grid max-w-lg grid-cols-5">
           {bottom.map((n) => {
             const active = isActive(path, n.href);

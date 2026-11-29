@@ -1,0 +1,115 @@
+/** Разбор рецепта из разметки schema.org/Recipe (JSON-LD), которую публикуют большинство кулинарных сайтов. */
+
+export interface ImportedRecipe {
+  name: string;
+  imageUrl?: string;
+  timeMin: number;
+  servings: number;
+  kcal: number;
+  protein: number;
+  fat: number;
+  carbs: number;
+  ingredients: string[];
+  steps: string[];
+  sourceUrl: string;
+}
+
+type Json = unknown;
+const asArray = <T,>(v: T | T[] | undefined | null): T[] => (v === undefined || v === null ? [] : Array.isArray(v) ? v : [v]);
+const str = (v: Json): string => (typeof v === "string" ? v : typeof v === "number" ? String(v) : "");
+
+function decode(s: string): string {
+  return s
+    .replace(/&nbsp;/g, " ")
+    .replace(/&amp;/g, "&")
+    .replace(/&quot;/g, '"')
+    .replace(/&#0?39;|&apos;/g, "'")
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .replace(/&#(\d+);/g, (_, n) => String.fromCharCode(Number(n)))
+    .replace(/<[^>]+>/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+/** ISO 8601: PT1H30M → 90. */
+export function parseDuration(v: Json): number {
+  const m = str(v).match(/^P(?:\d+D)?T?(?:(\d+)H)?(?:(\d+)M)?/i);
+  if (!m) return 0;
+  return Number(m[1] ?? 0) * 60 + Number(m[2] ?? 0);
+}
+
+const firstNumber = (v: Json): number => {
+  const m = str(Array.isArray(v) ? v[0] : v).replace(",", ".").match(/\d+(?:\.\d+)?/);
+  return m ? Number(m[0]) : 0;
+};
+
+function steps(v: Json): string[] {
+  const out: string[] = [];
+  const walk = (x: Json) => {
+    if (typeof x === "string") {
+      // Иногда все шаги — одной строкой с переводами строк.
+      for (const line of decode(x.replace(/<br\s*\/?>|<\/p>|\n/gi, "\n")).split(/\n+/)) if (line.trim()) out.push(line.trim());
+    } else if (Array.isArray(x)) x.forEach(walk);
+    else if (x && typeof x === "object") {
+      const o = x as Record<string, Json>;
+      if (o.itemListElement) walk(o.itemListElement);
+      else if (o.text) walk(o.text);
+      else if (o.name) walk(o.name);
+    }
+  };
+  walk(v);
+  return out.slice(0, 40);
+}
+
+function image(v: Json): string | undefined {
+  const first = asArray(v)[0];
+  if (typeof first === "string") return first;
+  if (first && typeof first === "object") return str((first as Record<string, Json>).url) || undefined;
+  return undefined;
+}
+
+function isRecipe(o: Json): o is Record<string, Json> {
+  if (!o || typeof o !== "object") return false;
+  return asArray((o as Record<string, Json>)["@type"]).map(str).some((t) => t.toLowerCase() === "recipe");
+}
+
+export function extractRecipe(html: string, sourceUrl: string): ImportedRecipe | null {
+  const blocks = [...html.matchAll(/<script[^>]*type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi)].map((m) => m[1]);
+  const nodes: Json[] = [];
+  const flatten = (x: Json) => {
+    if (Array.isArray(x)) x.forEach(flatten);
+    else if (x && typeof x === "object") {
+      nodes.push(x);
+      flatten((x as Record<string, Json>)["@graph"]);
+    }
+  };
+  for (const b of blocks) {
+    try {
+      flatten(JSON.parse(b.trim()));
+    } catch {
+      /* пропускаем битый блок */
+    }
+  }
+  const r = nodes.find(isRecipe);
+  if (!r) return null;
+  const nutrition = (r.nutrition ?? {}) as Record<string, Json>;
+  const ingredients = asArray(r.recipeIngredient as Json).map((x) => decode(str(x))).filter(Boolean);
+  if (!ingredients.length) return null;
+  const servings = firstNumber(r.recipeYield as Json) || 1;
+  const total = parseDuration(r.totalTime) || parseDuration(r.cookTime) + parseDuration(r.prepTime);
+  // КБЖУ в разметке обычно указаны на порцию.
+  return {
+    name: decode(str(r.name)) || "Рецепт",
+    imageUrl: image(r.image as Json),
+    timeMin: Math.min(600, Math.max(1, total || 30)),
+    servings: Math.min(50, Math.max(1, servings)),
+    kcal: firstNumber(nutrition.calories),
+    protein: firstNumber(nutrition.proteinContent),
+    fat: firstNumber(nutrition.fatContent),
+    carbs: firstNumber(nutrition.carbohydrateContent),
+    ingredients: ingredients.slice(0, 40),
+    steps: steps(r.recipeInstructions as Json),
+    sourceUrl,
+  };
+}

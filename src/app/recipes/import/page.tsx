@@ -1,0 +1,214 @@
+"use client";
+
+import { AlertTriangle, ArrowLeft, CheckCircle2, Link2, Loader2 } from "lucide-react";
+import { useRouter } from "next/navigation";
+import * as React from "react";
+import { toast } from "sonner";
+import { RecipeImage, WithCatalog } from "@/components/common";
+import { PageHeader } from "@/components/layout/app-shell";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card-section";
+import { Chip, Input, Select } from "@/components/ui/primitives";
+import { matchProduct, parseIngredientLine, toProductUnit } from "@/domain/ingredient-parse";
+import type { CatalogIndex } from "@/domain/pricing";
+import type { CookMethod, MealType, Recipe } from "@/domain/types";
+import { unitShort } from "@/domain/units";
+import type { ImportedRecipe } from "@/lib/recipe-jsonld";
+import { MEAL_LABELS, METHOD_LABELS } from "@/lib/labels";
+import { recipeSchema } from "@/lib/schemas";
+import { randomId } from "@/lib/utils";
+import { useApp } from "@/store/app-store";
+
+interface Row {
+  raw: string;
+  productId: string;
+  /** Общее количество на весь рецепт, в единицах продукта. */
+  total: string;
+  confidence: number;
+}
+
+function ImportForm({ index }: { index: CatalogIndex }) {
+  const router = useRouter();
+  const saveRecipe = useApp((s) => s.saveRecipe);
+  const [url, setUrl] = React.useState("");
+  const [busy, setBusy] = React.useState(false);
+  const [error, setError] = React.useState<string>();
+  const [draft, setDraft] = React.useState<ImportedRecipe | null>(null);
+  const [rows, setRows] = React.useState<Row[]>([]);
+  const [meals, setMeals] = React.useState<MealType[]>(["lunch", "dinner"]);
+  const [methods, setMethods] = React.useState<CookMethod[]>(["pan"]);
+  const [servings, setServings] = React.useState("2");
+  const products = React.useMemo(() => [...index.products.values()].sort((a, b) => a.name.localeCompare(b.name, "ru")), [index]);
+
+  const load = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setError(undefined);
+    setDraft(null);
+    setBusy(true);
+    try {
+      const r = await fetch("/api/recipes/import", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ url }) });
+      const body = await r.json().catch(() => null);
+      if (!r.ok) throw new Error(body?.error ?? "Не удалось импортировать");
+      const d = body as ImportedRecipe;
+      setDraft(d);
+      setServings(String(d.servings));
+      setRows(
+        d.ingredients.map((line) => {
+          const p = parseIngredientLine(line);
+          if (p.skip) return { raw: line, productId: "", total: "", confidence: 1 };
+          const m = matchProduct(p.name, products);
+          const product = m.productId ? index.products.get(m.productId) : undefined;
+          const qty = product ? toProductUnit(p, product) : null;
+          return { raw: line, productId: m.productId ?? "", total: qty !== null ? String(Math.round(qty * 10) / 10) : "", confidence: m.confidence };
+        }),
+      );
+    } catch (err) {
+      setError((err as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const save = () => {
+    if (!draft) return;
+    const n = Math.max(1, Number(servings.replace(",", ".")) || 1);
+    const ingredients = rows
+      .filter((r) => r.productId && Number(r.total.replace(",", ".")) > 0)
+      .map((r) => ({ productId: r.productId, amount: Math.round((Number(r.total.replace(",", ".")) / n) * 100) / 100 }));
+    const merged = Object.values(
+      ingredients.reduce<Record<string, { productId: string; amount: number }>>((acc, i) => {
+        acc[i.productId] = { productId: i.productId, amount: (acc[i.productId]?.amount ?? 0) + i.amount };
+        return acc;
+      }, {}),
+    );
+    const recipe: Recipe = {
+      id: randomId("custom").toLowerCase().replace(/[^a-z0-9_]/g, ""),
+      name: draft.name.slice(0, 80),
+      emoji: "🍽️",
+      imageUrl: draft.imageUrl && /^https?:\/\//.test(draft.imageUrl) ? draft.imageUrl : undefined,
+      mealTypes: meals,
+      timeMin: draft.timeMin,
+      methods,
+      kcal: draft.kcal,
+      protein: draft.protein,
+      fat: draft.fat,
+      carbs: draft.carbs,
+      ingredients: merged,
+      steps: draft.steps,
+      custom: true,
+    };
+    const r = recipeSchema.safeParse(recipe);
+    if (!r.success) return toast.error(merged.length ? "Проверьте данные рецепта" : "Сопоставьте хотя бы один ингредиент с продуктом из каталога");
+    saveRecipe(recipe);
+    toast.success("Рецепт сохранён — его можно добавить в меню");
+    router.push(`/recipes/${recipe.id}`);
+  };
+
+  const toggle = <T,>(l: T[], v: T) => (l.includes(v) ? l.filter((x) => x !== v) : [...l, v]);
+  const unmatched = rows.filter((r) => !r.productId).length;
+
+  return (
+    <div className="mx-auto max-w-3xl space-y-4">
+      <Button type="button" variant="ghost" size="sm" onClick={() => router.back()}>
+        <ArrowLeft /> Назад
+      </Button>
+      <PageHeader title="Импорт рецепта по ссылке" description="Вставьте ссылку на страницу блюда (povar.ru, eda.ru, 1000.menu и другие). Мы возьмём название, фото, ингредиенты и шаги." />
+      <form onSubmit={load} className="flex gap-2">
+        <Input value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://…" inputMode="url" aria-label="Ссылка на рецепт" />
+        <Button type="submit" disabled={busy || url.trim().length < 8}>
+          {busy ? <Loader2 className="animate-spin" /> : <Link2 />} Загрузить
+        </Button>
+      </form>
+      {error && (
+        <p role="alert" className="flex gap-2 rounded-xl bg-danger-soft px-3 py-2.5 text-sm text-danger">
+          <AlertTriangle className="mt-0.5 size-4 shrink-0" /> {error}
+        </p>
+      )}
+
+      {draft && (
+        <>
+          <Card title="Рецепт">
+            <div className="flex gap-3">
+              <RecipeImage recipe={{ id: "draft", name: draft.name, emoji: "🍽️", imageUrl: draft.imageUrl }} size="sm" className="size-24 shrink-0 rounded-xl" />
+              <div className="min-w-0">
+                <div className="font-semibold">{draft.name}</div>
+                <div className="text-sm text-muted-foreground">
+                  {draft.timeMin} мин · {draft.kcal ? `${draft.kcal} ккал · ` : ""}
+                  {draft.steps.length} шагов
+                </div>
+                <div className="mt-2 flex items-center gap-2 text-sm">
+                  Порций в рецепте
+                  <Input value={servings} onChange={(e) => setServings(e.target.value.replace(/[^\d.,]/g, ""))} className="h-8 w-16" aria-label="Порций в рецепте" inputMode="decimal" />
+                </div>
+              </div>
+            </div>
+            <div className="mt-4 flex flex-wrap gap-2">
+              {(Object.keys(MEAL_LABELS) as MealType[]).map((m) => (
+                <Chip key={m} selected={meals.includes(m)} onClick={() => setMeals(toggle(meals, m))}>
+                  {MEAL_LABELS[m]}
+                </Chip>
+              ))}
+            </div>
+            <div className="mt-2 flex flex-wrap gap-2">
+              {(Object.keys(METHOD_LABELS) as CookMethod[]).map((m) => (
+                <Chip key={m} selected={methods.includes(m)} onClick={() => setMethods(toggle(methods, m))}>
+                  {METHOD_LABELS[m]}
+                </Chip>
+              ))}
+            </div>
+          </Card>
+
+          <Card title="Ингредиенты">
+            <p className="mb-3 text-sm text-muted-foreground">
+              Проверьте сопоставление с продуктами каталога — по ним считается корзина и цена. Соль, перец и воду пропускаем.
+              {unmatched > 0 && ` Не сопоставлено: ${unmatched} (они не попадут в расчёт).`}
+            </p>
+            <ul className="space-y-3">
+              {rows.map((row, i) => {
+                const product = row.productId ? index.products.get(row.productId) : undefined;
+                return (
+                  <li key={i} className="rounded-xl border p-2.5">
+                    <div className="mb-1.5 flex items-center gap-1.5 text-xs text-muted-foreground">
+                      {row.productId ? <CheckCircle2 className="size-3.5 text-primary" /> : <AlertTriangle className="size-3.5 text-warning" />} {row.raw}
+                    </div>
+                    <div className="flex gap-2">
+                      <Select aria-label={`Продукт для «${row.raw}»`} value={row.productId} onChange={(e) => setRows(rows.map((r, j) => (j === i ? { ...r, productId: e.target.value } : r)))} className="flex-1">
+                        <option value="">— пропустить —</option>
+                        {products.map((p) => (
+                          <option key={p.id} value={p.id}>
+                            {p.name}
+                          </option>
+                        ))}
+                      </Select>
+                      <div className="relative w-28">
+                        <Input
+                          aria-label={`Количество для «${row.raw}»`}
+                          inputMode="decimal"
+                          value={row.total}
+                          placeholder="0"
+                          onChange={(e) => setRows(rows.map((r, j) => (j === i ? { ...r, total: e.target.value } : r)))}
+                          className="pr-9"
+                        />
+                        <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-xs text-muted-foreground">{product ? unitShort(product.unit) : ""}</span>
+                      </div>
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
+          </Card>
+          <Button size="lg" className="w-full sm:w-auto" onClick={save}>
+            Сохранить рецепт
+          </Button>
+          <p className="text-xs text-muted-foreground">
+            Источник: {new URL(draft.sourceUrl).hostname}. Рецепт сохраняется для личного использования; авторские права на текст и фото принадлежат исходному сайту.
+          </p>
+        </>
+      )}
+    </div>
+  );
+}
+
+export default function ImportPage() {
+  return <WithCatalog>{(index) => <ImportForm index={index} />}</WithCatalog>;
+}
