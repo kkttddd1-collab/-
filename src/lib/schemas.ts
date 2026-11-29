@@ -80,6 +80,15 @@ export const recipeSchema = z.object({
   custom: z.literal(true).optional(),
 });
 
+export const buyItemSchema = z.object({
+  productId: z.string().max(80),
+  qty: z.number().min(0).max(1e6),
+  checked: z.boolean(),
+  sources: z
+    .array(z.object({ recipeId: z.string().max(120), name: z.string().max(120), need: z.number().min(0).max(1e6), missing: z.number().min(0).max(1e6) }))
+    .max(60),
+});
+
 export const userDataSchema = z.object({
   settings: settingsSchema,
   family: z
@@ -92,6 +101,7 @@ export const userDataSchema = z.object({
   customStores: z.array(storeSchema).max(20),
   customPrices: z.array(priceSchema).max(2000),
   customRecipes: z.array(recipeSchema).max(200),
+  buyList: z.array(buyItemSchema).max(300).default([]),
 });
 
 export type UserData = z.infer<typeof userDataSchema>;

@@ -2,10 +2,16 @@ import "server-only";
 import type { Prisma } from "@prisma/client";
 import { DEFAULT_SETTINGS } from "@/domain/defaults";
 import type { CookMethod, Equipment, MealType, PlannerSettings } from "@/domain/types";
-import { settingsSchema, type UserData } from "@/lib/schemas";
+import { z } from "zod";
+import { buyItemSchema, settingsSchema, type UserData } from "@/lib/schemas";
 import { prisma } from "./db";
 
 /** Пользовательские магазины и рецепты хранятся с id «<userId>__<clientId>», чтобы id не пересекались между пользователями. */
+function buyItemsFromJson(v: unknown): UserData["buyList"] {
+  const parsed = z.array(buyItemSchema).max(300).safeParse(v);
+  return parsed.success ? parsed.data : [];
+}
+
 const ns = (userId: string, id: string) => `${userId}__${id}`;
 const unns = (id: string) => id.slice(id.indexOf("__") + 2);
 
@@ -41,6 +47,7 @@ export async function loadUserData(userId: string): Promise<UserData> {
       source: "manual" as const,
       updatedAt: p.updatedAt.toISOString().slice(0, 10),
     })),
+    buyList: buyItemsFromJson(profile?.buyList),
     customRecipes: recipes.map((r) => ({
       id: unns(r.id),
       name: r.name,
@@ -78,7 +85,8 @@ export async function saveUserData(userId: string, data: UserData): Promise<void
   const settingsJson = { ...rest, preferences: {} } as unknown as Prisma.InputJsonValue;
 
   await prisma.$transaction(async (tx) => {
-    await tx.profile.upsert({ where: { userId }, create: { userId, settings: settingsJson }, update: { settings: settingsJson } });
+    const buyJson = data.buyList as unknown as Prisma.InputJsonValue;
+    await tx.profile.upsert({ where: { userId }, create: { userId, settings: settingsJson, buyList: buyJson }, update: { settings: settingsJson, buyList: buyJson } });
 
     await tx.familyMember.deleteMany({ where: { userId } });
     if (data.family.length)

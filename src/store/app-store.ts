@@ -5,6 +5,7 @@ import { createJSONStorage, persist } from "zustand/middleware";
 import { DEFAULT_SETTINGS } from "@/domain/defaults";
 import type { MenuPlan, PantryItem, PlannerSettings, Recipe, ShopCategory, Store, StorePrice } from "@/domain/types";
 import type { UserData } from "@/lib/schemas";
+import { addManualToBuyList, addRecipeToBuyList, moveBoughtToPantry, type BuyItem, type RecipeNeedRow } from "@/domain/pantry-check";
 
 export interface ItemOverride {
   /** Новое количество к покупке (в единицах продукта). */
@@ -54,6 +55,7 @@ interface AppState {
   plan: MenuPlan | null;
   shopping: ShoppingState;
   pantry: PantryItem[];
+  buyList: BuyItem[];
   favorites: string[];
   family: FamilyMember[];
   customStores: Store[];
@@ -74,6 +76,13 @@ interface AppState {
   setPantry: (items: PantryItem[]) => void;
   upsertPantry: (item: PantryItem) => void;
   removePantry: (productId: string) => void;
+  addRecipeToBuy: (recipeId: string, name: string, rows: RecipeNeedRow[]) => void;
+  addManualToBuy: (productId: string, qty: number) => void;
+  setBuyChecked: (productId: string, checked: boolean) => void;
+  setBuyQty: (productId: string, qty: number) => void;
+  removeBuy: (productId: string) => void;
+  clearBuyList: () => void;
+  moveBoughtToHome: () => number;
   toggleFavorite: (recipeId: string) => void;
   setFamily: (f: FamilyMember[]) => void;
   addStore: (s: Store, prices: StorePrice[]) => void;
@@ -100,6 +109,7 @@ export const useApp = create<AppState>()(
       plan: null,
       shopping: EMPTY_SHOPPING,
       pantry: [],
+      buyList: [],
       favorites: [],
       family: [],
       customStores: [],
@@ -122,6 +132,18 @@ export const useApp = create<AppState>()(
           return { pantry: item.amount > 0 ? [...rest, item] : rest, ...touch() };
         }),
       removePantry: (productId) => set((s) => ({ pantry: s.pantry.filter((p) => p.productId !== productId), ...touch() })),
+      addRecipeToBuy: (recipeId, name, rows) => set((s) => ({ buyList: addRecipeToBuyList(s.buyList, recipeId, name, rows), ...touch() })),
+      addManualToBuy: (productId, qty) => set((s) => ({ buyList: addManualToBuyList(s.buyList, productId, qty), ...touch() })),
+      setBuyChecked: (productId, checked) => set((s) => ({ buyList: s.buyList.map((i) => (i.productId === productId ? { ...i, checked } : i)), ...touch() })),
+      setBuyQty: (productId, qty) => set((s) => ({ buyList: s.buyList.map((i) => (i.productId === productId ? { ...i, qty: Math.max(0, qty) } : i)), ...touch() })),
+      removeBuy: (productId) => set((s) => ({ buyList: s.buyList.filter((i) => i.productId !== productId), ...touch() })),
+      clearBuyList: () => set({ buyList: [], ...touch() }),
+      moveBoughtToHome: () => {
+        const s = get();
+        const r = moveBoughtToPantry(s.buyList, s.pantry);
+        set({ buyList: r.list, pantry: r.pantry, ...touch() });
+        return r.moved;
+      },
       toggleFavorite: (id) =>
         set((s) => ({ favorites: s.favorites.includes(id) ? s.favorites.filter((f) => f !== id) : [...s.favorites, id], ...touch() })),
       setFamily: (family) => set({ family, ...touch() }),
@@ -166,6 +188,7 @@ export const useApp = create<AppState>()(
           settings: s.settings,
           family: s.family,
           pantry: s.pantry,
+          buyList: s.buyList,
           favorites: s.favorites,
           customStores: s.customStores.map((x) => ({ ...x, custom: true as const })),
           customPrices: s.customPrices.map((p) => ({ ...p, source: "manual" as const })),
@@ -177,6 +200,7 @@ export const useApp = create<AppState>()(
           settings: { ...DEFAULT_SETTINGS, ...d.settings } as PlannerSettings,
           family: d.family,
           pantry: d.pantry,
+          buyList: d.buyList ?? [],
           favorites: d.favorites,
           customStores: d.customStores,
           customPrices: d.customPrices,

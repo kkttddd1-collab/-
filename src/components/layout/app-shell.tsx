@@ -7,6 +7,7 @@ import {
   LayoutGrid,
   ListChecks,
   ShoppingBasket,
+  ShoppingCart,
   SlidersHorizontal,
   Store,
   User,
@@ -26,6 +27,7 @@ const NAV = [
   { href: "/planner", label: "Составить меню", icon: SlidersHorizontal },
   { href: "/menu", label: "Моё меню", icon: CalendarDays },
   { href: "/shopping", label: "Список покупок", icon: ListChecks },
+  { href: "/to-buy", label: "Докупить", icon: ShoppingCart },
   { href: "/stores", label: "Магазины", icon: Store },
   { href: "/recipes", label: "Рецепты", icon: BookOpen },
   { href: "/profile", label: "Профиль", icon: User },
@@ -81,13 +83,19 @@ function ShoppingCount() {
   return <span className="ml-auto size-2 rounded-full bg-primary" aria-label="есть активный список" />;
 }
 
+function BuyCount() {
+  const n = useApp((s) => s.buyList.filter((i) => i.qty > 0 && !i.checked).length);
+  if (!n) return null;
+  return <span className="ml-auto grid min-w-5 place-items-center rounded-full bg-primary px-1.5 text-xs font-semibold text-primary-foreground">{n}</span>;
+}
+
 export function AppShell({ children }: { children: React.ReactNode }) {
   const path = usePathname();
   const [moreOpen, setMoreOpen] = React.useState(false);
   React.useEffect(() => setMoreOpen(false), [path]);
 
   const bottom = [NAV[0], NAV[2], NAV[1], NAV[3]];
-  const more = [NAV[4], NAV[5], NAV[6]];
+  const more = [NAV[4], NAV[5], NAV[6], NAV[7]];
   const moreActive = more.some((n) => isActive(path, n.href));
 
   return (
@@ -113,6 +121,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 <n.icon className="size-5" />
                 {n.label}
                 {n.href === "/shopping" && <ShoppingCount />}
+                {n.href === "/to-buy" && <BuyCount />}
               </Link>
             );
           })}

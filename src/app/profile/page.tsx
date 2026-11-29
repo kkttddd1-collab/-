@@ -60,6 +60,7 @@ function AccountCard() {
             plan: null,
             shopping: EMPTY_SHOPPING,
             pantry: [],
+            buyList: [],
             favorites: [],
             family: [],
             customStores: [],

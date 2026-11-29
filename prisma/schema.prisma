@@ -33,6 +33,8 @@ model Profile {
   userId    String   @id
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   settings  Json
+  /// Список «Докупить»: продукты, которых не хватает для выбранных рецептов.
+  buyList   Json     @default("[]")
   updatedAt DateTime @updatedAt
 }
 
