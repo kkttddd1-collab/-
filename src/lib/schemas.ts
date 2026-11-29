@@ -89,6 +89,9 @@ export const buyItemSchema = z.object({
     .max(60),
 });
 
+/** Логотип магазина: маленькое изображение data URL (клиент сжимает до ~128 px). */
+export const logoSchema = z.string().max(80_000).regex(/^data:image\/(?:png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/);
+
 export const userDataSchema = z.object({
   settings: settingsSchema,
   family: z
@@ -102,6 +105,7 @@ export const userDataSchema = z.object({
   customPrices: z.array(priceSchema).max(2000),
   customRecipes: z.array(recipeSchema).max(200),
   buyList: z.array(buyItemSchema).max(300).default([]),
+  storeLogos: z.record(z.string().max(120), logoSchema).default({}),
 });
 
 export type UserData = z.infer<typeof userDataSchema>;

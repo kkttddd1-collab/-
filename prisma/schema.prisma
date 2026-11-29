@@ -35,6 +35,8 @@ model Profile {
   settings  Json
   /// Список «Докупить»: продукты, которых не хватает для выбранных рецептов.
   buyList   Json     @default("[]")
+  /// Логотипы магазинов (data URL), загруженные пользователем: { storeId: "data:image/png;base64,..." }.
+  storeLogos Json    @default("{}")
   updatedAt DateTime @updatedAt
 }
 

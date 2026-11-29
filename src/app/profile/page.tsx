@@ -61,6 +61,7 @@ function AccountCard() {
             shopping: EMPTY_SHOPPING,
             pantry: [],
             buyList: [],
+            storeLogos: {},
             favorites: [],
             family: [],
             customStores: [],

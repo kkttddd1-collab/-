@@ -3,7 +3,7 @@
 import { Clock, Coins, Flame, Leaf, ShieldAlert, Store as StoreIcon, Users, Utensils, Zap } from "lucide-react";
 import Link from "next/link";
 import * as React from "react";
-import { StoreDot } from "@/components/common";
+import { StoreMark } from "@/components/store-mark";
 import { Card } from "@/components/ui/card-section";
 import { Chip, FieldError, Input, Label, Segmented, Select, Stepper, SwitchRow } from "@/components/ui/primitives";
 import type { CatalogIndex } from "@/domain/pricing";
@@ -141,7 +141,7 @@ export function StoresSection({ s, set, errors, index }: SectionProps & { index:
       <div className="flex flex-wrap gap-2">
         {stores.map((st) => (
           <Chip key={st.id} selected={selected.includes(st.id)} onClick={() => set({ storeIds: toggle(selected, st.id) })}>
-            <StoreDot color={st.color} />
+            <StoreMark store={st} size="xs" />
             {st.name}
           </Chip>
         ))}

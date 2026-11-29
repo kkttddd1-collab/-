@@ -56,6 +56,8 @@ interface AppState {
   shopping: ShoppingState;
   pantry: PantryItem[];
   buyList: BuyItem[];
+  /** Логотипы магазинов, загруженные пользователем (data URL). */
+  storeLogos: Record<string, string>;
   favorites: string[];
   family: FamilyMember[];
   customStores: Store[];
@@ -76,6 +78,7 @@ interface AppState {
   setPantry: (items: PantryItem[]) => void;
   upsertPantry: (item: PantryItem) => void;
   removePantry: (productId: string) => void;
+  setStoreLogo: (storeId: string, dataUrl: string | null) => void;
   addRecipeToBuy: (recipeId: string, name: string, rows: RecipeNeedRow[]) => void;
   addManualToBuy: (productId: string, qty: number) => void;
   setBuyChecked: (productId: string, checked: boolean) => void;
@@ -110,6 +113,7 @@ export const useApp = create<AppState>()(
       shopping: EMPTY_SHOPPING,
       pantry: [],
       buyList: [],
+      storeLogos: {},
       favorites: [],
       family: [],
       customStores: [],
@@ -144,6 +148,13 @@ export const useApp = create<AppState>()(
         set({ buyList: r.list, pantry: r.pantry, ...touch() });
         return r.moved;
       },
+      setStoreLogo: (storeId, dataUrl) =>
+        set((s) => {
+          const next = { ...s.storeLogos };
+          if (dataUrl) next[storeId] = dataUrl;
+          else delete next[storeId];
+          return { storeLogos: next, ...touch() };
+        }),
       toggleFavorite: (id) =>
         set((s) => ({ favorites: s.favorites.includes(id) ? s.favorites.filter((f) => f !== id) : [...s.favorites, id], ...touch() })),
       setFamily: (family) => set({ family, ...touch() }),
@@ -157,6 +168,7 @@ export const useApp = create<AppState>()(
       removeStore: (id) =>
         set((s) => ({
           customStores: s.customStores.filter((x) => x.id !== id),
+          storeLogos: Object.fromEntries(Object.entries(s.storeLogos).filter(([k]) => k !== id)),
           customPrices: s.customPrices.filter((p) => p.storeId !== id),
           settings: {
             ...s.settings,
@@ -189,6 +201,7 @@ export const useApp = create<AppState>()(
           family: s.family,
           pantry: s.pantry,
           buyList: s.buyList,
+          storeLogos: s.storeLogos,
           favorites: s.favorites,
           customStores: s.customStores.map((x) => ({ ...x, custom: true as const })),
           customPrices: s.customPrices.map((p) => ({ ...p, source: "manual" as const })),
@@ -201,6 +214,7 @@ export const useApp = create<AppState>()(
           family: d.family,
           pantry: d.pantry,
           buyList: d.buyList ?? [],
+          storeLogos: d.storeLogos ?? {},
           favorites: d.favorites,
           customStores: d.customStores,
           customPrices: d.customPrices,

@@ -3,13 +3,18 @@ import type { Prisma } from "@prisma/client";
 import { DEFAULT_SETTINGS } from "@/domain/defaults";
 import type { CookMethod, Equipment, MealType, PlannerSettings } from "@/domain/types";
 import { z } from "zod";
-import { buyItemSchema, settingsSchema, type UserData } from "@/lib/schemas";
+import { buyItemSchema, logoSchema, settingsSchema, type UserData } from "@/lib/schemas";
 import { prisma } from "./db";
 
 /** Пользовательские магазины и рецепты хранятся с id «<userId>__<clientId>», чтобы id не пересекались между пользователями. */
 function buyItemsFromJson(v: unknown): UserData["buyList"] {
   const parsed = z.array(buyItemSchema).max(300).safeParse(v);
   return parsed.success ? parsed.data : [];
+}
+
+function logosFromJson(v: unknown, map: (id: string) => string): UserData["storeLogos"] {
+  const parsed = z.record(z.string(), logoSchema).safeParse(v);
+  return parsed.success ? Object.fromEntries(Object.entries(parsed.data).map(([k, val]) => [map(k), val])) : {};
 }
 
 const ns = (userId: string, id: string) => `${userId}__${id}`;
@@ -48,6 +53,7 @@ export async function loadUserData(userId: string): Promise<UserData> {
       updatedAt: p.updatedAt.toISOString().slice(0, 10),
     })),
     buyList: buyItemsFromJson(profile?.buyList),
+    storeLogos: logosFromJson(profile?.storeLogos, storeIdMap),
     customRecipes: recipes.map((r) => ({
       id: unns(r.id),
       name: r.name,
@@ -86,7 +92,9 @@ export async function saveUserData(userId: string, data: UserData): Promise<void
 
   await prisma.$transaction(async (tx) => {
     const buyJson = data.buyList as unknown as Prisma.InputJsonValue;
-    await tx.profile.upsert({ where: { userId }, create: { userId, settings: settingsJson, buyList: buyJson }, update: { settings: settingsJson, buyList: buyJson } });
+    // Для своих магазинов ключ логотипа — тот же «<userId>__id», что и у самого магазина.
+    const logosJson = Object.fromEntries(Object.entries(data.storeLogos).map(([k, v]) => [customStoreIds.has(k) ? ns(userId, k) : k, v])) as unknown as Prisma.InputJsonValue;
+    await tx.profile.upsert({ where: { userId }, create: { userId, settings: settingsJson, buyList: buyJson, storeLogos: logosJson }, update: { settings: settingsJson, buyList: buyJson, storeLogos: logosJson } });
 
     await tx.familyMember.deleteMany({ where: { userId } });
     if (data.family.length)

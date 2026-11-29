@@ -4,7 +4,8 @@ import { Crown, Plus, Star, Trash2, TrendingDown } from "lucide-react";
 import Link from "next/link";
 import * as React from "react";
 import { toast } from "sonner";
-import { DemoPricesNote, StoreDot, WithCatalog } from "@/components/common";
+import { DemoPricesNote, WithCatalog } from "@/components/common";
+import { LogoUploader, StoreMark } from "@/components/store-mark";
 import { useCatalog } from "@/components/providers/catalog-provider";
 import { PageHeader } from "@/components/layout/app-shell";
 import { AddStoreDialog } from "@/components/stores/add-store-dialog";
@@ -92,9 +93,7 @@ function StoresView({ index }: { index: CatalogIndex }) {
           return (
             <div key={s.id} className={cn("rounded-2xl border bg-card p-4 transition-opacity", !on && "opacity-70")}>
               <div className="flex items-start gap-3">
-                <span className="grid size-11 shrink-0 place-items-center rounded-xl text-lg font-bold text-white" style={{ background: s.color }}>
-                  {s.name[0]}
-                </span>
+                <StoreMark store={s} size="md" />
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center gap-2 font-semibold">
                     {s.name} {priority && <Star className="size-4 fill-accent text-accent" aria-label="приоритетный" />}
@@ -107,7 +106,8 @@ function StoresView({ index }: { index: CatalogIndex }) {
                 </div>
                 <Switch checked={on} onCheckedChange={() => toggleStore(s.id)} aria-label={`Использовать ${s.name}`} />
               </div>
-              <div className="mt-3 flex gap-2">
+              <div className="mt-3 flex flex-wrap gap-2">
+                <LogoUploader store={s} />
                 <Button size="sm" variant={priority ? "soft" : "outline"} disabled={!on} onClick={() => setBoth({ priorityStoreId: priority ? undefined : s.id, shoppingStrategy: "single" })}>
                   <Star /> {priority ? "Приоритетный" : "Сделать приоритетным"}
                 </Button>
@@ -174,7 +174,7 @@ function StoresView({ index }: { index: CatalogIndex }) {
                     <div key={q.storeId} className={cn("rounded-2xl border bg-card p-4", isBest && "border-primary ring-2 ring-primary/20")}>
                       <div className="flex items-center justify-between">
                         <span className="flex items-center gap-2 font-semibold">
-                          <StoreDot color={s.color} /> {s.name}
+                          <StoreMark store={s} size="sm" /> {s.name}
                         </span>
                         {isBest && (
                           <Badge tone="primary">
