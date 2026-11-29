@@ -133,8 +133,30 @@ function fromMicrodata(html: string, sourceUrl: string): ImportedRecipe | null {
   };
 }
 
+/** Шаги: длинные абзацы режем по предложениям (до ~900 символов), не больше 30 шагов. */
+export function normalizeSteps(steps: string[], maxLen = 900, maxCount = 30): string[] {
+  const out: string[] = [];
+  for (const raw of steps) {
+    let cur = "";
+    for (const sentence of raw.trim().split(/(?<=[.!?…])\s+/)) {
+      if (cur && (cur + " " + sentence).length > maxLen) {
+        out.push(cur);
+        cur = "";
+      }
+      cur = cur ? cur + " " + sentence : sentence;
+      while (cur.length > maxLen) {
+        out.push(cur.slice(0, maxLen));
+        cur = cur.slice(maxLen);
+      }
+    }
+    if (cur.trim()) out.push(cur.trim());
+  }
+  return out.slice(0, maxCount);
+}
+
 export function extractRecipe(html: string, sourceUrl: string): ImportedRecipe | null {
-  return fromJsonLd(html, sourceUrl) ?? fromMicrodata(html, sourceUrl);
+  const r = fromJsonLd(html, sourceUrl) ?? fromMicrodata(html, sourceUrl);
+  return r ? { ...r, steps: normalizeSteps(r.steps) } : null;
 }
 
 function fromJsonLd(html: string, sourceUrl: string): ImportedRecipe | null {

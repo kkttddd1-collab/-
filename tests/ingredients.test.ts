@@ -71,3 +71,19 @@ describe("Импорт рецепта из microdata", () => {
   });
   it("разбирает время текстом", () => expect(parseHumanDuration("1 ч 30 мин")).toBe(90));
 });
+
+import { normalizeSteps } from "@/lib/recipe-jsonld";
+
+describe("Ложки и длинные шаги", () => {
+  it("разные написания ложек", () => {
+    for (const [line, qty] of [["Масло растительное - 1 чайн.л.", 5], ["Сахар - 2 ч. л.", 10], ["Мука - 1 ст. л.", 15], ["Мёд — 2 столовые ложки", 30], ["Соль - 1 чайная ложка", 5]] as const)
+      expect(parseIngredientLine(line).qty, line).toBe(qty);
+  });
+  it("режет длинный абзац и ограничивает число шагов", () => {
+    const long = Array.from({ length: 60 }, (_, i) => `Шаг номер ${i} выполняется аккуратно и не спеша.`).join(" ");
+    const out = normalizeSteps([long]);
+    expect(out.every((s) => s.length <= 900)).toBe(true);
+    expect(out.length).toBeGreaterThan(1);
+    expect(normalizeSteps(Array.from({ length: 50 }, () => "Шаг."))).toHaveLength(30);
+  });
+});

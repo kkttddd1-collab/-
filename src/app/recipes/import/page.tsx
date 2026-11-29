@@ -13,7 +13,7 @@ import { matchProduct, parseIngredientLine, toProductUnit } from "@/domain/ingre
 import type { CatalogIndex } from "@/domain/pricing";
 import type { CookMethod, MealType, Recipe } from "@/domain/types";
 import { unitShort } from "@/domain/units";
-import type { ImportedRecipe } from "@/lib/recipe-jsonld";
+import { normalizeSteps, type ImportedRecipe } from "@/lib/recipe-jsonld";
 import { MEAL_LABELS, METHOD_LABELS } from "@/lib/labels";
 import { recipeSchema } from "@/lib/schemas";
 import { randomId } from "@/lib/utils";
@@ -87,18 +87,25 @@ function ImportForm({ index }: { index: CatalogIndex }) {
       emoji: "🍽️",
       imageUrl: draft.imageUrl && /^https?:\/\//.test(draft.imageUrl) ? draft.imageUrl : undefined,
       mealTypes: meals,
-      timeMin: draft.timeMin,
+      timeMin: Math.round(draft.timeMin),
       methods,
-      kcal: draft.kcal,
-      protein: draft.protein,
-      fat: draft.fat,
-      carbs: draft.carbs,
+      kcal: Math.min(5000, draft.kcal || 0),
+      protein: Math.min(500, draft.protein || 0),
+      fat: Math.min(500, draft.fat || 0),
+      carbs: Math.min(500, draft.carbs || 0),
       ingredients: merged,
-      steps: draft.steps,
+      steps: normalizeSteps(draft.steps),
       custom: true,
     };
     const r = recipeSchema.safeParse(recipe);
-    if (!r.success) return toast.error(merged.length ? "Проверьте данные рецепта" : "Сопоставьте хотя бы один ингредиент с продуктом из каталога");
+    if (!r.success) {
+      if (!merged.length) return toast.error("Сопоставьте хотя бы один ингредиент с продуктом из каталога");
+      if (!meals.length) return toast.error("Выберите хотя бы один приём пищи");
+      if (!methods.length) return toast.error("Выберите хотя бы один способ приготовления");
+      const i = r.error.issues[0];
+      console.error("recipe validation", r.error.issues);
+      return toast.error(`Не удалось сохранить: проблема в поле «${String(i.path[0])}»`);
+    }
     saveRecipe(recipe);
     toast.success("Рецепт сохранён — его можно добавить в меню");
     router.push(`/recipes/${recipe.id}`);
