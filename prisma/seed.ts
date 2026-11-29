@@ -7,6 +7,11 @@ import { DemoPriceProvider } from "../src/services/price-providers";
 const prisma = new PrismaClient();
 
 async function main() {
+  // При деплое наполняем каталог только если он ещё пуст (SEED_ONLY_IF_EMPTY=1).
+  if (process.env.SEED_ONLY_IF_EMPTY && (await prisma.product.count()) > 0) {
+    console.log("Seed: каталог уже заполнен, пропускаем.");
+    return;
+  }
   console.log("Seed: продукты…");
   for (const p of PRODUCTS) {
     const data = {
