@@ -21,13 +21,13 @@ const MAIN = [
 /** Быстрые ссылки — отдельная строка под шапкой. */
 const QUICK = [
   { href: "/recipes", label: "Рецепты", icon: BookOpen },
+  { href: "/cook", label: "Что приготовить", icon: ChefHat },
   { href: "/to-buy", label: "Докупить", icon: ShoppingCart },
   { href: "/stores", label: "Магазины", icon: Store },
 ];
 
 const EXTRA = [
   { href: "/profile", label: "Профиль и аккаунт", icon: User },
-  { href: "/cook", label: "Что приготовить сегодня", icon: ChefHat },
   { href: "/recipes/import", label: "Импорт рецепта по ссылке", icon: Link2 },
 ];
 
