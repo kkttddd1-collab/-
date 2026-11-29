@@ -42,7 +42,7 @@ describe("Сопоставление с каталогом", () => {
   });
 });
 
-import { extractRecipe, parseDuration } from "@/lib/recipe-jsonld";
+import { extractRecipe, parseDuration, parseHumanDuration } from "@/lib/recipe-jsonld";
 
 describe("Импорт рецепта из JSON-LD", () => {
   const html = `<html><head><script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebPage"},{"@type":"Recipe","name":"Борщ &amp; сметана","image":["https://x/y.jpg"],"totalTime":"PT1H30M","recipeYield":"4 порции","recipeIngredient":["Говядина - 400 г","Свёкла - 2 шт."],"recipeInstructions":[{"@type":"HowToStep","text":"Сварите бульон."},{"@type":"HowToStep","text":"Добавьте свёклу."}],"nutrition":{"calories":"290 ккал","proteinContent":"15 г"}}]}</script></head></html>`;
@@ -54,4 +54,20 @@ describe("Импорт рецепта из JSON-LD", () => {
   });
   it("возвращает null, если рецепта нет", () => expect(extractRecipe("<html></html>", "u")).toBeNull());
   it("разбирает длительность", () => expect(parseDuration("PT45M")).toBe(45));
+});
+
+describe("Импорт рецепта из microdata", () => {
+  const html = `<html><body><div itemscope itemtype="http://schema.org/Recipe">
+    <h1 itemprop="name">Блины на молоке</h1><img itemprop="image" src="/img/b.jpg">
+    <meta itemprop="totalTime" content="PT40M"><span itemprop="recipeYield">6 порций</span>
+    <ul><li itemprop="recipeIngredient">Мука - 200 г</li><li itemprop="recipeIngredient">Молоко - 400 мл</li></ul>
+    <div itemprop="recipeInstructions"><div itemprop="text">Смешайте.</div><div itemprop="text">Пожарьте.</div></div>
+    <span itemprop="calories">180 ккал</span></div></body></html>`;
+  it("разбирает рецепт без JSON-LD", () => {
+    const r = extractRecipe(html, "https://site.ru/r/1")!;
+    expect(r).toMatchObject({ name: "Блины на молоке", timeMin: 40, servings: 6, kcal: 180, imageUrl: "https://site.ru/img/b.jpg" });
+    expect(r.ingredients).toEqual(["Мука - 200 г", "Молоко - 400 мл"]);
+    expect(r.steps).toEqual(["Смешайте.", "Пожарьте."]);
+  });
+  it("разбирает время текстом", () => expect(parseHumanDuration("1 ч 30 мин")).toBe(90));
 });

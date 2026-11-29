@@ -1,4 +1,6 @@
-/** Разбор рецепта из разметки schema.org/Recipe (JSON-LD), которую публикуют большинство кулинарных сайтов. */
+import * as cheerio from "cheerio";
+
+/** Разбор рецепта из разметки schema.org/Recipe: JSON-LD или microdata (itemprop) — так размечают рецепты большинство кулинарных сайтов. */
 
 export interface ImportedRecipe {
   name: string;
@@ -74,7 +76,68 @@ function isRecipe(o: Json): o is Record<string, Json> {
   return asArray((o as Record<string, Json>)["@type"]).map(str).some((t) => t.toLowerCase() === "recipe");
 }
 
+/** Длительность в тексте: «1 ч 30 мин», «45 минут», «1:30». */
+export function parseHumanDuration(v: string): number {
+  const t = v.toLowerCase();
+  const h = t.match(/(\d+(?:[.,]\d+)?)\s*(?:ч|час)/);
+  const m = t.match(/(\d+)\s*(?:мин|м\b)/);
+  const sum = (h ? Math.round(Number(h[1].replace(",", ".")) * 60) : 0) + (m ? Number(m[1]) : 0);
+  if (sum) return sum;
+  const colon = t.match(/^(\d+):(\d{2})$/);
+  return colon ? Number(colon[1]) * 60 + Number(colon[2]) : 0;
+}
+
+function fromMicrodata(html: string, sourceUrl: string): ImportedRecipe | null {
+  const $ = cheerio.load(html);
+  const scoped = $('[itemtype*="schema.org/Recipe" i]').first();
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const root: cheerio.Cheerio<any> = scoped.length ? scoped : $.root();
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const val = (el: cheerio.Cheerio<any>): string => decode(el.attr("content") ?? el.attr("datetime") ?? el.text());
+  const first = (sel: string) => root.find(sel).first();
+
+  const ingredients = root
+    .find('[itemprop="recipeIngredient"], [itemprop="ingredients"]')
+    .map((_, e) => val($(e)))
+    .get()
+    .filter(Boolean);
+  if (!ingredients.length) return null;
+
+  const name = val(first('[itemprop="name"]')) || decode($("h1").first().text()) || $('meta[property="og:title"]').attr("content") || "Рецепт";
+  const imgEl = first('[itemprop="image"]');
+  const imageUrl = imgEl.attr("src") ?? imgEl.attr("content") ?? imgEl.attr("href") ?? imgEl.find("img").attr("src") ?? $('meta[property="og:image"]').attr("content");
+
+  const stepEls = root.find('[itemprop="recipeInstructions"]');
+  const stepsOut: string[] = [];
+  stepEls.each((_, e) => {
+    const inner = $(e).find('[itemprop="text"]');
+    if (inner.length) inner.each((__, t) => void stepsOut.push(decode($(t).text())));
+    else
+      for (const line of decode($(e).html()?.replace(/<br\s*\/?>|<\/p>|<\/li>/gi, "\n") ?? "").split(/\n+/)) if (line.trim()) stepsOut.push(line.trim());
+  });
+
+  const timeRaw = val(first('[itemprop="totalTime"]')) || val(first('[itemprop="cookTime"]'));
+  const time = parseDuration(timeRaw) || parseHumanDuration(timeRaw);
+  return {
+    name: name.slice(0, 120),
+    imageUrl: imageUrl ? new URL(imageUrl, sourceUrl).toString() : undefined,
+    timeMin: Math.min(600, Math.max(1, time || 30)),
+    servings: Math.min(50, Math.max(1, firstNumber(val(first('[itemprop="recipeYield"]'))) || 1)),
+    kcal: firstNumber(val(first('[itemprop="calories"]'))),
+    protein: firstNumber(val(first('[itemprop="proteinContent"]'))),
+    fat: firstNumber(val(first('[itemprop="fatContent"]'))),
+    carbs: firstNumber(val(first('[itemprop="carbohydrateContent"]'))),
+    ingredients: ingredients.slice(0, 40),
+    steps: stepsOut.filter(Boolean).slice(0, 40),
+    sourceUrl,
+  };
+}
+
 export function extractRecipe(html: string, sourceUrl: string): ImportedRecipe | null {
+  return fromJsonLd(html, sourceUrl) ?? fromMicrodata(html, sourceUrl);
+}
+
+function fromJsonLd(html: string, sourceUrl: string): ImportedRecipe | null {
   const blocks = [...html.matchAll(/<script[^>]*type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi)].map((m) => m[1]);
   const nodes: Json[] = [];
   const flatten = (x: Json) => {
