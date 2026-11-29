@@ -1,0 +1,20 @@
+"use client";
+
+import { SessionProvider } from "next-auth/react";
+import { Toaster } from "sonner";
+import { CatalogProvider } from "./catalog-provider";
+import { HistorySaver, SyncProvider } from "./sync-provider";
+
+export function Providers({ children }: { children: React.ReactNode }) {
+  return (
+    <SessionProvider>
+      <CatalogProvider>
+        <SyncProvider>
+          {children}
+          <HistorySaver />
+        </SyncProvider>
+      </CatalogProvider>
+      <Toaster position="top-center" richColors closeButton toastOptions={{ className: "rounded-xl" }} />
+    </SessionProvider>
+  );
+}

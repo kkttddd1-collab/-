@@ -1,0 +1,170 @@
+"use client";
+
+import { AlertTriangle, CalendarDays, ListChecks, Plus, RefreshCw, Sparkles } from "lucide-react";
+import Link from "next/link";
+import * as React from "react";
+import { toast } from "sonner";
+import { WithCatalog } from "@/components/common";
+import { PageHeader } from "@/components/layout/app-shell";
+import { AddDishDialog } from "@/components/menu/add-dish-dialog";
+import { BudgetSummary } from "@/components/menu/budget-summary";
+import { DishCard, dayTitle } from "@/components/menu/dish-card";
+import { Button } from "@/components/ui/button";
+import { EmptyState } from "@/components/ui/primitives";
+import { regenerateDay } from "@/domain/generator";
+import { dishCost, type CatalogIndex } from "@/domain/pricing";
+import type { MenuPlan } from "@/domain/types";
+import { formatMoney } from "@/domain/units";
+import { computeBasketView } from "@/lib/basket-view";
+import { cn, plural } from "@/lib/utils";
+import { useApp } from "@/store/app-store";
+
+function MenuView({ index, plan }: { index: CatalogIndex; plan: MenuPlan }) {
+  const shopping = useApp((s) => s.shopping);
+  const pantry = useApp((s) => s.pantry);
+  const favorites = useApp((s) => s.favorites);
+  const updatePlan = useApp((s) => s.updatePlan);
+  const [day, setDay] = React.useState(0);
+  const [adding, setAdding] = React.useState(false);
+  const view = React.useMemo(() => computeBasketView(index, plan, pantry, shopping), [index, plan, pantry, shopping]);
+  const current = plan.days[Math.min(day, plan.days.length - 1)];
+
+  const dayStats = (d: MenuPlan["days"][number]) => {
+    let cost = 0;
+    let kcal = 0;
+    for (const e of d.entries) {
+      const r = index.recipes.get(e.recipeId);
+      if (!r) continue;
+      cost += dishCost(index, r, e.servings, plan.settings.storeIds, { ...plan.productOverrides, ...e.overrides });
+      kcal += r.kcal;
+    }
+    return { cost, kcal };
+  };
+  const stats = dayStats(current);
+
+  return (
+    <>
+      <PageHeader
+        title="Моё меню"
+        description={`${plan.days.length} ${plural(plan.days.length, "день", "дня", "дней")} · создано ${new Date(plan.createdAt).toLocaleDateString("ru-RU")}`}
+        actions={
+          <>
+            <Button variant="outline" asChild>
+              <Link href="/planner">
+                <Sparkles /> Новое меню
+              </Link>
+            </Button>
+            <Button asChild>
+              <Link href="/shopping">
+                <ListChecks /> Список покупок
+              </Link>
+            </Button>
+          </>
+        }
+      />
+
+      {plan.warnings.length > 0 && (
+        <div className="mb-4 space-y-2">
+          {plan.warnings.map((w) => (
+            <div key={w} className="flex gap-2 rounded-xl bg-warning-soft px-3 py-2.5 text-sm text-warning">
+              <AlertTriangle className="mt-0.5 size-4 shrink-0" />
+              {w}
+            </div>
+          ))}
+        </div>
+      )}
+
+      <BudgetSummary plan={plan} view={view} />
+
+      <div className="sticky top-[57px] z-20 -mx-4 mt-5 bg-background/95 px-4 py-2 backdrop-blur lg:top-0 lg:mx-0 lg:px-0">
+        <div className="flex gap-2 overflow-x-auto scrollbar-none" role="tablist" aria-label="Дни">
+          {plan.days.map((d) => {
+            const t = dayTitle(d.index);
+            const active = d.index === current.index;
+            return (
+              <button
+                key={d.index}
+                type="button"
+                role="tab"
+                aria-selected={active}
+                onClick={() => setDay(d.index)}
+                className={cn(
+                  "flex shrink-0 flex-col items-center rounded-xl border px-3.5 py-2 text-xs transition-colors cursor-pointer",
+                  active ? "border-primary bg-primary text-primary-foreground" : "bg-card hover:bg-muted",
+                )}
+              >
+                <span className="font-semibold">День {d.index + 1}</span>
+                <span className={active ? "opacity-90" : "text-muted-foreground"}>{t.short}</span>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      <section role="tabpanel" aria-label={`День ${current.index + 1}`} className="mt-3">
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 className="text-lg font-semibold capitalize">{dayTitle(current.index).long}</h2>
+            <p className="text-sm text-muted-foreground">
+              ≈ {formatMoney(stats.cost)} · {stats.kcal} ккал на человека
+            </p>
+          </div>
+          <div className="flex gap-2">
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => {
+                updatePlan((p) => regenerateDay(p, current.index, index, { favorites, pantry, seed: Date.now() }));
+                toast.success(`День ${current.index + 1} обновлён, корзина пересчитана`);
+              }}
+            >
+              <RefreshCw /> Перегенерировать день
+            </Button>
+            <Button variant="soft" size="sm" onClick={() => setAdding(true)}>
+              <Plus /> Добавить блюдо
+            </Button>
+          </div>
+        </div>
+        {current.entries.length === 0 ? (
+          <EmptyState icon={<CalendarDays />} title="В этом дне нет блюд" text="Добавьте блюдо или перегенерируйте день." />
+        ) : (
+          <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+            {current.entries.map((e) => (
+              <DishCard key={e.id} entry={e} plan={plan} index={index} dayIndex={current.index} />
+            ))}
+          </div>
+        )}
+      </section>
+      <AddDishDialog plan={plan} dayIndex={current.index} index={index} open={adding} onOpenChange={setAdding} />
+    </>
+  );
+}
+
+export default function MenuPage() {
+  const plan = useApp((s) => s.plan);
+  return (
+    <WithCatalog>
+      {(index) =>
+        plan ? (
+          <MenuView index={index} plan={plan} />
+        ) : (
+          <>
+            <PageHeader title="Моё меню" />
+            <EmptyState
+              icon={<CalendarDays />}
+              title="Меню ещё не составлено"
+              text="Укажите бюджет, магазин и предпочтения — система подберёт блюда на неделю и соберёт список покупок."
+              action={
+                <Button asChild>
+                  <Link href="/planner">
+                    <Sparkles /> Составить меню
+                  </Link>
+                </Button>
+              }
+            />
+          </>
+        )
+      }
+    </WithCatalog>
+  );
+}

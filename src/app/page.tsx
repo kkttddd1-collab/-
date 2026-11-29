@@ -1,103 +1,179 @@
-import Image from "next/image";
+"use client";
 
-export default function Home() {
+import { ArrowRight, BookOpen, ChefHat, ListChecks, Recycle, Sparkles, Store, Wallet } from "lucide-react";
+import Link from "next/link";
+import * as React from "react";
+import { RecipeImage, StoreDot, WithCatalog } from "@/components/common";
+import { BudgetSummary } from "@/components/menu/budget-summary";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/primitives";
+import type { CatalogIndex } from "@/domain/pricing";
+import { effectiveBudget } from "@/domain/scaling";
+import { formatMoney } from "@/domain/units";
+import { computeBasketView } from "@/lib/basket-view";
+import { MEAL_LABELS } from "@/lib/labels";
+import { plural } from "@/lib/utils";
+import { useApp } from "@/store/app-store";
+
+function Hero({ hasPlan }: { hasPlan: boolean }) {
+  const settings = useApp((s) => s.settings);
   return (
-    <div className="font-sans grid grid-rows-[20px_1fr_20px] items-center justify-items-center min-h-screen p-8 pb-20 gap-16 sm:p-20">
-      <main className="flex flex-col gap-[32px] row-start-2 items-center sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={180}
-          height={38}
-          priority
-        />
-        <ol className="font-mono list-inside list-decimal text-sm/6 text-center sm:text-left">
-          <li className="mb-2 tracking-[-.01em]">
-            Get started by editing{" "}
-            <code className="bg-black/[.05] dark:bg-white/[.06] font-mono font-semibold px-1 py-0.5 rounded">
-              src/app/page.tsx
-            </code>
-            .
-          </li>
-          <li className="tracking-[-.01em]">
-            Save and see your changes instantly.
-          </li>
-        </ol>
-
-        <div className="flex gap-4 items-center flex-col sm:flex-row">
-          <a
-            className="rounded-full border border-solid border-transparent transition-colors flex items-center justify-center bg-foreground text-background gap-2 hover:bg-[#383838] dark:hover:bg-[#ccc] font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 sm:w-auto"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={20}
-              height={20}
-            />
-            Deploy now
-          </a>
-          <a
-            className="rounded-full border border-solid border-black/[.08] dark:border-white/[.145] transition-colors flex items-center justify-center hover:bg-[#f2f2f2] dark:hover:bg-[#1a1a1a] hover:border-transparent font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 w-full sm:w-auto md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Read our docs
-          </a>
+    <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-primary to-emerald-700 px-5 py-7 text-white sm:px-8 sm:py-10 dark:to-emerald-900">
+      <div className="relative z-10 max-w-xl">
+        <Badge className="bg-white/15 text-white">меню + список покупок</Badge>
+        <h1 className="mt-3 text-3xl font-bold leading-tight tracking-tight sm:text-4xl">Меню на неделю под ваш бюджет</h1>
+        <p className="mt-3 text-white/85 sm:text-lg">
+          Укажите бюджет, магазин и что вы любите — получите готовое меню с рецептами и точный список покупок с учётом фасовки.
+        </p>
+        <div className="mt-6 flex flex-wrap gap-2">
+          <Button size="lg" asChild className="bg-white text-emerald-800 hover:bg-white/90 hover:brightness-100">
+            <Link href="/planner">
+              <Sparkles /> {hasPlan ? "Составить новое меню" : "Составить меню"}
+            </Link>
+          </Button>
+          {hasPlan && (
+            <Button size="lg" variant="ghost" asChild className="text-white hover:bg-white/10">
+              <Link href="/menu">
+                Моё меню <ArrowRight />
+              </Link>
+            </Button>
+          )}
         </div>
-      </main>
-      <footer className="row-start-3 flex gap-[24px] flex-wrap items-center justify-center">
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/file.svg"
-            alt="File icon"
-            width={16}
-            height={16}
-          />
-          Learn
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/window.svg"
-            alt="Window icon"
-            width={16}
-            height={16}
-          />
-          Examples
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/globe.svg"
-            alt="Globe icon"
-            width={16}
-            height={16}
-          />
-          Go to nextjs.org →
-        </a>
-      </footer>
+        <p className="mt-4 text-sm text-white/70">
+          Сейчас: бюджет {formatMoney(effectiveBudget(settings))} на {settings.days} {plural(settings.days, "день", "дня", "дней")}, {settings.adults + settings.children}{" "}
+          {plural(settings.adults + settings.children, "человек", "человека", "человек")}
+        </p>
+      </div>
+      <div className="pointer-events-none absolute -right-6 -bottom-8 hidden select-none text-[9rem] leading-none opacity-90 sm:block" aria-hidden>
+        🥗
+      </div>
+      <div className="pointer-events-none absolute right-36 top-4 hidden select-none text-6xl opacity-80 lg:block" aria-hidden>
+        🛒
+      </div>
+    </section>
+  );
+}
+
+function Today({ index }: { index: CatalogIndex }) {
+  const plan = useApp((s) => s.plan)!;
+  const shopping = useApp((s) => s.shopping);
+  const pantry = useApp((s) => s.pantry);
+  const view = React.useMemo(() => computeBasketView(index, plan, pantry, shopping), [index, plan, pantry, shopping]);
+  const day = plan.days[0];
+  const total = view.items.filter((i) => i.toBuy > 0).length + view.manual.length;
+  const bought = view.items.filter((i) => i.toBuy > 0 && shopping.checked[i.productId]).length + view.manual.filter((m) => shopping.checked[m.id]).length;
+  return (
+    <div className="grid gap-4 lg:grid-cols-[1fr_340px]">
+      <div className="space-y-4">
+        <BudgetSummary plan={plan} view={view} />
+        <div className="rounded-2xl border bg-card p-4">
+          <div className="mb-3 flex items-center justify-between">
+            <h2 className="font-semibold">Первый день меню</h2>
+            <Link href="/menu" className="text-sm font-medium text-primary">
+              Всё меню
+            </Link>
+          </div>
+          <ul className="grid gap-2 sm:grid-cols-3">
+            {day.entries.map((e) => {
+              const r = index.recipes.get(e.recipeId);
+              if (!r) return null;
+              return (
+                <li key={e.id}>
+                  <Link href={`/recipes/${r.id}`} className="flex items-center gap-3 rounded-xl border p-2 hover:bg-muted sm:flex-col sm:items-stretch sm:p-0 sm:overflow-hidden">
+                    <RecipeImage recipe={r} size="sm" className="size-14 shrink-0 rounded-lg sm:aspect-[16/10] sm:size-auto sm:w-full sm:rounded-none" />
+                    <div className="min-w-0 sm:p-3 sm:pt-0">
+                      <div className="text-xs text-muted-foreground">{MEAL_LABELS[e.mealType]}</div>
+                      <div className="line-clamp-2 text-sm font-medium">{r.name}</div>
+                    </div>
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      </div>
+      <Link href="/shopping" className="flex flex-col rounded-2xl border bg-card p-4 hover:border-primary">
+        <div className="flex items-center gap-2 font-semibold">
+          <ListChecks className="size-5 text-primary" /> Список покупок
+        </div>
+        <div className="mt-3 text-3xl font-bold tabular">{formatMoney(view.totals.grandTotal)}</div>
+        <div className="text-sm text-muted-foreground">
+          куплено {bought} из {total}
+        </div>
+        <div className="mt-3 h-2 overflow-hidden rounded-full bg-muted">
+          <div className="h-full bg-primary" style={{ width: `${total ? (bought / total) * 100 : 0}%` }} />
+        </div>
+        <ul className="mt-4 space-y-1.5 text-sm">
+          {Object.entries(view.totals.byStore).map(([sid, v]) => {
+            const st = index.catalog.stores.find((s) => s.id === sid);
+            return (
+              <li key={sid} className="flex justify-between">
+                <span className="flex items-center gap-2">
+                  <StoreDot color={st?.color ?? "#999"} /> {st?.name}
+                </span>
+                <span className="tabular">{formatMoney(v)}</span>
+              </li>
+            );
+          })}
+        </ul>
+        <span className="mt-auto pt-4 text-sm font-medium text-primary">Открыть список →</span>
+      </Link>
+    </div>
+  );
+}
+
+const ACTIONS = [
+  { href: "/cook", icon: ChefHat, title: "Что приготовить сегодня?", text: "Блюда из продуктов, которые уже есть дома" },
+  { href: "/cook?mode=leftovers", icon: Recycle, title: "Использовать остатки", text: "Чтобы ничего не выбрасывать" },
+  { href: "/stores", icon: Store, title: "Сравнить магазины", text: "Пятёрочка, Магнит, Чижик и ваши" },
+  { href: "/recipes", icon: BookOpen, title: "Рецепты", text: "Пошаговые инструкции и КБЖУ" },
+];
+
+const STEPS = [
+  { icon: Wallet, title: "Задайте условия", text: "Бюджет, состав семьи, магазины, любимые и запрещённые продукты, аллергии." },
+  { icon: Sparkles, title: "Получите меню", text: "Завтраки, обеды и ужины на каждый день — с рецептами, КБЖУ и стоимостью." },
+  { icon: ListChecks, title: "Купите по списку", text: "Одинаковые продукты объединены, количество округлено до упаковок, остатки видны заранее." },
+];
+
+export default function HomePage() {
+  const plan = useApp((s) => s.plan);
+  const hydrated = useApp((s) => s.hydrated);
+  return (
+    <div className="space-y-6">
+      <Hero hasPlan={hydrated && !!plan} />
+      {hydrated && plan && <WithCatalog>{(index) => <Today index={index} />}</WithCatalog>}
+
+      <section>
+        <h2 className="mb-3 text-lg font-semibold">Быстрые действия</h2>
+        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+          {ACTIONS.map((a) => (
+            <Link key={a.href} href={a.href} className="group rounded-2xl border bg-card p-4 transition-colors hover:border-primary">
+              <span className="grid size-10 place-items-center rounded-xl bg-primary-soft text-primary">
+                <a.icon className="size-5" />
+              </span>
+              <div className="mt-3 text-sm font-semibold group-hover:text-primary">{a.title}</div>
+              <div className="mt-0.5 text-xs text-muted-foreground">{a.text}</div>
+            </Link>
+          ))}
+        </div>
+      </section>
+
+      {!plan && (
+        <section>
+          <h2 className="mb-3 text-lg font-semibold">Как это работает</h2>
+          <ol className="grid gap-3 sm:grid-cols-3">
+            {STEPS.map((s, i) => (
+              <li key={s.title} className="rounded-2xl border bg-card p-4">
+                <div className="flex items-center gap-2 text-xs font-semibold text-primary">
+                  <s.icon className="size-4" /> Шаг {i + 1}
+                </div>
+                <div className="mt-2 font-semibold">{s.title}</div>
+                <p className="mt-1 text-sm text-muted-foreground">{s.text}</p>
+              </li>
+            ))}
+          </ol>
+        </section>
+      )}
     </div>
   );
 }

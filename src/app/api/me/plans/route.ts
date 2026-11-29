@@ -1,0 +1,72 @@
+import { NextResponse } from "next/server";
+import { z } from "zod";
+import type { Prisma } from "@prisma/client";
+import { auth } from "@/auth";
+import { settingsSchema } from "@/lib/schemas";
+import { prisma } from "@/server/db";
+import { jsonError, readJson, zodError } from "@/server/http";
+
+export const dynamic = "force-dynamic";
+
+const entry = z.object({
+  id: z.string().max(120),
+  recipeId: z.string().max(120),
+  mealType: z.enum(["breakfast", "lunch", "dinner", "snack"]),
+  servings: z.number().min(0).max(100),
+  overrides: z.record(z.string(), z.string()).optional(),
+});
+
+const bodySchema = z.object({
+  title: z.string().trim().min(1).max(120),
+  plan: z.object({
+    id: z.string().max(120),
+    createdAt: z.string().max(40),
+    days: z.array(z.object({ index: z.number().int().min(0).max(30), entries: z.array(entry).max(20) })).min(1).max(31),
+    settings: settingsSchema,
+    productOverrides: z.record(z.string(), z.string()).optional(),
+    warnings: z.array(z.string().max(500)).max(20),
+  }),
+  shopping: z.unknown(),
+  usedCost: z.number().min(0),
+  purchaseCost: z.number().min(0),
+});
+
+export async function GET() {
+  const userId = (await auth())?.user?.id;
+  if (!userId) return jsonError(401, "Нужно войти в аккаунт");
+  const plans = await prisma.menuPlan.findMany({
+    where: { userId },
+    orderBy: { createdAt: "desc" },
+    take: 50,
+    select: { id: true, title: true, createdAt: true, days: true, usedCost: true, purchaseCost: true },
+  });
+  return NextResponse.json({ plans });
+}
+
+export async function POST(req: Request) {
+  const userId = (await auth())?.user?.id;
+  if (!userId) return jsonError(401, "Нужно войти в аккаунт");
+  const raw = await readJson(req);
+  if (JSON.stringify(raw ?? "").length > 500_000) return jsonError(413, "Слишком большой план");
+  const parsed = bodySchema.safeParse(raw);
+  if (!parsed.success) return zodError(parsed.error);
+  const { title, plan, shopping, usedCost, purchaseCost } = parsed.data;
+  // Одно и то же меню сохраняем один раз (повторное сохранение обновляет запись).
+  const id = `${userId}__${plan.id}`.slice(0, 190);
+  const data = {
+    title,
+    days: plan.days.length,
+    settings: plan.settings as unknown as Prisma.InputJsonValue,
+    plan: plan as unknown as Prisma.InputJsonValue,
+    shopping: (shopping ?? {}) as Prisma.InputJsonValue,
+    usedCost,
+    purchaseCost,
+  };
+  const saved = await prisma.menuPlan.upsert({
+    where: { id },
+    create: { id, userId, ...data },
+    update: data,
+    select: { id: true, createdAt: true },
+  });
+  return NextResponse.json(saved, { status: 201 });
+}

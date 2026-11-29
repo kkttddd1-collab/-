@@ -1,0 +1,205 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ───────── Пользователи ─────────
+
+model User {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  name         String?
+  passwordHash String
+  createdAt    DateTime @default(now())
+
+  profile     Profile?
+  preferences UserFoodPreference[]
+  pantry      PantryItem[]
+  favorites   FavoriteRecipe[]
+  plans       MenuPlan[]
+  stores      Store[]
+  prices      StorePrice[]
+  recipes     Recipe[]
+  family      FamilyMember[]
+}
+
+/// Настройки по умолчанию для планировщика (бюджет, режим, ограничения, техника и т.д.).
+model Profile {
+  userId    String   @id
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  settings  Json
+  updatedAt DateTime @updatedAt
+}
+
+model FamilyMember {
+  id      String  @id @default(cuid())
+  userId  String
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name    String
+  isChild Boolean @default(false)
+  portion Float   @default(1)
+
+  @@index([userId])
+}
+
+enum FoodPreference {
+  like
+  neutral
+  exclude
+}
+
+model UserFoodPreference {
+  userId     String
+  user       User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  productId  String
+  product    Product        @relation(fields: [productId], references: [id], onDelete: Cascade)
+  preference FoodPreference
+
+  @@id([userId, productId])
+}
+
+model PantryItem {
+  id        String    @id @default(cuid())
+  userId    String
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  productId String
+  product   Product   @relation(fields: [productId], references: [id], onDelete: Cascade)
+  amount    Float
+  expiresAt DateTime?
+
+  @@unique([userId, productId])
+}
+
+model FavoriteRecipe {
+  userId   String
+  user     User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  recipeId String
+  recipe   Recipe @relation(fields: [recipeId], references: [id], onDelete: Cascade)
+
+  @@id([userId, recipeId])
+}
+
+/// Сохранённое меню вместе со снимком списка покупок (для истории и повтора закупки).
+model MenuPlan {
+  id            String   @id
+  userId        String
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt     DateTime @default(now())
+  title         String
+  days          Int
+  settings      Json
+  plan          Json
+  shopping      Json
+  usedCost      Float
+  purchaseCost  Float
+
+  @@index([userId, createdAt])
+}
+
+// ───────── Каталог ─────────
+
+enum Unit {
+  g
+  ml
+  pcs
+}
+
+model Product {
+  id            String   @id
+  name          String
+  category      String
+  unit          Unit
+  tags          String[]
+  allergens     String[]
+  shelfLifeDays Int?
+  substitutes   String[]
+
+  packages    ProductPackage[]
+  ingredients RecipeIngredient[]
+  preferences UserFoodPreference[]
+  pantry      PantryItem[]
+}
+
+model ProductPackage {
+  id        String  @id
+  productId String
+  product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+  size      Float
+  label     String
+  loose     Boolean @default(false)
+
+  prices StorePrice[]
+}
+
+/// Магазин: системный (userId = null) или добавленный пользователем.
+model Store {
+  id     String  @id
+  name   String
+  color  String
+  note   String?
+  userId String?
+  user   User?   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  prices StorePrice[]
+}
+
+enum PriceSource {
+  demo
+  manual
+  api
+}
+
+/// Цена упаковки в магазине. userId != null — цена, введённая пользователем вручную.
+model StorePrice {
+  id        String         @id @default(cuid())
+  storeId   String
+  store     Store          @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  packageId String
+  package   ProductPackage @relation(fields: [packageId], references: [id], onDelete: Cascade)
+  price     Float
+  source    PriceSource
+  userId    String?
+  user      User?          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  updatedAt DateTime       @updatedAt
+
+  @@unique([storeId, packageId, userId])
+  @@index([storeId])
+}
+
+/// Рецепт: каталожный (userId = null) или собственный рецепт пользователя.
+model Recipe {
+  id        String   @id
+  name      String
+  emoji     String
+  imageUrl  String?
+  mealTypes String[]
+  timeMin   Int
+  methods   String[]
+  equipment String[]
+  kcal      Float
+  protein   Float
+  fat       Float
+  carbs     Float
+  steps     String[]
+  userId    String?
+  user      User?    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  ingredients RecipeIngredient[]
+  favorites   FavoriteRecipe[]
+}
+
+model RecipeIngredient {
+  id        String  @id @default(cuid())
+  recipeId  String
+  recipe    Recipe  @relation(fields: [recipeId], references: [id], onDelete: Cascade)
+  productId String
+  product   Product @relation(fields: [productId], references: [id])
+  amount    Float
+  position  Int     @default(0)
+
+  @@index([recipeId])
+}
