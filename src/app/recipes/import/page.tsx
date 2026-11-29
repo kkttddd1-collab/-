@@ -8,7 +8,7 @@ import { RecipeImage, WithCatalog } from "@/components/common";
 import { PageHeader } from "@/components/layout/app-shell";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card-section";
-import { Chip, Input, Select } from "@/components/ui/primitives";
+import { Chip, Input, Select, Textarea } from "@/components/ui/primitives";
 import { matchProduct, parseIngredientLine, toProductUnit } from "@/domain/ingredient-parse";
 import type { CatalogIndex } from "@/domain/pricing";
 import type { CookMethod, MealType, Recipe } from "@/domain/types";
@@ -38,6 +38,7 @@ function ImportForm({ index }: { index: CatalogIndex }) {
   const [meals, setMeals] = React.useState<MealType[]>(["lunch", "dinner"]);
   const [methods, setMethods] = React.useState<CookMethod[]>(["pan"]);
   const [servings, setServings] = React.useState("2");
+  const [stepsText, setStepsText] = React.useState("");
   const products = React.useMemo(() => [...index.products.values()].sort((a, b) => a.name.localeCompare(b.name, "ru")), [index]);
 
   const load = async (e: React.FormEvent) => {
@@ -52,6 +53,7 @@ function ImportForm({ index }: { index: CatalogIndex }) {
       const d = body as ImportedRecipe;
       setDraft(d);
       setServings(String(d.servings));
+      setStepsText(d.steps.join("\n"));
       setRows(
         d.ingredients.map((line) => {
           const p = parseIngredientLine(line);
@@ -94,7 +96,7 @@ function ImportForm({ index }: { index: CatalogIndex }) {
       fat: Math.min(500, draft.fat || 0),
       carbs: Math.min(500, draft.carbs || 0),
       ingredients: merged,
-      steps: normalizeSteps(draft.steps),
+      steps: normalizeSteps(stepsText.split("\n").map((x) => x.trim()).filter(Boolean)),
       custom: true,
     };
     const r = recipeSchema.safeParse(recipe);
@@ -141,7 +143,7 @@ function ImportForm({ index }: { index: CatalogIndex }) {
                 <div className="font-semibold">{draft.name}</div>
                 <div className="text-sm text-muted-foreground">
                   {draft.timeMin} мин · {draft.kcal ? `${draft.kcal} ккал · ` : ""}
-                  {draft.steps.length} шагов
+                  {stepsText.split("\n").filter(Boolean).length} шагов
                 </div>
                 <div className="mt-2 flex items-center gap-2 text-sm">
                   Порций в рецепте
@@ -203,6 +205,10 @@ function ImportForm({ index }: { index: CatalogIndex }) {
                 );
               })}
             </ul>
+          </Card>
+          <Card title="Шаги приготовления">
+            <p className="mb-2 text-sm text-muted-foreground">Мы убрали ссылки, советы и лишние отступления. Каждый шаг — с новой строки, можно поправить.</p>
+            <Textarea value={stepsText} onChange={(e) => setStepsText(e.target.value)} rows={Math.min(14, Math.max(5, stepsText.split("\n").length + 1))} aria-label="Шаги приготовления" />
           </Card>
           <Button size="lg" className="w-full sm:w-auto" onClick={save}>
             Сохранить рецепт

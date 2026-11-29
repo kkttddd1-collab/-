@@ -1,4 +1,5 @@
 import * as cheerio from "cheerio";
+import { condenseSteps } from "./steps-clean";
 
 /** Разбор рецепта из разметки schema.org/Recipe: JSON-LD или microdata (itemprop) — так размечают рецепты большинство кулинарных сайтов. */
 
@@ -156,7 +157,7 @@ export function normalizeSteps(steps: string[], maxLen = 900, maxCount = 30): st
 
 export function extractRecipe(html: string, sourceUrl: string): ImportedRecipe | null {
   const r = fromJsonLd(html, sourceUrl) ?? fromMicrodata(html, sourceUrl);
-  return r ? { ...r, steps: normalizeSteps(r.steps) } : null;
+  return r ? { ...r, steps: normalizeSteps(condenseSteps(r.steps)) } : null;
 }
 
 function fromJsonLd(html: string, sourceUrl: string): ImportedRecipe | null {
