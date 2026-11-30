@@ -4,6 +4,18 @@ import { Clock, Flame, Heart, Users } from "lucide-react";
 import * as React from "react";
 import { RecipeImage } from "@/components/common";
 import { PantryCheck } from "./pantry-check";
+
+/** Название источника фото по адресу страницы снимка. */
+function photoSourceName(url: string): string {
+  try {
+    const h = new URL(url).hostname;
+    if (h.includes("wikimedia")) return "Wikimedia Commons";
+    if (h.includes("pexels")) return "Pexels";
+    return h.replace(/^www\./, "");
+  } catch {
+    return "источник";
+  }
+}
 import { Badge, Stepper } from "@/components/ui/primitives";
 import { dishCost, type CatalogIndex } from "@/domain/pricing";
 import type { Recipe } from "@/domain/types";
@@ -56,7 +68,7 @@ export function RecipeDetails({
             rel="noopener noreferrer"
             className="absolute bottom-2 left-2 max-w-[80%] truncate rounded-full bg-black/55 px-2.5 py-1 text-[11px] text-white backdrop-blur hover:bg-black/70"
           >
-            Фото: {recipe.photoCredit.author} / Pexels
+            Фото: {recipe.photoCredit.author} / {photoSourceName(recipe.photoCredit.url)}
           </a>
         )}
       </div>

@@ -1,0 +1,466 @@
+{
+ "omelet": {
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/07/Mushroom_Omelette_-_Breakfast_At_Tiffany%27s_Brighton.jpg/960px-Mushroom_Omelette_-_Breakfast_At_Tiffany%27s_Brighton.jpg",
+  "author": "Andy Li",
+  "license": "CC0",
+  "page": "https://commons.wikimedia.org/wiki/File:Mushroom_Omelette_-_Breakfast_At_Tiffany%27s_Brighton.jpg",
+  "title": "Mushroom Omelette - Breakfast At Tiffany's Brighton.jpg",
+  "query": "omelette breakfast"
+ },
+ "buckwheat_milk": {
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/96/%D0%93%D1%80%D0%B5%D1%87%D0%BD%D0%B5%D0%B2%D0%B0%D1%8F_%D0%BA%D0%B0%D1%88%D0%B0.jpg/960px-%D0%93%D1%80%D0%B5%D1%87%D0%BD%D0%B5%D0%B2%D0%B0%D1%8F_%D0%BA%D0%B0%D1%88%D0%B0.jpg",
+  "author": "Laitr Keiows",
+  "license": "CC BY-SA 3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:%D0%93%D1%80%D0%B5%D1%87%D0%BD%D0%B5%D0%B2%D0%B0%D1%8F_%D0%BA%D0%B0%D1%88%D0%B0.jpg",
+  "title": "Гречневая каша.jpg",
+  "query": "buckwheat porridge"
+ },
+ "eggs_tomato": {
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/87/Hunan_cuisine%2C_stir-fried_tomato_with_eggs.jpg/960px-Hunan_cuisine%2C_stir-fried_tomato_with_eggs.jpg",
+  "author": "Huangdan2060",
+  "license": "CC BY 3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Hunan_cuisine,_stir-fried_tomato_with_eggs.jpg",
+  "title": "Hunan cuisine, stir-fried tomato with eggs.jpg",
+  "query": "fried eggs tomatoes"
+ },
+ "millet_porridge": {
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/33/Millet_porridge.png/960px-Millet_porridge.png",
+  "author": "Tiia Monto",
+  "license": "CC BY 4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Millet_porridge.png",
+  "title": "Millet porridge.png",
+  "query": "millet porridge"
+ },
+ "pancakes": {
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/09/Crepes_dsc07085.jpg/960px-Crepes_dsc07085.jpg",
+  "author": "David Monniaux",
+  "license": "CC BY-SA 3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Crepes_dsc07085.jpg",
+  "title": "Crepes dsc07085.jpg",
+  "query": "thin pancakes crepes"
+ },
+ "egg_toast": {
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d0/Cinnamon_French_Toast%2C_2_eggs_scrambled%2C_and_a_sweet_potato_pancake_at_Mason%27s_Grill%2C_Baton_Rouge.jpg/960px-Cinnamon_French_Toast%2C_2_eggs_scrambled%2C_and_a_sweet_potato_pancake_at_Mason%27s_Grill%2C_Baton_Rouge.jpg",
+  "author": "Shoshanah",
+  "license": "CC BY 2.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Cinnamon_French_Toast,_2_eggs_scrambled,_and_a_sweet_potato_pancake_at_Mason%27s_Grill,_Baton_Rouge.jpg",
+  "title": "Cinnamon French Toast, 2 eggs scrambled, and a sweet potato pancake at Mason's Grill, Baton Rouge.jpg",
+  "query": "french toast egg"
+ },
+ "oatmeal_apple": {
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/78/Oatmeal_porridge_with_shredded_apple%2C_raisins%2C_cinnamon_and_a_few_drops_of_honey_%28The_Netherlands_2017%29_%2834463290414%29.jpg/960px-Oatmeal_porridge_with_shredded_apple%2C_raisins%2C_cinnamon_and_a_few_drops_of_honey_%28The_Netherlands_2017%29_%2834463290414%29.jpg",
+  "author": "Paul Arps from The Netherlands",
+  "license": "CC BY 2.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Oatmeal_porridge_with_shredded_apple,_raisins,_cinnamon_and_a_few_drops_of_honey_(The_Netherlands_2017)_(34463290414).jpg",
+  "title": "Oatmeal porridge with shredded apple, raisins, cinnamon and a few drops of honey (The Netherlands 2017) (34463290414).jpg",
+  "query": "oatmeal apple honey"
+ },
+ "rice_porridge": {
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/32/Ginataang_munggo_or_lelut_balatung.jpg/960px-Ginataang_munggo_or_lelut_balatung.jpg",
+  "author": "Lokalpedia",
+  "license": "CC BY-SA 4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Ginataang_munggo_or_lelut_balatung.jpg",
+  "title": "Ginataang munggo or lelut balatung.jpg",
+  "query": "rice porridge milk"
+ },
+ "cottage_casserole": {
+  "url": "https://upload.wikimedia.org/wikipedia/commons/1/12/Recipes_cottage_cheese_pie_named_misa.jpg",
+  "author": "FDominec",
+  "license": "CC BY-SA 4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Recipes_cottage_cheese_pie_named_misa.jpg",
+  "title": "Recipes cottage cheese pie named misa.jpg",
+  "query": "cottage cheese casserole"
+ },
+ "shakshuka": {
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/40/Shakshuka_-_Black_Mocha_2025-03-13.jpg/960px-Shakshuka_-_Black_Mocha_2025-03-13.jpg",
+  "author": "Andy Li",
+  "license": "CC0",
+  "page": "https://commons.wikimedia.org/wiki/File:Shakshuka_-_Black_Mocha_2025-03-13.jpg",
+  "title": "Shakshuka - Black Mocha 2025-03-13.jpg",
+  "query": "shakshuka eggs tomato sauce"
+ },
+ "chicken_noodle_soup": {
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/90/Chicken_with_Noodles_Soup_-_Noodles_Soup_2023-10-24.jpg/960px-Chicken_with_Noodles_Soup_-_Noodles_Soup_2023-10-24.jpg",
+  "author": "Andy Li",
+  "license": "CC0",
+  "page": "https://commons.wikimedia.org/wiki/File:Chicken_with_Noodles_Soup_-_Noodles_Soup_2023-10-24.jpg",
+  "title": "Chicken with Noodles Soup - Noodles Soup 2023-10-24.jpg",
+  "query": "chicken noodle soup"
+ },
+ "lentil_soup": {
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ee/Bowl_of_lentil_soup_with_green_and_red_lentils.jpg/960px-Bowl_of_lentil_soup_with_green_and_red_lentils.jpg",
+  "author": "Whoisjohngalt",
+  "license": "CC BY-SA 4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Bowl_of_lentil_soup_with_green_and_red_lentils.jpg",
+  "title": "Bowl of lentil soup with green and red lentils.jpg",
+  "query": "red lentil soup"
+ },
+ "fish_soup": {
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f1/02025_0353_Fish_soup.jpg/960px-02025_0353_Fish_soup.jpg",
+  "author": "Marsilar",
+  "license": "CC BY-SA 4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:02025_0353_Fish_soup.jpg",
+  "title": "02025 0353 Fish soup.jpg",
+  "query": "fish soup"
+ },
+ "mushroom_soup": {
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fe/Campbell%27s_Cream_of_Mushroom_Cream_of_Potato_Tomato_Soup.jpg/960px-Campbell%27s_Cream_of_Mushroom_Cream_of_Potato_Tomato_Soup.jpg",
+  "author": "SpaceFerret",
+  "license": "CC BY-SA 4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Campbell%27s_Cream_of_Mushroom_Cream_of_Potato_Tomato_Soup.jpg",
+  "title": "Campbell's Cream of Mushroom Cream of Potato Tomato Soup.jpg",
+  "query": "mushroom soup potato"
+ },
+ "meatball_soup": {
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ee/Meatballs_for_Italian_wedding_soup_-_November_2024_-_Sarah_Stierch.jpg/960px-Meatballs_for_Italian_wedding_soup_-_November_2024_-_Sarah_Stierch.jpg",
+  "author": "Missvain",
+  "license": "CC0",
+  "page": "https://commons.wikimedia.org/wiki/File:Meatballs_for_Italian_wedding_soup_-_November_2024_-_Sarah_Stierch.jpg",
+  "title": "Meatballs for Italian wedding soup - November 2024 - Sarah Stierch.jpg",
+  "query": "meatball soup"
+ },
+ "broccoli_cream_soup": {
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/68/Cream_of_broccoli_soup.jpg/960px-Cream_of_broccoli_soup.jpg",
+  "author": "Alpha from Melbourne, Australia",
+  "license": "CC BY-SA 2.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Cream_of_broccoli_soup.jpg",
+  "title": "Cream of broccoli soup.jpg",
+  "query": "broccoli cream soup"
+ },
+ "stuffed_peppers": {
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c6/Stuffed_Bell_Peppers_at_Boutins%2C_Baton_Rouge.jpg/960px-Stuffed_Bell_Peppers_at_Boutins%2C_Baton_Rouge.jpg",
+  "author": "Shoshanah",
+  "license": "CC BY 2.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Stuffed_Bell_Peppers_at_Boutins,_Baton_Rouge.jpg",
+  "title": "Stuffed Bell Peppers at Boutins, Baton Rouge.jpg",
+  "query": "stuffed bell peppers"
+ },
+ "cabbage_sausages": {
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d5/Latvie%C5%A1u_Ziemassv%C4%93tku_%C4%93dieni.jpg/960px-Latvie%C5%A1u_Ziemassv%C4%93tku_%C4%93dieni.jpg",
+  "author": "Turaids",
+  "license": "CC BY-SA 4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Latvie%C5%A1u_Ziemassv%C4%93tku_%C4%93dieni.jpg",
+  "title": "Latviešu Ziemassvētku ēdieni.jpg",
+  "query": "stewed cabbage sausages"
+ },
+ "turkey_bulgur": {
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c8/Firik_ve_bulgur.jpg/960px-Firik_ve_bulgur.jpg",
+  "author": "Lambiam",
+  "license": "CC BY-SA 4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Firik_ve_bulgur.jpg",
+  "title": "Firik ve bulgur.jpg",
+  "query": "turkey bulgur vegetables"
+ },
+ "baked_hake": {
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f7/A_lake_tour_to_picturesque_Mackinac%3B_historical_and_descriptive_%281884%29_%2814772769314%29.jpg/960px-A_lake_tour_to_picturesque_Mackinac%3B_historical_and_descriptive_%281884%29_%2814772769314%29.jpg",
+  "author": "Internet Archive Book Images",
+  "license": "No restrictions",
+  "page": "https://commons.wikimedia.org/wiki/File:A_lake_tour_to_picturesque_Mackinac;_historical_and_descriptive_(1884)_(14772769314).jpg",
+  "title": "A lake tour to picturesque Mackinac; historical and descriptive (1884) (14772769314).jpg",
+  "query": "baked white fish vegetables"
+ },
+ "chicken_cutlets_mash": {
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fd/Kotlety_z_piesi_kurczaka_z_ziemniakami_i_sur%C3%B3wk%C4%85_-_18.10.2025.jpg/960px-Kotlety_z_piesi_kurczaka_z_ziemniakami_i_sur%C3%B3wk%C4%85_-_18.10.2025.jpg",
+  "author": "Aw58",
+  "license": "CC BY 4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Kotlety_z_piesi_kurczaka_z_ziemniakami_i_sur%C3%B3wk%C4%85_-_18.10.2025.jpg",
+  "title": "Kotlety z piesi kurczaka z ziemniakami i surówką - 18.10.2025.jpg",
+  "query": "chicken cutlets mashed potatoes"
+ },
+ "salmon_broccoli": {
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/48/Baked_cannelloni%2C_Rauenthal.jpg/960px-Baked_cannelloni%2C_Rauenthal.jpg",
+  "author": "Gerda Arendt",
+  "license": "CC BY-SA 4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Baked_cannelloni,_Rauenthal.jpg",
+  "title": "Baked cannelloni, Rauenthal.jpg",
+  "query": "baked salmon broccoli"
+ },
+ "grilled_chicken_salad": {
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/28/DSC_7112_A_plate_of_grilled_chicken_Caesar_salad_on_a_table_set_for_dinner_with_glasses_of_red_wine_and_soft_candlelight_in_the_background.jpg/960px-DSC_7112_A_plate_of_grilled_chicken_Caesar_salad_on_a_table_set_for_dinner_with_glasses_of_red_wine_and_soft_candlelight_in_the_background.jpg",
+  "author": "PattayaPatrol",
+  "license": "CC BY-SA 4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:DSC_7112_A_plate_of_grilled_chicken_Caesar_salad_on_a_table_set_for_dinner_with_glasses_of_red_wine_and_soft_candlelight_in_the_background.jpg",
+  "title": "DSC 7112 A plate of grilled chicken Caesar salad on a table set for dinner with glasses of red wine and soft candlelight in the background.jpg",
+  "query": "grilled chicken breast salad"
+ },
+ "shrimp_pasta": {
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6f/Creamy_Mozzarella_Shrimp_Pasta.jpg/960px-Creamy_Mozzarella_Shrimp_Pasta.jpg",
+  "author": "Crowdmarketinghub",
+  "license": "CC BY-SA 4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Creamy_Mozzarella_Shrimp_Pasta.jpg",
+  "title": "Creamy Mozzarella Shrimp Pasta.jpg",
+  "query": "shrimp pasta creamy"
+ },
+ "squid_sour_cream": {
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/83/%E6%96%BD%E5%AE%B6%E5%B0%8F%E5%8D%B7%E7%B1%B3%E7%B2%89_Shih%27s_Neritic_Squid_Rice_Noodles-20210827.jpg/960px-%E6%96%BD%E5%AE%B6%E5%B0%8F%E5%8D%B7%E7%B1%B3%E7%B2%89_Shih%27s_Neritic_Squid_Rice_Noodles-20210827.jpg",
+  "author": "tntchn",
+  "license": "CC BY-SA 4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:%E6%96%BD%E5%AE%B6%E5%B0%8F%E5%8D%B7%E7%B1%B3%E7%B2%89_Shih%27s_Neritic_Squid_Rice_Noodles-20210827.jpg",
+  "title": "施家小卷米粉 Shih's Neritic Squid Rice Noodles-20210827.jpg",
+  "query": "squid rice"
+ },
+ "drumsticks_airfryer": {
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0f/KFC_Pick_3_Combo_-_chicken%2C_fish_plank%2C_mashed_potatoes_%26_gravy.JPG/960px-KFC_Pick_3_Combo_-_chicken%2C_fish_plank%2C_mashed_potatoes_%26_gravy.JPG",
+  "author": "BrokenSphere",
+  "license": "CC BY-SA 3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:KFC_Pick_3_Combo_-_chicken,_fish_plank,_mashed_potatoes_%26_gravy.JPG",
+  "title": "KFC Pick 3 Combo - chicken, fish plank, mashed potatoes & gravy.JPG",
+  "query": "chicken drumsticks potatoes"
+ },
+ "vegetable_ragout": {
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d6/Vegetable_Stew_%286340799936%29.jpg/960px-Vegetable_Stew_%286340799936%29.jpg",
+  "author": "pelican from Tokyo, Japan",
+  "license": "CC BY-SA 2.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Vegetable_Stew_(6340799936).jpg",
+  "title": "Vegetable Stew (6340799936).jpg",
+  "query": "vegetable stew"
+ },
+ "pork_chops_salad": {
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bc/Three_grilled_pork_chops.jpg/960px-Three_grilled_pork_chops.jpg",
+  "author": "Shixart1985",
+  "license": "CC BY 2.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Three_grilled_pork_chops.jpg",
+  "title": "Three grilled pork chops.jpg",
+  "query": "pork chops salad"
+ },
+ "tuna_salad": {
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7f/Tuna_salad_sandwich.jpg/960px-Tuna_salad_sandwich.jpg",
+  "author": "jeffreyw",
+  "license": "CC BY 2.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Tuna_salad_sandwich.jpg",
+  "title": "Tuna salad sandwich.jpg",
+  "query": "tuna egg salad"
+ },
+ "home_shawarma": {
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5d/Handmade_Chicken_Shawarma_Wrap_-_Lavash.jpg/960px-Handmade_Chicken_Shawarma_Wrap_-_Lavash.jpg",
+  "author": "Andy Li",
+  "license": "CC0",
+  "page": "https://commons.wikimedia.org/wiki/File:Handmade_Chicken_Shawarma_Wrap_-_Lavash.jpg",
+  "title": "Handmade Chicken Shawarma Wrap - Lavash.jpg",
+  "query": "chicken shawarma wrap"
+ },
+ "pasta_tomato_mozzarella": {
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/52/Mozzarella_and_tomato_salad_in_brown.jpg/960px-Mozzarella_and_tomato_salad_in_brown.jpg",
+  "author": "Peachyeung316",
+  "license": "CC BY-SA 4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Mozzarella_and_tomato_salad_in_brown.jpg",
+  "title": "Mozzarella and tomato salad in brown.jpg",
+  "query": "pasta tomato mozzarella"
+ },
+ "potato_herring": {
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/10/Brathering_Salzkartoffeln_Edlhof.jpg/960px-Brathering_Salzkartoffeln_Edlhof.jpg",
+  "author": "Benreis",
+  "license": "CC BY-SA 4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Brathering_Salzkartoffeln_Edlhof.jpg",
+  "title": "Brathering Salzkartoffeln Edlhof.jpg",
+  "query": "boiled potatoes herring onion"
+ },
+ "multicooker_chicken_rice": {
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/83/Fried_chicken_with_vegetables_and_rice.jpg/960px-Fried_chicken_with_vegetables_and_rice.jpg",
+  "author": "Wilfredor",
+  "license": "CC0",
+  "page": "https://commons.wikimedia.org/wiki/File:Fried_chicken_with_vegetables_and_rice.jpg",
+  "title": "Fried chicken with vegetables and rice.jpg",
+  "query": "chicken rice vegetables"
+ },
+ "greek_salad": {
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9d/Greek_feta_salad.jpg/960px-Greek_feta_salad.jpg",
+  "author": "EUGASTRONOMES",
+  "license": "CC BY-SA 4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Greek_feta_salad.jpg",
+  "title": "Greek feta salad.jpg",
+  "query": "greek salad feta"
+ },
+ "buckwheat_liver_onion": {
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e0/Grechka.jpg/960px-Grechka.jpg",
+  "author": "Kagor",
+  "license": "CC BY-SA 3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Grechka.jpg",
+  "title": "Grechka.jpg",
+  "query": "buckwheat pork onion"
+ },
+ "potato_mushrooms": {
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1a/2026-05-10_08_16_25_Omelette_%28with_cheddar%2C_ham%2C_yellow_onions%2C_green_peppers%2C_mushrooms%2C_tomatoes%29%2C_home_fried_potatoes_and_turkey_sausage_patty_at_Capital_Health_Medical_Center_-_Hopewell_in_Hopewell%2C_New_Jersey.jpg/960px-thumbnail.jpg",
+  "author": "Famartin",
+  "license": "CC BY-SA 4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:2026-05-10_08_16_25_Omelette_(with_cheddar,_ham,_yellow_onions,_green_peppers,_mushrooms,_tomatoes),_home_fried_potatoes_and_turkey_sausage_patty_at_Capital_Health_Medical_Center_-_Hopewell_in_Hopewell,_New_Jersey.jpg",
+  "title": "2026-05-10 08 16 25 Omelette (with cheddar, ham, yellow onions, green peppers, mushrooms, tomatoes), home fried potatoes and turkey sausage patty at Capital Health Medical Center - Hopewell in Hopewell, New Jersey.jpg",
+  "query": "fried potatoes mushrooms"
+ },
+ "apple_walnuts": {
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/68/Orchards_in_snow%2C_Sangla%2C_Himachal_Pradesh%2C_India.jpg/960px-Orchards_in_snow%2C_Sangla%2C_Himachal_Pradesh%2C_India.jpg",
+  "author": "UnpetitproleX",
+  "license": "CC BY-SA 4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Orchards_in_snow,_Sangla,_Himachal_Pradesh,_India.jpg",
+  "title": "Orchards in snow, Sangla, Himachal Pradesh, India.jpg",
+  "query": "apple walnuts"
+ },
+ "kefir_banana": {
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0a/Strawberry_milkshake_close-up_bubble_texture.jpg/960px-Strawberry_milkshake_close-up_bubble_texture.jpg",
+  "author": "Magic Madzik from Lodz, Poland",
+  "license": "CC BY 2.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Strawberry_milkshake_close-up_bubble_texture.jpg",
+  "title": "Strawberry milkshake close-up bubble texture.jpg",
+  "query": "kefir banana"
+ },
+ "yogurt_berries": {
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f2/Berries_and_yogurt_in_the_breakfast_buffet_%2843696401755%29.jpg/960px-Berries_and_yogurt_in_the_breakfast_buffet_%2843696401755%29.jpg",
+  "author": "Eric Fischer",
+  "license": "CC BY 2.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Berries_and_yogurt_in_the_breakfast_buffet_(43696401755).jpg",
+  "title": "Berries and yogurt in the breakfast buffet (43696401755).jpg",
+  "query": "yogurt berries"
+ },
+ "veggie_sticks": {
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fc/Veggie_pasta_bento_%283948839857%29.jpg/960px-Veggie_pasta_bento_%283948839857%29.jpg",
+  "author": "megan from new york",
+  "license": "CC BY 2.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Veggie_pasta_bento_(3948839857).jpg",
+  "title": "Veggie pasta bento (3948839857).jpg",
+  "query": "vegetable sticks dip"
+ },
+ "fruit_plate": {
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/13/Syzygium_fruit.jpg/960px-Syzygium_fruit.jpg",
+  "author": "Basile Morin",
+  "license": "CC BY-SA 4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Syzygium_fruit.jpg",
+  "title": "Syzygium fruit.jpg",
+  "query": "fruit plate"
+ },
+ "baked_apple": {
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/42/Baked_apples_01.JPG/960px-Baked_apples_01.JPG",
+  "author": "Andrey Korzun",
+  "license": "CC BY-SA 4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Baked_apples_01.JPG",
+  "title": "Baked apples 01.JPG",
+  "query": "baked apples honey"
+ },
+ "avocado_egg_toast": {
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/18/Avocado_toast_at_the_girl_%26_the_fig_-_Sarah_Stierch.jpg/960px-Avocado_toast_at_the_girl_%26_the_fig_-_Sarah_Stierch.jpg",
+  "author": "Sarah Stierch",
+  "license": "CC BY 4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Avocado_toast_at_the_girl_%26_the_fig_-_Sarah_Stierch.jpg",
+  "title": "Avocado toast at the girl & the fig - Sarah Stierch.jpg",
+  "query": "avocado toast egg"
+ },
+ "chia_kiwi_pudding": {
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/aa/Chia_jars_with_bleuberries_%28Unsplash%29.jpg/960px-Chia_jars_with_bleuberries_%28Unsplash%29.jpg",
+  "author": "Brenda Godinez cravethebenefits",
+  "license": "CC0",
+  "page": "https://commons.wikimedia.org/wiki/File:Chia_jars_with_bleuberries_(Unsplash).jpg",
+  "title": "Chia jars with bleuberries (Unsplash).jpg",
+  "query": "chia pudding kiwi"
+ },
+ "millet_pumpkin_porridge": {
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b3/Hobak-juk_1.jpg/960px-Hobak-juk_1.jpg",
+  "author": "lazy fri13th",
+  "license": "CC BY 2.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Hobak-juk_1.jpg",
+  "title": "Hobak-juk 1.jpg",
+  "query": "pumpkin porridge"
+ },
+ "chickpea_veg_soup": {
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bc/Kebaba_eslik_%28accompaniment_to_kebap%29.jpg/960px-Kebaba_eslik_%28accompaniment_to_kebap%29.jpg",
+  "author": "E4024",
+  "license": "CC BY-SA 4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Kebaba_eslik_(accompaniment_to_kebap).jpg",
+  "title": "Kebaba eslik (accompaniment to kebap).jpg",
+  "query": "chickpea vegetable soup"
+ },
+ "pumpkin_cream_soup": {
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/93/Cream_of_pumpkin_soup.jpg/960px-Cream_of_pumpkin_soup.jpg",
+  "author": "P1898",
+  "license": "CC BY 4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Cream_of_pumpkin_soup.jpg",
+  "title": "Cream of pumpkin soup.jpg",
+  "query": "pumpkin cream soup"
+ },
+ "light_chicken_soup": {
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/ff/Song_dynasty%27s_%27Patriotic_soup%27_-Protect_the_Country_Dish_%28%E8%AD%B7%E5%9C%8B%E8%8F%9C%29_.jpg/960px-Song_dynasty%27s_%27Patriotic_soup%27_-Protect_the_Country_Dish_%28%E8%AD%B7%E5%9C%8B%E8%8F%9C%29_.jpg",
+  "author": "NeoBatfreak",
+  "license": "CC BY-SA 4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Song_dynasty%27s_%27Patriotic_soup%27_-Protect_the_Country_Dish_(%E8%AD%B7%E5%9C%8B%E8%8F%9C)_.jpg",
+  "title": "Song dynasty's 'Patriotic soup' -Protect the Country Dish (護國菜) .jpg",
+  "query": "light chicken vegetable soup"
+ },
+ "cauliflower_cream_soup": {
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/94/Vegan_Cream_of_Cauliflower_Soup_%288383040989%29.jpg/960px-Vegan_Cream_of_Cauliflower_Soup_%288383040989%29.jpg",
+  "author": "Lablascovegmenu from London",
+  "license": "CC BY 2.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Vegan_Cream_of_Cauliflower_Soup_(8383040989).jpg",
+  "title": "Vegan Cream of Cauliflower Soup (8383040989).jpg",
+  "query": "cauliflower cream soup"
+ },
+ "tomato_bean_soup": {
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/21/1393Mung_bean_soup_and_siomai_in_bilimbi%2C_tomatoes%2C_chili_and_onions_16.jpg/960px-1393Mung_bean_soup_and_siomai_in_bilimbi%2C_tomatoes%2C_chili_and_onions_16.jpg",
+  "author": "JFVelasquez Floro",
+  "license": "CC0",
+  "page": "https://commons.wikimedia.org/wiki/File:1393Mung_bean_soup_and_siomai_in_bilimbi,_tomatoes,_chili_and_onions_16.jpg",
+  "title": "1393Mung bean soup and siomai in bilimbi, tomatoes, chili and onions 16.jpg",
+  "query": "tomato bean soup"
+ },
+ "barley_chicken_soup": {
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/90/Chicken_Nanban_-_Japanese_Caf%C3%A9_an-an_2025-05-18.jpg/960px-Chicken_Nanban_-_Japanese_Caf%C3%A9_an-an_2025-05-18.jpg",
+  "author": "Andy Li",
+  "license": "CC0",
+  "page": "https://commons.wikimedia.org/wiki/File:Chicken_Nanban_-_Japanese_Caf%C3%A9_an-an_2025-05-18.jpg",
+  "title": "Chicken Nanban - Japanese Café an-an 2025-05-18.jpg",
+  "query": "barley chicken soup"
+ },
+ "turkey_veg_soup": {
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5e/20171027-AMS-LSC-1589_%2837358348744%29.jpg/960px-20171027-AMS-LSC-1589_%2837358348744%29.jpg",
+  "author": "U.S. Department of Agriculture",
+  "license": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/File:20171027-AMS-LSC-1589_(37358348744).jpg",
+  "title": "20171027-AMS-LSC-1589 (37358348744).jpg",
+  "query": "turkey vegetable soup"
+ },
+ "turkey_veg_bake": {
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5e/20171027-AMS-LSC-1589_%2837358348744%29.jpg/960px-20171027-AMS-LSC-1589_%2837358348744%29.jpg",
+  "author": "U.S. Department of Agriculture",
+  "license": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/File:20171027-AMS-LSC-1589_(37358348744).jpg",
+  "title": "20171027-AMS-LSC-1589 (37358348744).jpg",
+  "query": "baked turkey vegetables"
+ },
+ "baked_cod_vegetables": {
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/58/The_distribution_of_products%3B_or%2C_The_mechanism_and_the_metaphysics_of_exchange._Three_essays-_What_makes_the_rate_of_wages%3F_What_is_a_bank%3F_The_railway%2C_the_farmer%2C_and_the_public_%281885%29_%2814756542121%29.jpg/960px-thumbnail.jpg",
+  "author": "Internet Archive Book Images",
+  "license": "No restrictions",
+  "page": "https://commons.wikimedia.org/wiki/File:The_distribution_of_products;_or,_The_mechanism_and_the_metaphysics_of_exchange._Three_essays-_What_makes_the_rate_of_wages%3F_What_is_a_bank%3F_The_railway,_the_farmer,_and_the_public_(1885)_(14756542121).jpg",
+  "title": "The distribution of products; or, The mechanism and the metaphysics of exchange. Three essays- What makes the rate of wages? What is a bank? The railway, the farmer, and the public (1885) (14756542121).jpg",
+  "query": "baked cod vegetables"
+ },
+ "yogurt_marinated_chicken": {
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cd/Chicken_Curry_%28490198749%29.jpg/960px-Chicken_Curry_%28490198749%29.jpg",
+  "author": "rovingI",
+  "license": "CC BY 2.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Chicken_Curry_(490198749).jpg",
+  "title": "Chicken Curry (490198749).jpg",
+  "query": "marinated chicken breast rice"
+ },
+ "lentil_patties": {
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ae/Dahi_Vade.jpg/960px-Dahi_Vade.jpg",
+  "author": "Batterypacks",
+  "license": "CC BY-SA 4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Dahi_Vade.jpg",
+  "title": "Dahi Vade.jpg",
+  "query": "lentil patties"
+ },
+ "chicken_pumpkin_bake": {
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/58/Roasted_Loin_of_Pork_%282287948470%29.jpg/960px-Roasted_Loin_of_Pork_%282287948470%29.jpg",
+  "author": "Alpha from Melbourne, Australia",
+  "license": "CC BY-SA 2.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Roasted_Loin_of_Pork_(2287948470).jpg",
+  "title": "Roasted Loin of Pork (2287948470).jpg",
+  "query": "roasted chicken pumpkin"
+ },
+ "chicken_sweet_potato_spinach": {
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1a/Butter_Chicken%2C_Beef_Masala%2C_Spinach%2BPotato%2C_rice%2C_roti_-_Zam_Zam_AUD8.50_%284833724931%29.jpg/960px-Butter_Chicken%2C_Beef_Masala%2C_Spinach%2BPotato%2C_rice%2C_roti_-_Zam_Zam_AUD8.50_%284833724931%29.jpg",
+  "author": "Alpha from Melbourne, Australia",
+  "license": "CC BY-SA 2.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Butter_Chicken,_Beef_Masala,_Spinach%2BPotato,_rice,_roti_-_Zam_Zam_AUD8.50_(4833724931).jpg",
+  "title": "Butter Chicken, Beef Masala, Spinach+Potato, rice, roti - Zam Zam AUD8.50 (4833724931).jpg",
+  "query": "chicken sweet potato spinach"
+ }
+}

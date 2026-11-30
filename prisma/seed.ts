@@ -2,9 +2,8 @@ import { PrismaClient } from "@prisma/client";
 import { PACKAGES, PRODUCTS } from "../src/data/products";
 import { RECIPES } from "../src/data/recipes";
 import { STORES } from "../src/data/stores";
-import { PHOTO_QUERIES } from "../src/data/photo-queries";
+import photos from "../src/data/photos.json";
 import { DemoPriceProvider } from "../src/services/price-providers";
-import { PexelsError, searchPhoto } from "../src/services/photos/pexels";
 
 const prisma = new PrismaClient();
 
@@ -48,8 +47,13 @@ async function main() {
 
   console.log("Seed: рецепты…");
   for (const r of RECIPES) {
-    // imageUrl/photo* не перезаписываем при обновлении: фото подбираются отдельным шагом ниже.
+    // Фото блюд подобраны заранее (src/data/photos.json, Wikimedia Commons) и всегда берутся оттуда.
+    const photo = (photos as Record<string, { url: string; author: string; license: string; page: string }>)[r.id];
+    const photoData = photo
+      ? { imageUrl: photo.url, photoAuthor: `${photo.author} · ${photo.license}`, photoUrl: photo.page }
+      : { imageUrl: r.imageUrl ?? null };
     const data = {
+      ...photoData,
       name: r.name,
       emoji: r.emoji,
       mealTypes: r.mealTypes,
@@ -62,50 +66,13 @@ async function main() {
       carbs: r.carbs,
       steps: r.steps,
     };
-    await prisma.recipe.upsert({ where: { id: r.id }, create: { id: r.id, ...data, imageUrl: r.imageUrl ?? null }, update: data });
+    await prisma.recipe.upsert({ where: { id: r.id }, create: { id: r.id, ...data }, update: data });
     await prisma.recipeIngredient.deleteMany({ where: { recipeId: r.id } });
     await prisma.recipeIngredient.createMany({
       data: r.ingredients.map((i, position) => ({ recipeId: r.id, productId: i.productId, amount: i.amount, position })),
     });
   }
-  await fetchRecipePhotos();
   console.log(`Готово: ${PRODUCTS.length} продуктов, ${PACKAGES.length} упаковок, ${STORES.length} магазина, ${RECIPES.length} рецептов.`);
-}
-
-/**
- * Подбирает фотографию блюда через Pexels для рецептов, у которых её ещё нет.
- * Нужен бесплатный ключ PEXELS_API_KEY; без него шаг пропускается (сборка не падает).
- */
-async function fetchRecipePhotos() {
-  const key = process.env.PEXELS_API_KEY;
-  if (!key) {
-    console.log("Фото: PEXELS_API_KEY не задан — пропускаем.");
-    return;
-  }
-  const todo = await prisma.recipe.findMany({ where: { userId: null, imageUrl: null }, select: { id: true } });
-  console.log(`Фото: ищем для ${todo.length} рецептов…`);
-  let ok = 0;
-  let missed = 0;
-  for (const { id } of todo) {
-    const query = PHOTO_QUERIES[id];
-    if (!query) continue;
-    try {
-      const photo = await searchPhoto(query, key);
-      if (photo) {
-        await prisma.recipe.update({ where: { id }, data: { imageUrl: photo.url, photoAuthor: photo.author, photoUrl: photo.pageUrl } });
-        ok++;
-      } else missed++;
-    } catch (e) {
-      // 401/403 — неверный ключ, 429 — исчерпан лимит: дальше нет смысла, остальное подберётся при следующем деплое.
-      if (e instanceof PexelsError && [401, 403, 429].includes(e.status)) {
-        console.warn(`Фото: остановились (${e.message}). Найдено ${ok}.`);
-        return;
-      }
-      missed++;
-    }
-    await new Promise((r) => setTimeout(r, 350));
-  }
-  console.log(`Фото: добавлено ${ok}, не найдено ${missed}.`);
 }
 
 main()
