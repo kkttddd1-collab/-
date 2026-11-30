@@ -5,6 +5,7 @@ import Link from "next/link";
 import * as React from "react";
 import { RecipeImage, StoreDot, WithCatalog } from "@/components/common";
 import { BudgetSummary } from "@/components/menu/budget-summary";
+import { OnboardingWizard } from "@/components/onboarding/wizard";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/primitives";
 import type { CatalogIndex } from "@/domain/pricing";
@@ -138,8 +139,13 @@ const STEPS = [
 export default function HomePage() {
   const plan = useApp((s) => s.plan);
   const hydrated = useApp((s) => s.hydrated);
+  const onboardingDone = useApp((s) => s.onboardingDone);
+  const setOnboardingDone = useApp((s) => s.setOnboardingDone);
+  // Новичок: меню ещё нет и мастер не пройден — показываем мастер вместо длинной формы.
+  const showWizard = hydrated && !plan && !onboardingDone;
   return (
     <div className="space-y-6">
+      {showWizard && <OnboardingWizard onDone={() => setOnboardingDone(true)} />}
       <Hero hasPlan={hydrated && !!plan} />
       {hydrated && plan && <WithCatalog>{(index) => <Today index={index} />}</WithCatalog>}
 

@@ -51,6 +51,9 @@ export const EMPTY_SHOPPING: ShoppingState = { overrides: {}, checked: {}, manua
 
 interface AppState {
   hydrated: boolean;
+  /** Мастер первого знакомства пройден или пропущен. */
+  onboardingDone: boolean;
+  setOnboardingDone: (v: boolean) => void;
   settings: PlannerSettings;
   plan: MenuPlan | null;
   shopping: ShoppingState;
@@ -108,6 +111,8 @@ export const useApp = create<AppState>()(
   persist(
     (set, get) => ({
       hydrated: false,
+      onboardingDone: false,
+      setOnboardingDone: (v) => set({ onboardingDone: v }),
       settings: INITIAL_SETTINGS,
       plan: null,
       shopping: EMPTY_SHOPPING,
