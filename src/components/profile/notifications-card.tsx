@@ -15,8 +15,14 @@ const b64 = (s: string) => {
   return Uint8Array.from(raw, (c) => c.charCodeAt(0));
 };
 
-async function getReg() {
-  return (await navigator.serviceWorker.getRegistration("/")) ?? (await navigator.serviceWorker.register("/sw.js"));
+/** Регистрация службы с уже АКТИВНЫМ обработчиком (подписаться на push можно только через неё). */
+async function activeReg(fresh = false): Promise<ServiceWorkerRegistration> {
+  if (fresh) {
+    for (const r of await navigator.serviceWorker.getRegistrations()) await r.unregister();
+  }
+  if (!(await navigator.serviceWorker.getRegistration("/"))) await navigator.serviceWorker.register("/sw.js");
+  // ready отдаёт регистрацию, у которой обработчик уже активен
+  return navigator.serviceWorker.ready;
 }
 
 class StepError extends Error {
@@ -115,11 +121,7 @@ export function NotificationsCard() {
         if (perm !== "granted") throw new Error("Разрешение: вы не разрешили уведомления. Нажмите «Включить» ещё раз и выберите «Разрешить»");
       }
       const key = b64(server.publicKey);
-      const reg = await step("Служба уведомлений", async () => {
-        const r = await withTimeout(getReg());
-        await withTimeout(navigator.serviceWorker.ready);
-        return r;
-      });
+      const reg = await step("Служба уведомлений", () => withTimeout(activeReg()));
       // Подписка браузера остаётся даже после «Выключить» — используем её; если сломалась, создаём заново.
       let sub = await step("Подписка", () => reg.pushManager.getSubscription());
       if (!sub) {
@@ -128,9 +130,7 @@ export function NotificationsCard() {
         } catch {
           // Повторная попытка с чистой регистрацией службы — помогает на iPhone после отключения.
           sub = await step("Подписка", async () => {
-            await reg.unregister();
-            const fresh = await withTimeout(navigator.serviceWorker.register("/sw.js"));
-            await withTimeout(navigator.serviceWorker.ready);
+            const fresh = await withTimeout(activeReg(true));
             return withTimeout(fresh.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: key }));
           });
         }
