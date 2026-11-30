@@ -40,6 +40,19 @@ export const settingsSchema = z
     meals: z.object({ breakfast: z.boolean(), lunch: z.boolean(), dinner: z.boolean(), snack: z.boolean() }),
     mode: z.enum(["economy", "balanced", "quick"]),
     usePantry: z.boolean(),
+    nutrition: z
+      .object({
+        sex: z.enum(["f", "m"]),
+        age: z.number().int().min(10).max(100),
+        heightCm: z.number().min(100).max(230),
+        weightKg: z.number().min(30).max(250),
+        activity: z.enum(["low", "light", "moderate", "high"]),
+        goal: z.enum(["lose", "maintain", "gain"]),
+        style: z.enum(["balanced", "highProtein", "lowCarb"]),
+        kcal: z.number().min(800).max(6000),
+        proteinG: z.number().min(20).max(400),
+      })
+      .nullish(),
   })
   .refine((s) => s.adults + s.children >= 1, { message: "Укажите хотя бы одного человека", path: ["adults"] })
   .refine((s) => Object.values(s.meals).some(Boolean), { message: "Выберите хотя бы один приём пищи", path: ["meals"] });

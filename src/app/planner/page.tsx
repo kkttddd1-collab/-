@@ -6,6 +6,7 @@ import * as React from "react";
 import { toast } from "sonner";
 import { DemoPricesNote, WithCatalog } from "@/components/common";
 import { PageHeader } from "@/components/layout/app-shell";
+import { NutritionSection } from "@/components/planner/nutrition-section";
 import { PreferencesEditor } from "@/components/planner/preferences-editor";
 import {
   BudgetSection,
@@ -117,6 +118,7 @@ function PlannerForm({ index }: { index: CatalogIndex }) {
           <StoresSection s={settings} set={set} errors={errors} index={index} />
           <ModeSection s={settings} set={set} errors={errors} />
           <MealsSection s={settings} set={set} errors={errors} />
+          <NutritionSection s={settings} set={set} />
           <Card icon={<Heart />} title="Предпочтения по продуктам" id="prefs">
             <PreferencesEditor settings={settings} onChange={set} index={index} />
           </Card>

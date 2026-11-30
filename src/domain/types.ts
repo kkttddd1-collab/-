@@ -144,6 +144,20 @@ export interface DietRestrictions {
   glutenFree: boolean;
 }
 
+export interface NutritionGoal {
+  sex: "f" | "m";
+  age: number;
+  heightCm: number;
+  weightKg: number;
+  activity: "low" | "light" | "moderate" | "high";
+  goal: "lose" | "maintain" | "gain";
+  style: "balanced" | "highProtein" | "lowCarb";
+  /** Рассчитанная норма на взрослого, ккал в день. */
+  kcal: number;
+  /** Рассчитанная норма белка, г в день. */
+  proteinG: number;
+}
+
 export interface PlannerSettings {
   budget: number;
   currency: "RUB";
@@ -173,6 +187,8 @@ export interface PlannerSettings {
   meals: Record<MealType, boolean>;
   mode: PlanMode;
   usePantry: boolean;
+  /** Цель по питанию (необязательно): норма калорий и белка, стиль питания. */
+  nutrition?: NutritionGoal | null;
 }
 
 export interface PlanEntry {

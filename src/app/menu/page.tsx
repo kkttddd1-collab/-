@@ -12,6 +12,7 @@ import { DishCard, dayTitle } from "@/components/menu/dish-card";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/primitives";
 import { regenerateDay } from "@/domain/generator";
+import { dayTotals } from "@/domain/nutrition-goal";
 import { dishCost, type CatalogIndex } from "@/domain/pricing";
 import type { MenuPlan } from "@/domain/types";
 import { formatMoney } from "@/domain/units";
@@ -41,6 +42,11 @@ function MenuView({ index, plan }: { index: CatalogIndex; plan: MenuPlan }) {
     return { cost, kcal };
   };
   const stats = dayStats(current);
+  const goal = plan.settings.nutrition;
+  const totals = dayTotals(
+    current.entries.map((e) => index.recipes.get(e.recipeId)).filter((r): r is NonNullable<typeof r> => !!r),
+    plan.settings.adultPortion,
+  );
 
   return (
     <>
@@ -125,6 +131,35 @@ function MenuView({ index, plan }: { index: CatalogIndex; plan: MenuPlan }) {
             </Button>
           </div>
         </div>
+        {goal && current.entries.length > 0 && (
+          <div className="mb-3 rounded-2xl border bg-card p-3" aria-label="Питание за день">
+            {(
+              [
+                ["Калории", totals.kcal, goal.kcal, "ккал"],
+                ["Белок", totals.protein, goal.proteinG, "г"],
+              ] as const
+            ).map(([label, value, target, unit]) => {
+              const pct = Math.min(100, (value / target) * 100);
+              const off = value < target * 0.85 ? "мало" : value > target * 1.15 && label === "Калории" ? "много" : "";
+              return (
+                <div key={label} className="mb-2 last:mb-0">
+                  <div className="flex justify-between text-xs">
+                    <span className="text-muted-foreground">{label} на взрослого</span>
+                    <span className="tabular">
+                      <b>{value}</b> / {target} {unit} {off && <span className="text-warning">· {off}</span>}
+                    </span>
+                  </div>
+                  <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-muted">
+                    <div className={`h-full rounded-full ${off ? "bg-accent" : "bg-primary"}`} style={{ width: `${pct}%` }} />
+                  </div>
+                </div>
+              );
+            })}
+            <p className="mt-1 text-[11px] text-muted-foreground">
+              Б {totals.protein} · Ж {totals.fat} · У {totals.carbs} г за день
+            </p>
+          </div>
+        )}
         {current.entries.length === 0 ? (
           <EmptyState icon={<CalendarDays />} title="В этом дне нет блюд" text="Добавьте блюдо или перегенерируйте день." />
         ) : (

@@ -3,6 +3,7 @@ import { basketTotals, buildBasket } from "./basket";
 import { checkRecipe, matchesText } from "./filters";
 import { dishCost, type CatalogIndex } from "./pricing";
 import { isHealthy } from "./healthy";
+import { CARB_SHARE, STANDARD_DAY_KCAL, mealShares } from "./nutrition-goal";
 import { effectiveBudget, familyServings } from "./scaling";
 import type { MealType, MenuPlan, PantryItem, PlanDay, PlanEntry, PlannerSettings, Recipe } from "./types";
 import { formatMoney } from "./units";
@@ -94,6 +95,7 @@ function scoreCandidate(
   st: ScoreState,
   ctx: GenContext,
   random: () => number,
+  meal?: MealType,
 ): number {
   const w = weights(s);
   const costs = pool.map((p) => p.costPerServing);
@@ -124,6 +126,21 @@ function scoreCandidate(
 
   const proteinScore = Math.min(1, c.recipe.protein / 35);
 
+  // Цель по питанию: состав блюда должен подходить стилю (доля углеводов) и давать достаточно белка на приём пищи.
+  let goalScore = 0;
+  const goal = s.nutrition;
+  if (goal && meal) {
+    const f = Math.max(0.6, s.adultPortion);
+    const share = mealShares(s.meals)[meal] || 0.3;
+    const kcalTarget = (STANDARD_DAY_KCAL * share) / 1; // порции каталога рассчитаны на стандартный день
+    const kcalFit = 1 - Math.min(1, Math.abs(c.recipe.kcal - kcalTarget) / kcalTarget);
+    const carbShare = c.recipe.kcal > 0 ? (c.recipe.carbs * 4) / c.recipe.kcal : 0;
+    const carbFit = 1 - Math.min(1, Math.abs(carbShare - CARB_SHARE[goal.style]) / 0.4);
+    const proteinTarget = (goal.proteinG * share) / f;
+    const proteinFit = Math.min(1, c.recipe.protein / Math.max(1, proteinTarget));
+    goalScore = 0.8 * kcalFit + 1.6 * carbFit + 1.8 * proteinFit;
+  }
+
   return (
     w.cost * costScore +
     w.time * timeScore +
@@ -132,7 +149,8 @@ function scoreCandidate(
     w.reuse * (reused / n) +
     w.pantry * (inPantry / n) +
     w.protein * proteinScore +
-    w.healthy * (c.healthy ? 1 : 0) -
+    w.healthy * (c.healthy ? 1 : 0) +
+    goalScore -
     w.variety * varietyPenalty +
     random() * 0.6
   );
@@ -189,7 +207,7 @@ export function rankCandidates(
   const random = rng(ctx.seed ?? 1);
   return pool
     .filter((c) => !excludeIds.includes(c.recipe.id))
-    .map((c) => ({ c, score: scoreCandidate(c, pool, settings, st, ctx, random) }))
+    .map((c) => ({ c, score: scoreCandidate(c, pool, settings, st, ctx, random, mealType) }))
     .sort((a, b) => b.score - a.score)
     .map((x) => x.c);
 }
@@ -217,7 +235,7 @@ function fillDay(
     let best: Candidate | null = null;
     let bestScore = -Infinity;
     for (const c of pool) {
-      const sc = scoreCandidate(c, pool, s, st, ctx, random);
+      const sc = scoreCandidate(c, pool, s, st, ctx, random, meal);
       if (sc > bestScore) {
         bestScore = sc;
         best = c;
