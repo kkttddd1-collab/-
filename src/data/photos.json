@@ -494,5 +494,45 @@
   "page": "https://commons.wikimedia.org/wiki/File:Roast_Chicken_with_roast_poatoes,_parsnip,_cauliflower_cheese_and_yorkshire_pudding_%26_gravy_(47953415811).jpg",
   "title": "Roast Chicken with roast poatoes, parsnip, cauliflower cheese and yorkshire pudding & gravy (47953415811).jpg",
   "query": "roasted chicken cauliflower"
+ },
+ "brown_rice_egg_vegetables": {
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/ca/Egg_Fried_Brown_Rice.jpg/960px-Egg_Fried_Brown_Rice.jpg",
+  "author": "Krishna Pradhan",
+  "license": "CC BY-SA 4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Egg_Fried_Brown_Rice.jpg",
+  "title": "Egg Fried Brown Rice.jpg",
+  "query": "brown rice egg vegetables"
+ },
+ "bulgur_chickpea_vegetables": {
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/49/Nohut_yahni_and_bulgur.jpg/960px-Nohut_yahni_and_bulgur.jpg",
+  "author": "E4024",
+  "license": "CC BY-SA 4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Nohut_yahni_and_bulgur.jpg",
+  "title": "Nohut yahni and bulgur.jpg",
+  "query": "bulgur chickpea salad"
+ },
+ "chicken_egg_light_salad": {
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/40/%D0%A6%D0%B5%D0%B7%D0%B0%D1%80_%D1%81%D0%B0%D0%BB%D0%B0%D1%82%D0%B0.jpg/960px-%D0%A6%D0%B5%D0%B7%D0%B0%D1%80_%D1%81%D0%B0%D0%BB%D0%B0%D1%82%D0%B0.jpg",
+  "author": "Kotle31",
+  "license": "CC BY-SA 4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:%D0%A6%D0%B5%D0%B7%D0%B0%D1%80_%D1%81%D0%B0%D0%BB%D0%B0%D1%82%D0%B0.jpg",
+  "title": "Цезар салата.jpg",
+  "query": "chicken egg salad lettuce"
+ },
+ "cabbage_carrot_apple_salad": {
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d0/Cabbage_And_Carrot_Salad.jpg/960px-Cabbage_And_Carrot_Salad.jpg",
+  "author": "Fatimahope",
+  "license": "CC BY-SA 4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Cabbage_And_Carrot_Salad.jpg",
+  "title": "Cabbage And Carrot Salad.jpg",
+  "query": "cabbage carrot salad"
+ },
+ "tuna_bean_salad": {
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3a/Salad_with_beans_and_tuna.jpg/960px-Salad_with_beans_and_tuna.jpg",
+  "author": "JIP",
+  "license": "CC BY-SA 4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Salad_with_beans_and_tuna.jpg",
+  "title": "Salad with beans and tuna.jpg",
+  "query": "tuna bean salad"
  }
 }
