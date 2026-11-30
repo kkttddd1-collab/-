@@ -534,5 +534,45 @@
   "page": "https://commons.wikimedia.org/wiki/File:Salad_with_beans_and_tuna.jpg",
   "title": "Salad with beans and tuna.jpg",
   "query": "tuna bean salad"
+ },
+ "apple_peanut_butter": {
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c5/Apple_peanut_butter_caramel_bars_%2841368588400%29.jpg/960px-Apple_peanut_butter_caramel_bars_%2841368588400%29.jpg",
+  "author": "Joey Doll",
+  "license": "CC BY 2.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Apple_peanut_butter_caramel_bars_(41368588400).jpg",
+  "title": "Apple peanut butter caramel bars (41368588400).jpg",
+  "query": "apple peanut butter"
+ },
+ "cottage_kiwi": {
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/04/Healthy_snack.jpg/960px-Healthy_snack.jpg",
+  "author": "Bill Branson (Photographer)",
+  "license": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/File:Healthy_snack.jpg",
+  "title": "Healthy snack.jpg",
+  "query": "cottage cheese kiwi"
+ },
+ "almonds_dried_apricots": {
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a9/Chocolate-coated_dried_apricots.jpg/960px-Chocolate-coated_dried_apricots.jpg",
+  "author": "Off-shell",
+  "license": "CC BY-SA 4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Chocolate-coated_dried_apricots.jpg",
+  "title": "Chocolate-coated dried apricots.jpg",
+  "query": "almonds dried apricots"
+ },
+ "pumpkin_seeds_yogurt": {
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0e/Rocket_lettuce%2C_Zucchini%2C_Beetroot%2C_Corn_kernels%2C_Pumpkin_seeds_and_Yogurt_sauce_salad_plus_spices.jpg/960px-Rocket_lettuce%2C_Zucchini%2C_Beetroot%2C_Corn_kernels%2C_Pumpkin_seeds_and_Yogurt_sauce_salad_plus_spices.jpg",
+  "author": "Kgbo",
+  "license": "CC BY-SA 4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Rocket_lettuce,_Zucchini,_Beetroot,_Corn_kernels,_Pumpkin_seeds_and_Yogurt_sauce_salad_plus_spices.jpg",
+  "title": "Rocket lettuce, Zucchini, Beetroot, Corn kernels, Pumpkin seeds and Yogurt sauce salad plus spices.jpg",
+  "query": "yogurt pumpkin seeds"
+ },
+ "pear_walnut_honey": {
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1e/Charoset.jpg/960px-Charoset.jpg",
+  "author": "Jonathunder",
+  "license": "GFDL 1.2",
+  "page": "https://commons.wikimedia.org/wiki/File:Charoset.jpg",
+  "title": "Charoset.jpg",
+  "query": "pear walnuts honey"
  }
 }
