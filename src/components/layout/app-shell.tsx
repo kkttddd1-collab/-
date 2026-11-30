@@ -1,6 +1,6 @@
 "use client";
 
-import { BookOpen, CalendarDays, ChefHat, Home, LayoutGrid, Link2, ListChecks, ShoppingBasket, ShoppingCart, SlidersHorizontal, Store, User, X } from "lucide-react";
+import { BookOpen, CalendarDays, ChefHat, Home, LayoutGrid, Link2, ListChecks, Refrigerator, ShoppingBasket, ShoppingCart, SlidersHorizontal, Store, User, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useSession } from "next-auth/react";
@@ -21,6 +21,7 @@ const MAIN = [
 /** Быстрые ссылки — отдельная строка под шапкой. */
 const QUICK = [
   { href: "/recipes", label: "Рецепты", icon: BookOpen },
+  { href: "/pantry", label: "Что дома", icon: Refrigerator },
   { href: "/cook", label: "Что приготовить", icon: ChefHat },
   { href: "/to-buy", label: "Докупить", icon: ShoppingCart },
   { href: "/stores", label: "Магазины", icon: Store },

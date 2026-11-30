@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowRight, BookOpen, ChefHat, ListChecks, Recycle, Sparkles, Store, Wallet } from "lucide-react";
+import { ArrowRight, BookOpen, ChefHat, ListChecks, Recycle, Refrigerator, Sparkles, Store, Wallet } from "lucide-react";
 import Link from "next/link";
 import * as React from "react";
 import { RecipeImage, StoreDot, WithCatalog } from "@/components/common";
@@ -32,6 +32,11 @@ function Hero({ hasPlan }: { hasPlan: boolean }) {
               <Sparkles /> {hasPlan ? "Составить новое меню" : "Составить меню"}
             </Link>
           </Button>
+          <Button size="lg" variant="ghost" asChild className="bg-white/15 text-white hover:bg-white/25">
+            <Link href="/pantry">
+              <Refrigerator /> Что дома
+            </Link>
+          </Button>
           {hasPlan && (
             <Button size="lg" variant="ghost" asChild className="text-white hover:bg-white/10">
               <Link href="/menu">
@@ -52,6 +57,28 @@ function Hero({ hasPlan }: { hasPlan: boolean }) {
         🛒
       </div>
     </section>
+  );
+}
+
+function PantryTile() {
+  const pantry = useApp((s) => s.pantry);
+  const hydrated = useApp((s) => s.hydrated);
+  const n = hydrated ? pantry.filter((p) => p.amount > 0).length : 0;
+  const soon = hydrated ? pantry.filter((p) => p.expiresAt && (new Date(p.expiresAt).getTime() - Date.now()) / 864e5 < 3).length : 0;
+  return (
+    <Link href="/pantry" className="flex items-center gap-4 rounded-2xl border bg-card p-4 transition-colors hover:border-primary">
+      <span className="grid size-12 shrink-0 place-items-center rounded-xl bg-primary-soft text-primary">
+        <Refrigerator className="size-6" />
+      </span>
+      <div className="min-w-0 flex-1">
+        <div className="font-semibold">Что есть дома</div>
+        <div className="text-sm text-muted-foreground">
+          {n ? `${n} ${plural(n, "продукт", "продукта", "продуктов")}` : "Пока ничего не добавлено"}
+          {soon > 0 && <span className="text-danger"> · скоро истекает срок: {soon}</span>}
+        </div>
+      </div>
+      <ArrowRight className="size-5 text-muted-foreground" />
+    </Link>
   );
 }
 
@@ -147,6 +174,7 @@ export default function HomePage() {
     <div className="space-y-6">
       {showWizard && <OnboardingWizard onDone={() => setOnboardingDone(true)} />}
       <Hero hasPlan={hydrated && !!plan} />
+      <PantryTile />
       {hydrated && plan && <WithCatalog>{(index) => <Today index={index} />}</WithCatalog>}
 
       <section>
