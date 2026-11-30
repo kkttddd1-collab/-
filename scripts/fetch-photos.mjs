@@ -18,9 +18,9 @@ async function search(query) {
     action: "query", format: "json", generator: "search", gsrsearch: `${query} filetype:bitmap`, gsrnamespace: "6", gsrlimit: "20",
     prop: "imageinfo", iiprop: "url|size|extmetadata", iiurlwidth: "800", iiextmetadatafilter: "Artist|LicenseShortName|ImageDescription|Credit",
   });
-  for (let attempt = 0; attempt < 3; attempt++) {
+  for (let attempt = 0; attempt < 4; attempt++) {
     const res = await fetch(url, { headers: { "User-Agent": UA } });
-    if (res.status === 429) { await sleep(3000 * (attempt + 1)); continue; }
+    if (res.status === 429) { await sleep(8000 * (attempt + 1)); continue; }
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const json = await res.json();
     return Object.values(json.query?.pages ?? {}).sort((a, b) => a.index - b.index);
@@ -52,8 +52,16 @@ for (const id of ids) {
   const query = queries[id];
   if (!query) continue;
   try {
-    const pages = await search(query);
-    const best = pages.map((p) => ({ p, s: score(p, query) })).filter((x) => x.s >= 0).sort((a, b) => b.s - a.s)[0];
+    // Поиск Commons требует совпадения всех слов: если по полному запросу пусто — упрощаем (2 слова, затем 1).
+    const words = query.split(/\s+/);
+    const variants = [query, words.slice(0, 2).join(" "), words[0]].filter((v, i, a) => v && a.indexOf(v) === i);
+    let best = null;
+    for (const v of variants) {
+      const pages = await search(v);
+      best = pages.map((p) => ({ p, s: score(p, query) })).filter((x) => x.s >= 0).sort((a, b) => b.s - a.s)[0];
+      if (best) break;
+      await sleep(1200);
+    }
     if (!best) { miss.push(id); delete result[id]; continue; }
     const info = best.p.imageinfo[0];
     result[id] = {
@@ -66,7 +74,7 @@ for (const id of ids) {
     };
     ok++;
   } catch (e) { miss.push(`${id} (${e.message})`); }
-  await sleep(250);
+  await sleep(1200);
   writeFileSync(OUT, JSON.stringify(result, null, 1));
 }
 writeFileSync(OUT, JSON.stringify(result, null, 1));

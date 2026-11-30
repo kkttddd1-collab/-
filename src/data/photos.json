@@ -574,5 +574,29 @@
   "page": "https://commons.wikimedia.org/wiki/File:Charoset.jpg",
   "title": "Charoset.jpg",
   "query": "pear walnuts honey"
+ },
+ "oatmeal_banana": {
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9c/Banana_oatmeal_2.jpg/960px-Banana_oatmeal_2.jpg",
+  "author": "Shisma",
+  "license": "CC BY 4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Banana_oatmeal_2.jpg",
+  "title": "Banana oatmeal 2.jpg",
+  "query": "oatmeal porridge banana"
+ },
+ "syrniki": {
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4c/Pancakes-food-carnival-stuffing-cottage-cheese-meals-1425249-pxhere.jpg/960px-Pancakes-food-carnival-stuffing-cottage-cheese-meals-1425249-pxhere.jpg",
+  "author": "cilfa",
+  "license": "CC0",
+  "page": "https://commons.wikimedia.org/wiki/File:Pancakes-food-carnival-stuffing-cottage-cheese-meals-1425249-pxhere.jpg",
+  "title": "Pancakes-food-carnival-stuffing-cottage-cheese-meals-1425249-pxhere.jpg",
+  "query": "cottage cheese pancakes sour cream"
+ },
+ "cottage_berries": {
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d2/10._cottage_cheese_with_blackberries_%26_cashews_%286902905454%29.jpg/960px-10._cottage_cheese_with_blackberries_%26_cashews_%286902905454%29.jpg",
+  "author": "jules (Jules Clancy)",
+  "license": "CC BY 2.0",
+  "page": "https://commons.wikimedia.org/wiki/File:10._cottage_cheese_with_blackberries_%26_cashews_(6902905454).jpg",
+  "title": "10. cottage cheese with blackberries & cashews (6902905454).jpg",
+  "query": "cottage cheese berries honey"
  }
 }
