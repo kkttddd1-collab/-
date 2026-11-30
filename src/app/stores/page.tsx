@@ -4,7 +4,7 @@ import { Crown, FileSpreadsheet, Plus, Star, Trash2, TrendingDown } from "lucide
 import Link from "next/link";
 import * as React from "react";
 import { toast } from "sonner";
-import { DemoPricesNote, WithCatalog } from "@/components/common";
+import { WithCatalog } from "@/components/common";
 import { LogoUploader, StoreMark } from "@/components/store-mark";
 import { useCatalog } from "@/components/providers/catalog-provider";
 import { PageHeader } from "@/components/layout/app-shell";
@@ -85,7 +85,6 @@ function StoresView({ index }: { index: CatalogIndex }) {
           </Button>
         }
       />
-      <DemoPricesNote className="mb-4" />
 
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {stores.map((s) => {

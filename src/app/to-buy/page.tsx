@@ -4,7 +4,7 @@ import { ArchiveRestore, ListChecks, Plus, Refrigerator, Trash2 } from "lucide-r
 import Link from "next/link";
 import * as React from "react";
 import { toast } from "sonner";
-import { DemoPricesNote, StoreDot, WithCatalog } from "@/components/common";
+import { StoreDot, WithCatalog } from "@/components/common";
 import { PageHeader } from "@/components/layout/app-shell";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
@@ -209,7 +209,6 @@ function ToBuyView({ index }: { index: CatalogIndex }) {
                 <ul className="divide-y">{done.map(renderRow)}</ul>
               </section>
             )}
-            <DemoPricesNote />
           </div>
           <aside className="space-y-3 lg:sticky lg:top-8">
             <div className="rounded-2xl border bg-card p-4">

@@ -4,7 +4,7 @@ import { Archive, FileSpreadsheet, ListChecks, Printer, Lightbulb, Pencil, Plus,
 import Link from "next/link";
 import * as React from "react";
 import { toast } from "sonner";
-import { DemoPricesNote, StoreDot, WithCatalog } from "@/components/common";
+import { StoreDot, WithCatalog } from "@/components/common";
 import { PageHeader } from "@/components/layout/app-shell";
 import { buildExportData } from "@/lib/export-data";
 import { downloadExcel } from "@/lib/export-excel";
@@ -247,7 +247,6 @@ function ShoppingView({ index, plan }: { index: CatalogIndex; plan: MenuPlan }) 
               </ul>
             </section>
           )}
-          <DemoPricesNote />
         </div>
 
         <aside className="space-y-4 lg:sticky lg:top-8">
