@@ -1,6 +1,6 @@
 "use client";
 
-import { BookOpen, CalendarDays, ChefHat, Home, LayoutGrid, Link2, ListChecks, Refrigerator, ShoppingBasket, ShoppingCart, SlidersHorizontal, Store, User, X } from "lucide-react";
+import { BookOpen, CalendarDays, ChefHat, Home, ListChecks, Refrigerator, ShoppingBasket, ShoppingCart, SlidersHorizontal, Store, User } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useSession } from "next-auth/react";
@@ -25,11 +25,6 @@ const QUICK = [
   { href: "/cook", label: "Что приготовить", icon: ChefHat },
   { href: "/to-buy", label: "Докупить", icon: ShoppingCart },
   { href: "/stores", label: "Магазины", icon: Store },
-];
-
-const EXTRA = [
-  { href: "/profile", label: "Профиль и аккаунт", icon: User },
-  { href: "/recipes/import", label: "Импорт рецепта по ссылке", icon: Link2 },
 ];
 
 function isActive(path: string, href: string) {
@@ -132,10 +127,7 @@ function QuickLinks({ path, className }: { path: string; className?: string }) {
 
 export function AppShell({ children }: { children: React.ReactNode }) {
   const path = usePathname();
-  const [moreOpen, setMoreOpen] = React.useState(false);
-  React.useEffect(() => setMoreOpen(false), [path]);
   const profileActive = isActive(path, "/profile");
-  const moreActive = EXTRA.some((n) => isActive(path, n.href));
   // порядок внизу: Главная, Моё меню, Составить (по центру), Покупки, Ещё
   const bottom = [MAIN[0], MAIN[2], MAIN[1], MAIN[3]];
 
@@ -220,37 +212,16 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               </Link>
             );
           })}
-          <button
-            type="button"
-            onClick={() => setMoreOpen((v) => !v)}
-            aria-expanded={moreOpen}
-            className={cn("press flex cursor-pointer flex-col items-center gap-0.5 pt-2 pb-1.5 text-[11px] font-medium", moreActive || moreOpen ? "text-primary" : "text-muted-foreground")}
+          <Link
+            href="/profile"
+            aria-current={profileActive ? "page" : undefined}
+            className={cn("press flex flex-col items-center gap-0.5 pt-2 pb-1.5 text-[11px] font-medium", profileActive ? "text-primary" : "text-muted-foreground")}
           >
-            {moreOpen ? <X className="size-6" /> : <LayoutGrid className="size-6" />}
-            Ещё
-          </button>
+            <User className={cn("size-6 transition-transform duration-300 ease-out", profileActive && "-translate-y-0.5 scale-110")} />
+            Профиль
+          </Link>
         </div>
       </nav>
-      {moreOpen && (
-        <>
-          <div className="fade-in fixed inset-0 z-30 bg-black/30 print:hidden lg:hidden" onClick={() => setMoreOpen(false)} aria-hidden />
-          <div className="pop-in fixed inset-x-3 bottom-[calc(5.5rem+env(safe-area-inset-bottom))] z-40 mx-auto max-w-md rounded-2xl border bg-card p-2 shadow-xl print:hidden lg:hidden">
-            {EXTRA.map((n) => (
-              <Link
-                key={n.href}
-                href={n.href}
-                className={cn("press flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-medium", isActive(path, n.href) ? "bg-primary-soft text-primary" : "hover:bg-muted")}
-              >
-                <n.icon className="size-5" />
-                {n.label}
-              </Link>
-            ))}
-            <div className="mt-1 border-t pt-2">
-              <SyncBadge />
-            </div>
-          </div>
-        </>
-      )}
     </div>
   );
 }
