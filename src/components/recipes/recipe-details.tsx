@@ -1,10 +1,12 @@
 "use client";
 
-import { Clock, Flame, Heart, Users } from "lucide-react";
+import { ChefHat, Clock, Flame, Heart, Users } from "lucide-react";
+import Link from "next/link";
 import * as React from "react";
 import { RecipeImage } from "@/components/common";
 import { PantryCheck } from "./pantry-check";
 
+import { Button } from "@/components/ui/button";
 import { Badge, Stepper } from "@/components/ui/primitives";
 import { dishCost, type CatalogIndex } from "@/domain/pricing";
 import type { Recipe } from "@/domain/types";
@@ -119,6 +121,12 @@ export function RecipeDetails({
         </ul>
         <p className="mt-1 text-xs text-muted-foreground">Соль, перец и вода — по вкусу. Стоимость — по использованному количеству, без учёта фасовки.</p>
       </div>
+
+      <Button asChild size="lg" className="w-full">
+        <Link href={`/recipes/${recipe.id}/cook?s=${servings}`}>
+          <ChefHat /> Режим готовки
+        </Link>
+      </Button>
 
       <PantryCheck recipe={recipe} index={index} servings={servings} overrides={overrides} />
 

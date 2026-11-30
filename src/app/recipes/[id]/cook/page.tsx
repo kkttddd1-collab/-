@@ -1,0 +1,280 @@
+"use client";
+
+import { Check, ChevronLeft, ChevronRight, Pause, Play, RotateCcw, Smartphone, Timer, X } from "lucide-react";
+import Link from "next/link";
+import { useParams, useRouter, useSearchParams } from "next/navigation";
+import * as React from "react";
+import { toast } from "sonner";
+import { WithCatalog } from "@/components/common";
+import { Button } from "@/components/ui/button";
+import { Dialog, DialogContent } from "@/components/ui/dialog";
+import { checkRecipe } from "@/domain/filters";
+import { deductFromPantry } from "@/domain/pantry-ops";
+import type { CatalogIndex } from "@/domain/pricing";
+import { familyServings, scaleIngredients } from "@/domain/scaling";
+import { formatQty } from "@/domain/units";
+import { findTimers, formatClock } from "@/lib/timers";
+import { useWakeLock } from "@/lib/use-wake-lock";
+import { cn } from "@/lib/utils";
+import { useApp } from "@/store/app-store";
+
+interface RunTimer {
+  id: string;
+  label: string;
+  step: number;
+  total: number;
+  /** Оставшееся время, секунд (когда на паузе) */
+  remaining: number;
+  /** Момент окончания, мс (когда идёт) */
+  endsAt: number | null;
+  done: boolean;
+}
+
+function beep() {
+  try {
+    const AC = window.AudioContext ?? (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+    const ctx = new AC();
+    [0, 0.35, 0.7].forEach((t) => {
+      const o = ctx.createOscillator();
+      const g = ctx.createGain();
+      o.frequency.value = 880;
+      g.gain.setValueAtTime(0.0001, ctx.currentTime + t);
+      g.gain.exponentialRampToValueAtTime(0.4, ctx.currentTime + t + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + t + 0.28);
+      o.connect(g).connect(ctx.destination);
+      o.start(ctx.currentTime + t);
+      o.stop(ctx.currentTime + t + 0.3);
+    });
+    navigator.vibrate?.([300, 150, 300, 150, 300]);
+  } catch {
+    /* звук недоступен — остаётся уведомление на экране */
+  }
+}
+
+function CookView({ index, id }: { index: CatalogIndex; id: string }) {
+  const router = useRouter();
+  const params = useSearchParams();
+  const settings = useApp((s) => s.settings);
+  const pantry = useApp((s) => s.pantry);
+  const setPantry = useApp((s) => s.setPantry);
+  const recipe = index.recipes.get(id);
+  const servings = Number(params.get("s")) || Math.max(1, familyServings(settings));
+
+  const [step, setStep] = React.useState(0);
+  const [timers, setTimers] = React.useState<RunTimer[]>([]);
+  const [now, setNow] = React.useState(() => Date.now());
+  const [showIngredients, setShowIngredients] = React.useState(false);
+  const [finished, setFinished] = React.useState(false);
+  const wake = useWakeLock(!finished);
+
+  // Тик раз в секунду; завершение таймера — сигнал и уведомление.
+  React.useEffect(() => {
+    const t = setInterval(() => setNow(Date.now()), 500);
+    return () => clearInterval(t);
+  }, []);
+  React.useEffect(() => {
+    setTimers((list) => {
+      let changed = false;
+      const next = list.map((tm) => {
+        if (tm.endsAt && !tm.done && tm.endsAt <= now) {
+          changed = true;
+          beep();
+          toast.success(`Таймер вышел: ${tm.label} (шаг ${tm.step + 1})`, { duration: 15000 });
+          return { ...tm, done: true, endsAt: null, remaining: 0 };
+        }
+        return tm;
+      });
+      return changed ? next : list;
+    });
+  }, [now]);
+
+  if (!recipe) {
+    return (
+      <div className="fixed inset-0 z-50 grid place-items-center bg-background p-6 text-center">
+        <div>
+          <p className="font-semibold">Рецепт не найден</p>
+          <Button asChild className="mt-3">
+            <Link href="/recipes">К рецептам</Link>
+          </Button>
+        </div>
+      </div>
+    );
+  }
+
+  const steps = recipe.steps.length ? recipe.steps : ["Приготовьте по своему вкусу."];
+  const found = findTimers(steps[step]);
+  const check = checkRecipe(recipe, { ...settings, maxTime: null }, index.products);
+  const scaled = scaleIngredients(recipe, servings, check.overrides);
+  const remainingOf = (tm: RunTimer) => (tm.endsAt ? Math.max(0, Math.ceil((tm.endsAt - now) / 1000)) : tm.remaining);
+
+  const startTimer = (label: string, seconds: number) => {
+    beepPrime();
+    setTimers((l) => [...l, { id: `${Date.now()}_${l.length}`, label, step, total: seconds, remaining: seconds, endsAt: Date.now() + seconds * 1000, done: false }]);
+  };
+  const toggleTimer = (tid: string) =>
+    setTimers((l) =>
+      l.map((tm) => {
+        if (tm.id !== tid) return tm;
+        if (tm.endsAt) return { ...tm, remaining: remainingOf(tm), endsAt: null };
+        return { ...tm, endsAt: Date.now() + tm.remaining * 1000, done: false };
+      }),
+    );
+  const resetTimer = (tid: string) => setTimers((l) => l.map((tm) => (tm.id === tid ? { ...tm, remaining: tm.total, endsAt: null, done: false } : tm)));
+  const removeTimer = (tid: string) => setTimers((l) => l.filter((tm) => tm.id !== tid));
+
+  const finish = () => {
+    const { pantry: next, deducted } = deductFromPantry(pantry, scaled);
+    if (deducted.length) setPantry(next);
+    setFinished(true);
+    toast.success(deducted.length ? `Приятного аппетита! Из «Есть дома» списано продуктов: ${deducted.length}` : "Приятного аппетита!");
+  };
+
+  if (finished) {
+    return (
+      <div className="fixed inset-0 z-50 grid place-items-center bg-background p-6 text-center">
+        <div className="max-w-sm">
+          <span className="mx-auto grid size-16 place-items-center rounded-full bg-primary-soft text-primary">
+            <Check className="size-8" />
+          </span>
+          <h1 className="mt-4 text-2xl font-bold">Готово!</h1>
+          <p className="mt-1 text-muted-foreground">«{recipe.name}» приготовлено. Использованные продукты списаны из «Есть дома».</p>
+          <div className="mt-5 flex flex-col gap-2">
+            <Button asChild>
+              <Link href="/menu">Моё меню</Link>
+            </Button>
+            <Button asChild variant="outline">
+              <Link href={`/recipes/${recipe.id}`}>К рецепту</Link>
+            </Button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  const last = step === steps.length - 1;
+  return (
+    <div className="fixed inset-0 z-50 flex flex-col bg-background" role="dialog" aria-label={`Готовим: ${recipe.name}`}>
+      <header className="flex items-center gap-3 border-b px-4 py-3" style={{ paddingTop: "max(0.75rem, env(safe-area-inset-top))" }}>
+        <Button variant="ghost" size="icon" aria-label="Закрыть режим готовки" onClick={() => router.push(`/recipes/${recipe.id}`)}>
+          <X />
+        </Button>
+        <div className="min-w-0 flex-1">
+          <div className="truncate text-sm font-semibold">{recipe.name}</div>
+          <div className="text-xs text-muted-foreground">
+            Шаг {step + 1} из {steps.length} · {servings.toLocaleString("ru-RU")} порц.
+          </div>
+        </div>
+        <Button variant="soft" size="sm" onClick={() => setShowIngredients(true)}>
+          Продукты
+        </Button>
+      </header>
+      <div className="h-1 bg-muted" role="progressbar" aria-valuenow={step + 1} aria-valuemin={1} aria-valuemax={steps.length}>
+        <div className="h-full bg-primary transition-all" style={{ width: `${((step + 1) / steps.length) * 100}%` }} />
+      </div>
+
+      <main className="flex-1 overflow-y-auto px-5 py-6">
+        <div className="mx-auto max-w-xl">
+          <span className="grid size-10 place-items-center rounded-full bg-primary text-lg font-bold text-primary-foreground">{step + 1}</span>
+          <p className="mt-4 text-2xl font-medium leading-snug sm:text-3xl">{steps[step]}</p>
+
+          {found.length > 0 && (
+            <div className="mt-6 flex flex-wrap gap-2">
+              {found.map((t) => (
+                <Button key={t.seconds} variant="outline" size="lg" onClick={() => startTimer(t.label, t.seconds)}>
+                  <Timer /> Таймер: {t.label}
+                </Button>
+              ))}
+            </div>
+          )}
+          {step + 1 < steps.length && <p className="mt-8 border-t pt-4 text-sm text-muted-foreground">Дальше: {steps[step + 1]}</p>}
+        </div>
+      </main>
+
+      {timers.length > 0 && (
+        <ul className="max-h-40 space-y-2 overflow-y-auto border-t bg-muted/50 px-4 py-2" aria-label="Таймеры">
+          {timers.map((tm) => {
+            const left = remainingOf(tm);
+            return (
+              <li key={tm.id} className={cn("flex items-center gap-3 rounded-xl border bg-card px-3 py-2", tm.done && "border-primary bg-primary-soft")}>
+                <div className="min-w-0 flex-1">
+                  <div className="truncate text-xs text-muted-foreground">
+                    Шаг {tm.step + 1} · {tm.label}
+                  </div>
+                  <div className={cn("text-xl font-bold tabular", tm.done && "text-primary")}>{tm.done ? "Готово!" : formatClock(left)}</div>
+                </div>
+                {!tm.done && (
+                  <Button size="icon" variant="outline" aria-label={tm.endsAt ? "Пауза" : "Продолжить"} onClick={() => toggleTimer(tm.id)}>
+                    {tm.endsAt ? <Pause /> : <Play />}
+                  </Button>
+                )}
+                <Button size="icon" variant="ghost" aria-label="Сбросить таймер" onClick={() => resetTimer(tm.id)}>
+                  <RotateCcw />
+                </Button>
+                <Button size="icon" variant="ghost" aria-label="Убрать таймер" onClick={() => removeTimer(tm.id)}>
+                  <X />
+                </Button>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+
+      <footer className="border-t bg-card px-4 py-3" style={{ paddingBottom: "max(0.75rem, env(safe-area-inset-bottom))" }}>
+        <div className="mx-auto flex max-w-xl items-center gap-3">
+          <Button variant="outline" size="lg" className="h-14 flex-1" onClick={() => setStep((s) => s - 1)} disabled={step === 0}>
+            <ChevronLeft /> Назад
+          </Button>
+          {last ? (
+            <Button size="lg" className="h-14 flex-[2]" onClick={finish}>
+              <Check /> Приготовил
+            </Button>
+          ) : (
+            <Button size="lg" className="h-14 flex-[2]" onClick={() => setStep((s) => s + 1)}>
+              Дальше <ChevronRight />
+            </Button>
+          )}
+        </div>
+        {wake.supported && (
+          <p className="mt-2 flex items-center justify-center gap-1 text-[11px] text-muted-foreground">
+            <Smartphone className="size-3" /> {wake.on ? "Экран не погаснет" : "Экран может погаснуть"}
+          </p>
+        )}
+      </footer>
+
+      <Dialog open={showIngredients} onOpenChange={setShowIngredients}>
+        <DialogContent title="Продукты" description={`На ${servings.toLocaleString("ru-RU")} порц.`}>
+          <ul className="divide-y rounded-xl border">
+            {scaled.map((ing) => {
+              const p = index.products.get(ing.productId);
+              return (
+                <li key={ing.productId} className="flex justify-between gap-3 px-3 py-2 text-sm">
+                  <span>{p?.name ?? ing.productId}</span>
+                  <span className="font-medium tabular">{p ? formatQty(ing.amount, p.unit) : ing.amount}</span>
+                </li>
+              );
+            })}
+          </ul>
+        </DialogContent>
+      </Dialog>
+    </div>
+  );
+}
+
+/** Первый тап по таймеру «разблокирует» звук в браузерах, где он разрешён только после касания. */
+function beepPrime() {
+  try {
+    const AC = window.AudioContext ?? (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+    void new AC().resume();
+  } catch {
+    /* ничего */
+  }
+}
+
+export default function CookModePage() {
+  const { id } = useParams<{ id: string }>();
+  return (
+    <React.Suspense>
+      <WithCatalog>{(index) => <CookView index={index} id={decodeURIComponent(id)} />}</WithCatalog>
+    </React.Suspense>
+  );
+}

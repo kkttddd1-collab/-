@@ -86,3 +86,35 @@ describe("Правильное питание", () => {
     expect(pp / entries.length).toBeGreaterThan(0.6);
   });
 });
+
+import { deductFromPantry } from "@/domain/pantry-ops";
+import { findTimers, formatClock } from "@/lib/timers";
+
+describe("Списание продуктов после готовки", () => {
+  it("уменьшает запасы и убирает закончившиеся позиции", () => {
+    const r = deductFromPantry(
+      [{ productId: "eggs", amount: 10 }, { productId: "milk", amount: 80 }, { productId: "rice", amount: 500 }],
+      [{ productId: "eggs", amount: 2 }, { productId: "milk", amount: 120 }, { productId: "butter", amount: 5 }],
+    );
+    expect(r.pantry.find((p) => p.productId === "eggs")?.amount).toBe(8);
+    expect(r.pantry.find((p) => p.productId === "milk")).toBeUndefined(); // молоко закончилось
+    expect(r.pantry.find((p) => p.productId === "rice")?.amount).toBe(500);
+    expect(r.deducted).toEqual([{ productId: "eggs", amount: 2 }, { productId: "milk", amount: 80 }]); // списано то, что было
+  });
+});
+
+describe("Таймеры в шагах", () => {
+  it("находит время в тексте шага", () => {
+    expect(findTimers("Жарьте блин по 2–3 минуты с каждой стороны.")).toEqual([{ label: "2–3 минуты", seconds: 180 }]);
+    expect(findTimers("Оставьте массу постоять около 5 минут")[0].seconds).toBe(300);
+    expect(findTimers("Варите 1,5 часа, затем 20 мин.").map((t) => t.seconds)).toEqual([5400, 1200]);
+    expect(findTimers("Добавьте соль и перемешайте.")).toEqual([]);
+  });
+  it("не принимает граммы и штуки за время", () => {
+    expect(findTimers("Возьмите 200 г муки и 2 яйца, 3 ст. л. сахара")).toEqual([]);
+  });
+  it("форматирует часы", () => {
+    expect(formatClock(65)).toBe("1:05");
+    expect(formatClock(3725)).toBe("1:02:05");
+  });
+});
