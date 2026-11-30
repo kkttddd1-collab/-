@@ -4,7 +4,7 @@ import { Heart, Loader2, RotateCcw, Sparkles } from "lucide-react";
 import { useRouter } from "next/navigation";
 import * as React from "react";
 import { toast } from "sonner";
-import { DemoPricesNote, WithCatalog } from "@/components/common";
+import { WithCatalog } from "@/components/common";
 import { PageHeader } from "@/components/layout/app-shell";
 import { NutritionSection } from "@/components/planner/nutrition-section";
 import { PreferencesEditor } from "@/components/planner/preferences-editor";
@@ -124,7 +124,6 @@ function PlannerForm({ index }: { index: CatalogIndex }) {
           </Card>
           <RestrictionsSection s={settings} set={set} errors={errors} />
           <CookingSection s={settings} set={set} errors={errors} />
-          <DemoPricesNote />
         </div>
 
         {/* Итог и кнопка: на компьютере — липкая колонка, на смартфоне — панель над навигацией */}

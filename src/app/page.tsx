@@ -59,28 +59,6 @@ function Hero({ hasPlan }: { hasPlan: boolean }) {
   );
 }
 
-function PantryTile() {
-  const pantry = useApp((s) => s.pantry);
-  const hydrated = useApp((s) => s.hydrated);
-  const n = hydrated ? pantry.filter((p) => p.amount > 0).length : 0;
-  const soon = hydrated ? pantry.filter((p) => p.expiresAt && (new Date(p.expiresAt).getTime() - Date.now()) / 864e5 < 3).length : 0;
-  return (
-    <Link href="/pantry" className="flex items-center gap-4 rounded-2xl border bg-card p-4 transition-colors hover:border-primary">
-      <span className="grid size-12 shrink-0 place-items-center rounded-xl bg-primary-soft text-primary">
-        <Refrigerator className="size-6" />
-      </span>
-      <div className="min-w-0 flex-1">
-        <div className="font-semibold">Что есть дома</div>
-        <div className="text-sm text-muted-foreground">
-          {n ? `${n} ${plural(n, "продукт", "продукта", "продуктов")}` : "Пока ничего не добавлено"}
-          {soon > 0 && <span className="text-danger"> · скоро истекает срок: {soon}</span>}
-        </div>
-      </div>
-      <ArrowRight className="size-5 text-muted-foreground" />
-    </Link>
-  );
-}
-
 function Today({ index }: { index: CatalogIndex }) {
   const plan = useApp((s) => s.plan)!;
   const shopping = useApp((s) => s.shopping);
@@ -168,7 +146,6 @@ export default function HomePage() {
   return (
     <div className="space-y-6">
       <Hero hasPlan={hydrated && !!plan} />
-      <PantryTile />
       {hydrated && plan && <WithCatalog>{(index) => <Today index={index} />}</WithCatalog>}
 
       <section>
