@@ -128,6 +128,7 @@ export const userDataSchema = z.object({
         expiresAt: z.string().max(40).optional(),
         name: z.string().trim().min(1).max(80).optional(),
         unit: unit.optional(),
+        updatedAt: z.number().optional(),
       }),
     )
     .max(300),

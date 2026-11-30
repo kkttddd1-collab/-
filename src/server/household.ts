@@ -37,13 +37,25 @@ const manualSchema = z.object({
   category: z.enum(["meat", "fish", "produce", "dairy", "grocery", "bakery", "other"]),
 });
 
+const pantryItemSchema = z.object({
+  productId: z.string().max(80),
+  amount: z.number().min(0).max(1e6),
+  expiresAt: z.string().max(40).optional(),
+  name: z.string().max(80).optional(),
+  unit: z.enum(["g", "ml", "pcs"]).optional(),
+  updatedAt: z.number().optional(),
+});
+
 export const sharedStateSchema = z.object({
+  pantry: z.array(pantryItemSchema).max(300).optional(),
+  pantryDeleted: z.record(z.string().max(80), z.number()).optional(),
   plan: planSchema.nullable(),
   shopping: z.object({
     overrides: z.record(z.string().max(80), z.object({ qty: z.number().min(0).max(1e6).optional(), storeId: z.string().max(120).optional(), removed: z.boolean().optional() })),
     checked: z.record(z.string().max(120), z.boolean()),
     checkedAt: z.record(z.string().max(120), z.number()).optional(),
     leftoverAdded: z.record(z.string().max(120), z.number().min(0).max(1e6)).optional(),
+    leftoverApplied: z.record(z.string().max(120), z.number().min(0).max(1e6)).optional(),
     manual: z.array(manualSchema).max(200),
   }),
 });

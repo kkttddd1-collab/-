@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { mergeShared, type SharedState } from "@/domain/household-merge";
+import { mergePantry, mergeShared, type SharedState } from "@/domain/household-merge";
 import type { MenuPlan } from "@/domain/types";
 
 const plan = (id: string, t: string) => ({ id, createdAt: t, days: [], settings: {}, warnings: [] }) as unknown as MenuPlan;
@@ -45,5 +45,34 @@ describe("mergeShared", () => {
     const N = plan("b", "2026-02-01T00:00:00Z");
     expect(mergeShared(st(P), st(N), true).plan?.id).toBe("b");
     expect(mergeShared(st(N), st(P), false).plan?.id).toBe("b");
+  });
+});
+
+describe("общее «Что дома»", () => {
+  const item = (productId: string, amount: number, updatedAt: number) => ({ productId, amount, updatedAt });
+  it("добавления с двух телефонов объединяются", () => {
+    const r = mergePantry({ pantry: [item("milk", 500, 10)] }, { pantry: [item("eggs", 6, 20)] });
+    expect(r.pantry.map((p) => p.productId).sort()).toEqual(["eggs", "milk"]);
+  });
+  it("у продукта побеждает более поздняя правка", () => {
+    const r = mergePantry({ pantry: [item("milk", 500, 10)] }, { pantry: [item("milk", 200, 30)] });
+    expect(r.pantry[0].amount).toBe(200);
+  });
+  it("удаление новее правки убирает продукт и не воскресает", () => {
+    const now = Date.now();
+    const r = mergePantry({ pantry: [item("milk", 500, now - 1000)] }, { pantry: [], pantryDeleted: { milk: now } }, now);
+    expect(r.pantry).toEqual([]);
+    expect(r.pantryDeleted.milk).toBe(now);
+  });
+  it("повторное добавление после удаления возвращает продукт", () => {
+    const now = Date.now();
+    const r = mergePantry({ pantry: [item("milk", 100, now)] }, { pantry: [], pantryDeleted: { milk: now - 5000 } }, now);
+    expect(r.pantry).toHaveLength(1);
+  });
+  it("сервер без списка принимает присланный", () => {
+    const P2 = plan("a", "2026-01-01T00:00:00Z");
+    const server = st(P2);
+    const incoming = { ...st(P2), pantry: [item("milk", 1, 1)] };
+    expect(mergeShared(server, incoming, false).pantry).toHaveLength(1);
   });
 });

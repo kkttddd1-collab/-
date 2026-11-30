@@ -222,4 +222,6 @@ export interface PantryItem {
   /** Свой продукт (не из каталога): productId начинается с «free_». */
   name?: string;
   unit?: Unit;
+  /** Когда запись менялась (мс) — для слияния общего списка семьи. */
+  updatedAt?: number;
 }

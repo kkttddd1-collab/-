@@ -3,9 +3,23 @@
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
 import { INITIAL_SETTINGS } from "@/domain/defaults";
-import type { MenuPlan, PantryItem, PlannerSettings, Recipe, ShopCategory, Store, StorePrice } from "@/domain/types";
+import type {
+  MenuPlan,
+  PantryItem,
+  PlannerSettings,
+  Recipe,
+  ShopCategory,
+  Store,
+  StorePrice,
+} from "@/domain/types";
 import type { UserData } from "@/lib/schemas";
-import { addManualToBuyList, addRecipeToBuyList, moveBoughtToPantry, type BuyItem, type RecipeNeedRow } from "@/domain/pantry-check";
+import {
+  addManualToBuyList,
+  addRecipeToBuyList,
+  moveBoughtToPantry,
+  type BuyItem,
+  type RecipeNeedRow,
+} from "@/domain/pantry-check";
 
 export interface ItemOverride {
   /** Новое количество к покупке (в единицах продукта). */
@@ -31,6 +45,8 @@ export interface ShoppingState {
   checkedAt?: Record<string, number>;
   /** Остатки купленного, уже отправленные в «Что дома» (productId → количество). Не считаются запасом для этого меню. */
   leftoverAdded?: Record<string, number>;
+  /** Какие из них уже добавлены в общий список «Что дома». */
+  leftoverApplied?: Record<string, number>;
   manual: ManualItem[];
 }
 
@@ -59,7 +75,11 @@ export interface HouseholdInfo {
   people?: { name: string; you: boolean }[];
 }
 
-export const EMPTY_SHOPPING: ShoppingState = { overrides: {}, checked: {}, manual: [] };
+export const EMPTY_SHOPPING: ShoppingState = {
+  overrides: {},
+  checked: {},
+  manual: [],
+};
 
 interface AppState {
   hydrated: boolean;
@@ -69,9 +89,8 @@ interface AppState {
   settings: PlannerSettings;
   /** Общий семейный список: код приглашения и версия, с которой синхронизирован этот телефон. */
   household: HouseholdInfo | null;
-  /** Какие остатки уже добавлены в «Что дома» НА ЭТОМ телефоне (чтобы у каждого участника семьи они появились один раз). */
-  leftoverApplied: { planId: string; items: Record<string, number> } | null;
-  setLeftoverApplied: (v: { planId: string; items: Record<string, number> } | null) => void;
+  /** Удалённые из «Что дома» продукты (для слияния общего списка семьи). */
+  pantryDeleted: Record<string, number>;
   setHousehold: (h: HouseholdInfo | null) => void;
   plan: MenuPlan | null;
   shopping: ShoppingState;
@@ -100,7 +119,11 @@ interface AppState {
   upsertPantry: (item: PantryItem) => void;
   removePantry: (productId: string) => void;
   setStoreLogo: (storeId: string, dataUrl: string | null) => void;
-  addRecipeToBuy: (recipeId: string, name: string, rows: RecipeNeedRow[]) => void;
+  addRecipeToBuy: (
+    recipeId: string,
+    name: string,
+    rows: RecipeNeedRow[],
+  ) => void;
   addManualToBuy: (productId: string, qty: number) => void;
   setBuyChecked: (productId: string, checked: boolean) => void;
   setBuyQty: (productId: string, qty: number) => void;
@@ -128,6 +151,31 @@ interface AppState {
 
 const touch = () => ({ dirtyAt: Date.now() });
 
+/** Новый список «Что дома» с отметками времени правок и «могильниками» удалённых (нужны для общего списка семьи). */
+function commitPantry(
+  prev: PantryItem[],
+  next: PantryItem[],
+  deleted: Record<string, number>,
+) {
+  const now = Date.now();
+  const before = new Map(prev.map((p) => [p.productId, p]));
+  const pantry = next.map((it) => {
+    const old = before.get(it.productId);
+    return old &&
+      old.amount === it.amount &&
+      old.expiresAt === it.expiresAt &&
+      old.updatedAt
+      ? { ...it, updatedAt: old.updatedAt }
+      : { ...it, updatedAt: now };
+  });
+  const nextIds = new Set(next.map((p) => p.productId));
+  const pantryDeleted = { ...deleted };
+  for (const p of prev)
+    if (!nextIds.has(p.productId)) pantryDeleted[p.productId] = now;
+  for (const it of pantry) delete pantryDeleted[it.productId];
+  return { pantry, pantryDeleted };
+}
+
 export const useApp = create<AppState>()(
   persist(
     (set, get) => ({
@@ -148,34 +196,89 @@ export const useApp = create<AppState>()(
       localHistory: [],
       dirtyAt: 0,
       household: null,
-      leftoverApplied: null,
-      setLeftoverApplied: (leftoverApplied) => set({ leftoverApplied }),
+      pantryDeleted: {},
       setHousehold: (household) => set({ household }),
 
-      setSettings: (patch) => set((s) => ({ settings: { ...s.settings, ...patch }, ...touch() })),
+      setSettings: (patch) =>
+        set((s) => ({ settings: { ...s.settings, ...patch }, ...touch() })),
       resetSettings: () => set({ settings: INITIAL_SETTINGS, ...touch() }),
-      setPlan: (plan, opts) => set((s) => ({ plan, shopping: opts?.keepShopping ? s.shopping : EMPTY_SHOPPING })),
+      setPlan: (plan, opts) =>
+        set((s) => ({
+          plan,
+          shopping: opts?.keepShopping ? s.shopping : EMPTY_SHOPPING,
+        })),
       updatePlan: (fn) => set((s) => (s.plan ? { plan: fn(s.plan) } : {})),
       setShopping: (fn) => set((s) => ({ shopping: fn(s.shopping) })),
-      loadFromHistory: (h) => set({ plan: h.plan, shopping: { ...EMPTY_SHOPPING, ...h.shopping, checked: {} } }),
+      loadFromHistory: (h) =>
+        set({
+          plan: h.plan,
+          shopping: { ...EMPTY_SHOPPING, ...h.shopping, checked: {} },
+        }),
 
-      setPantry: (items) => set({ pantry: items, ...touch() }),
+      setPantry: (items) =>
+        set((s) => ({
+          ...commitPantry(s.pantry, items, s.pantryDeleted),
+          ...touch(),
+        })),
       upsertPantry: (item) =>
         set((s) => {
           const rest = s.pantry.filter((p) => p.productId !== item.productId);
-          return { pantry: item.amount > 0 ? [...rest, item] : rest, ...touch() };
+          return {
+            ...commitPantry(
+              s.pantry,
+              item.amount > 0 ? [...rest, item] : rest,
+              s.pantryDeleted,
+            ),
+            ...touch(),
+          };
         }),
-      removePantry: (productId) => set((s) => ({ pantry: s.pantry.filter((p) => p.productId !== productId), ...touch() })),
-      addRecipeToBuy: (recipeId, name, rows) => set((s) => ({ buyList: addRecipeToBuyList(s.buyList, recipeId, name, rows), ...touch() })),
-      addManualToBuy: (productId, qty) => set((s) => ({ buyList: addManualToBuyList(s.buyList, productId, qty), ...touch() })),
-      setBuyChecked: (productId, checked) => set((s) => ({ buyList: s.buyList.map((i) => (i.productId === productId ? { ...i, checked } : i)), ...touch() })),
-      setBuyQty: (productId, qty) => set((s) => ({ buyList: s.buyList.map((i) => (i.productId === productId ? { ...i, qty: Math.max(0, qty) } : i)), ...touch() })),
-      removeBuy: (productId) => set((s) => ({ buyList: s.buyList.filter((i) => i.productId !== productId), ...touch() })),
+      removePantry: (productId) =>
+        set((s) => ({
+          ...commitPantry(
+            s.pantry,
+            s.pantry.filter((p) => p.productId !== productId),
+            s.pantryDeleted,
+          ),
+          ...touch(),
+        })),
+      addRecipeToBuy: (recipeId, name, rows) =>
+        set((s) => ({
+          buyList: addRecipeToBuyList(s.buyList, recipeId, name, rows),
+          ...touch(),
+        })),
+      addManualToBuy: (productId, qty) =>
+        set((s) => ({
+          buyList: addManualToBuyList(s.buyList, productId, qty),
+          ...touch(),
+        })),
+      setBuyChecked: (productId, checked) =>
+        set((s) => ({
+          buyList: s.buyList.map((i) =>
+            i.productId === productId ? { ...i, checked } : i,
+          ),
+          ...touch(),
+        })),
+      setBuyQty: (productId, qty) =>
+        set((s) => ({
+          buyList: s.buyList.map((i) =>
+            i.productId === productId ? { ...i, qty: Math.max(0, qty) } : i,
+          ),
+          ...touch(),
+        })),
+      removeBuy: (productId) =>
+        set((s) => ({
+          buyList: s.buyList.filter((i) => i.productId !== productId),
+          ...touch(),
+        })),
       clearBuyList: () => set({ buyList: [], ...touch() }),
       moveBoughtToHome: () => {
         const s = get();
         const r = moveBoughtToPantry(s.buyList, s.pantry);
-        set({ buyList: r.list, pantry: r.pantry, ...touch() });
+        set((st) => ({
+          buyList: r.list,
+          ...commitPantry(st.pantry, r.pantry, st.pantryDeleted),
+          ...touch(),
+        }));
         return r.moved;
       },
       setStoreLogo: (storeId, dataUrl) =>
@@ -186,49 +289,93 @@ export const useApp = create<AppState>()(
           return { storeLogos: next, ...touch() };
         }),
       toggleFavorite: (id) =>
-        set((s) => ({ favorites: s.favorites.includes(id) ? s.favorites.filter((f) => f !== id) : [...s.favorites, id], ...touch() })),
+        set((s) => ({
+          favorites: s.favorites.includes(id)
+            ? s.favorites.filter((f) => f !== id)
+            : [...s.favorites, id],
+          ...touch(),
+        })),
       setFamily: (family) => set({ family, ...touch() }),
       addStore: (store, prices) =>
         set((s) => ({
           customStores: [...s.customStores, store],
           customPrices: [...s.customPrices, ...prices],
-          settings: { ...s.settings, storeIds: [...s.settings.storeIds, store.id] },
+          settings: {
+            ...s.settings,
+            storeIds: [...s.settings.storeIds, store.id],
+          },
           ...touch(),
         })),
       removeStore: (id) =>
         set((s) => ({
           customStores: s.customStores.filter((x) => x.id !== id),
-          storeLogos: Object.fromEntries(Object.entries(s.storeLogos).filter(([k]) => k !== id)),
+          storeLogos: Object.fromEntries(
+            Object.entries(s.storeLogos).filter(([k]) => k !== id),
+          ),
           customPrices: s.customPrices.filter((p) => p.storeId !== id),
           settings: {
             ...s.settings,
             storeIds: s.settings.storeIds.filter((x) => x !== id),
-            priorityStoreId: s.settings.priorityStoreId === id ? undefined : s.settings.priorityStoreId,
+            priorityStoreId:
+              s.settings.priorityStoreId === id
+                ? undefined
+                : s.settings.priorityStoreId,
           },
           ...touch(),
         })),
       setPrice: (p) =>
         set((s) => ({
-          customPrices: [...s.customPrices.filter((x) => !(x.storeId === p.storeId && x.packageId === p.packageId)), p],
+          customPrices: [
+            ...s.customPrices.filter(
+              (x) => !(x.storeId === p.storeId && x.packageId === p.packageId),
+            ),
+            p,
+          ],
           ...touch(),
         })),
       setPrices: (ps) =>
         set((s) => {
           const keys = new Set(ps.map((p) => `${p.storeId}|${p.packageId}`));
-          return { customPrices: [...s.customPrices.filter((x) => !keys.has(`${x.storeId}|${x.packageId}`)), ...ps], ...touch() };
+          return {
+            customPrices: [
+              ...s.customPrices.filter(
+                (x) => !keys.has(`${x.storeId}|${x.packageId}`),
+              ),
+              ...ps,
+            ],
+            ...touch(),
+          };
         }),
       resetPrice: (storeId, packageId) =>
-        set((s) => ({ customPrices: s.customPrices.filter((x) => !(x.storeId === storeId && x.packageId === packageId)), ...touch() })),
-      saveRecipe: (r) => set((s) => ({ customRecipes: [...s.customRecipes.filter((x) => x.id !== r.id), r], ...touch() })),
+        set((s) => ({
+          customPrices: s.customPrices.filter(
+            (x) => !(x.storeId === storeId && x.packageId === packageId),
+          ),
+          ...touch(),
+        })),
+      saveRecipe: (r) =>
+        set((s) => ({
+          customRecipes: [...s.customRecipes.filter((x) => x.id !== r.id), r],
+          ...touch(),
+        })),
       removeRecipe: (id) =>
         set((s) => ({
           customRecipes: s.customRecipes.filter((x) => x.id !== id),
           favorites: s.favorites.filter((f) => f !== id),
           ...touch(),
         })),
-      pushHistory: (h) => set((s) => ({ localHistory: [h, ...s.localHistory.filter((x) => x.id !== h.id)].slice(0, 20) })),
+      pushHistory: (h) =>
+        set((s) => ({
+          localHistory: [
+            h,
+            ...s.localHistory.filter((x) => x.id !== h.id),
+          ].slice(0, 20),
+        })),
       clearPlan: () => set({ plan: null, shopping: EMPTY_SHOPPING }),
-      removeHistory: (id) => set((s) => ({ localHistory: s.localHistory.filter((x) => x.id !== id) })),
+      removeHistory: (id) =>
+        set((s) => ({
+          localHistory: s.localHistory.filter((x) => x.id !== id),
+        })),
 
       userData: () => {
         const s = get();
@@ -239,16 +386,26 @@ export const useApp = create<AppState>()(
           buyList: s.buyList,
           storeLogos: s.storeLogos,
           favorites: s.favorites,
-          customStores: s.customStores.map((x) => ({ ...x, custom: true as const })),
-          customPrices: s.customPrices.map((p) => ({ ...p, source: "manual" as const })),
-          customRecipes: s.customRecipes.map((r) => ({ ...r, custom: true as const })),
+          customStores: s.customStores.map((x) => ({
+            ...x,
+            custom: true as const,
+          })),
+          customPrices: s.customPrices.map((p) => ({
+            ...p,
+            source: "manual" as const,
+          })),
+          customRecipes: s.customRecipes.map((r) => ({
+            ...r,
+            custom: true as const,
+          })),
         } as UserData;
       },
       applyUserData: (d) =>
         set({
           settings: { ...INITIAL_SETTINGS, ...d.settings } as PlannerSettings,
           family: d.family,
-          pantry: d.pantry,
+          // В семье «Что дома» общее: источник правды — семейный список, а не копия в аккаунте.
+          pantry: get().household ? get().pantry : d.pantry,
           buyList: d.buyList ?? [],
           storeLogos: d.storeLogos ?? {},
           favorites: d.favorites,
@@ -260,17 +417,28 @@ export const useApp = create<AppState>()(
     }),
     {
       name: "smart-cart",
-      version: 2,
-      // v1 → v2: остатки, уже добавленные в «Что дома» прямо при отметке, считаем применёнными (чтобы не добавить дважды).
+      version: 3,
+      // До v3 остатки, добавленные в «Что дома», учитывались отдельно на телефоне; теперь — в общем списке покупок.
       migrate: (persisted, version) => {
-        const st = persisted as { plan?: { id: string } | null; shopping?: { leftoverAdded?: Record<string, number> } | null; leftoverApplied?: unknown };
-        if (version < 2 && st.plan?.id && st.shopping?.leftoverAdded) st.leftoverApplied = { planId: st.plan.id, items: { ...st.shopping.leftoverAdded } };
+        const st = persisted as {
+          shopping?: {
+            leftoverAdded?: Record<string, number>;
+            leftoverApplied?: Record<string, number>;
+          } | null;
+          leftoverApplied?: unknown;
+        };
+        if (version < 3) {
+          if (st.shopping?.leftoverAdded && !st.shopping.leftoverApplied)
+            st.shopping.leftoverApplied = { ...st.shopping.leftoverAdded };
+          delete st.leftoverApplied;
+        }
         return st as never;
       },
       storage: createJSONStorage(() => localStorage),
       partialize: ({ hydrated: _h, dirtyAt: _d, ...rest }) => rest,
       // Гидратация из localStorage синхронная и может завершиться до присвоения useApp — откладываем.
-      onRehydrateStorage: () => () => setTimeout(() => useApp.setState({ hydrated: true }), 0),
+      onRehydrateStorage: () => () =>
+        setTimeout(() => useApp.setState({ hydrated: true }), 0),
     },
   ),
 );
