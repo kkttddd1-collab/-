@@ -19,7 +19,8 @@ const ADVICE = /^(?:смотрите|выбирайте|рекомендуем|�
 const IMPERATIVE = /(?:йте|ьте|ите|ете|ёте|тесь|йтесь)$/i;
 const INFINITIVE = /^[а-яё]{4,}(?:ать|ять|еть|ить|ыть|уть|оть)$/i;
 
-function cleanText(s: string): string {
+/** Лёгкая очистка одного шага: без ссылок, разметки, эмодзи и «Шаг N.», порядок и состав шага не меняются. */
+export function cleanText(s: string): string {
   return s
     // обрывки HTML-атрибутов и ссылки, попавшие в текст
     .replace(/<[^>]*>?/g, " ")

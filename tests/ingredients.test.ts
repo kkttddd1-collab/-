@@ -126,3 +126,25 @@ describe("Очистка шагов: пояснения и вопросы", () =
     expect(out.join(" ")).toContain("Жарьте по 2 минуты");
   });
 });
+
+describe("Импорт: пошаговый список сайта (структура 1000.menu)", () => {
+  const li = (title: string, body: string) =>
+    `<li><h3 class="r-section-header">${title}</h3><a data-caption="Шаг &lt;p&gt;совет в подписи к фото&lt;/p&gt;" href="//static.example/img.jpg" class="step-img foto_gallery noprint"><img src="//static.example/1.jpg"></a><div class="instruction">${body}</div></li>`;
+  const html = `<html><body><div itemscope itemtype="http://schema.org/Recipe"><h1 itemprop="name">Овсяноблин</h1>
+    <ul><li itemprop="recipeIngredient">Хлопья - 4 стол.л.</li><li itemprop="recipeIngredient">Масло растительное - 1 чайн.л.</li></ul>
+    <ol class="instructions" itemprop="recipeInstructions">
+      ${li("Шаг 1. Как сделать овсяноблин?", '<p>Подготовьте продукты.</p> <p class="infoblock type-0">Как понять, какой выбрать?</p> <p>Смотрите на упаковку.</p>')}
+      ${li("Шаг 2. Как сделать тесто?", '<p>Положите хлопья в миску. Размешайте.</p> <p class="infoblock type-2">Секрет шеф-повара</p> <p>Добавьте щепотку соды.</p>')}
+      <li class="as-ad-step"><script>if(x){adsbygoogle.push({});}</script></li>
+      ${li("Шаг 3. Как пожарить?", '<p>Разогрейте сковороду, вылейте тесто. <a href="/x">Подробнее по ссылке</a> Жарьте 3 минуты.</p> <p class="infoblock type-1">Замена ингредиентов</p> <p>✅ Молоко → кефир.</p>')}
+      <li><a href="#">Смотреть видео приготовления</a></li>
+    </ol></div></body></html>`;
+  const r = extractRecipe(html, "https://site.ru/r")!;
+  it("берёт шаги так, как на сайте: тот же порядок и количество", () => {
+    expect(r.steps).toEqual(["Подготовьте продукты.", "Положите хлопья в миску. Размешайте.", "Разогрейте сковороду, вылейте тесто. Подробнее по ссылке Жарьте 3 минуты."]);
+  });
+  it("не включает советы, замены, подписи к фото, рекламу и видео", () => {
+    const all = r.steps.join(" ");
+    expect(all).not.toMatch(/Как понять|Смотрите|соды|кефир|adsbygoogle|видео|Как сделать|href|static/);
+  });
+});

@@ -1,5 +1,5 @@
 import * as cheerio from "cheerio";
-import { condenseSteps } from "./steps-clean";
+import { cleanText, condenseSteps } from "./steps-clean";
 
 /** Разбор рецепта из разметки schema.org/Recipe: JSON-LD или microdata (itemprop) — так размечают рецепты большинство кулинарных сайтов. */
 
@@ -14,6 +14,8 @@ export interface ImportedRecipe {
   carbs: number;
   ingredients: string[];
   steps: string[];
+  /** Шаги пришли готовым списком (по одному на пункт сайта): порядок и состав сохраняем, только чистим текст. */
+  stepsStructured?: boolean;
   sourceUrl: string;
 }
 
@@ -108,14 +110,48 @@ function fromMicrodata(html: string, sourceUrl: string): ImportedRecipe | null {
   const imgEl = first('[itemprop="image"]');
   const imageUrl = imgEl.attr("src") ?? imgEl.attr("content") ?? imgEl.attr("href") ?? imgEl.find("img").attr("src") ?? $('meta[property="og:image"]').attr("content");
 
-  const stepEls = root.find('[itemprop="recipeInstructions"]');
-  const stepsOut: string[] = [];
-  stepEls.each((_, e) => {
-    const inner = $(e).find('[itemprop="text"]');
-    if (inner.length) inner.each((__, t) => void stepsOut.push(decode($(t).text())));
-    else
-      for (const line of decode($(e).html()?.replace(/<br\s*\/?>|<\/p>|<\/li>/gi, "\n") ?? "").split(/\n+/)) if (line.trim()) stepsOut.push(line.trim());
-  });
+  const container = root.find('[itemprop="recipeInstructions"]').first();
+  let structured = false;
+  let stepsOut: string[] = [];
+  const all = container.find("li");
+  // Если у пунктов есть блок «instruction», шагами считаем только их (остальное — реклама, видео и т.п.).
+  const withInstruction = all.filter((_, li) => $(li).find(".instruction").length > 0);
+  const items = withInstruction.length ? withInstruction : all;
+  if (items.length) {
+    // Пошаговый список: у каждого пункта берём только основной текст, до блока советов/замен («infoblock»).
+    items.each((_, li) => {
+      $(li).find("script,style,noscript,iframe,ins,.noprint,[class*='adfox'],[class*='-ad-']").remove();
+      const box = $(li).find(".instruction, [itemprop='text']").first();
+      let text = "";
+      if (box.length) {
+        const paragraphs = box.children("p");
+        if (paragraphs.length) {
+          for (const p of paragraphs.toArray()) {
+            if ($(p).hasClass("infoblock")) break;
+            text += " " + $(p).text();
+          }
+        } else text = box.clone().find(".infoblock").remove().end().text();
+      } else {
+        const copy = $(li).clone();
+        copy.find("h1,h2,h3,h4,img,svg,button,.mode-selector,.noprint,a.step-img").remove();
+        text = copy.text();
+      }
+      const cleaned = cleanText(decode(text));
+      // Отсекаем рекламный код и служебные пункты, если они всё же попали в текст.
+      if (!cleaned || /function\s*\(|adsbygoogle|adfox|Смотреть видео/i.test(cleaned) || cleaned.length > 2500) return;
+      stepsOut.push(cleaned);
+    });
+    structured = stepsOut.length > 0;
+  }
+  if (!structured) {
+    stepsOut = [];
+    container.each((_, e) => {
+      const inner = $(e).find('[itemprop="text"]');
+      if (inner.length) inner.each((__, t) => void stepsOut.push(decode($(t).text())));
+      else
+        for (const line of decode($(e).html()?.replace(/<br\s*\/?>|<\/p>|<\/li>/gi, "\n") ?? "").split(/\n+/)) if (line.trim()) stepsOut.push(line.trim());
+    });
+  }
 
   const timeRaw = val(first('[itemprop="totalTime"]')) || val(first('[itemprop="cookTime"]'));
   const time = parseDuration(timeRaw) || parseHumanDuration(timeRaw);
@@ -130,6 +166,7 @@ function fromMicrodata(html: string, sourceUrl: string): ImportedRecipe | null {
     carbs: firstNumber(val(first('[itemprop="carbohydrateContent"]'))),
     ingredients: ingredients.slice(0, 40),
     steps: stepsOut.filter(Boolean).slice(0, 40),
+    stepsStructured: structured,
     sourceUrl,
   };
 }
@@ -157,7 +194,10 @@ export function normalizeSteps(steps: string[], maxLen = 900, maxCount = 30): st
 
 export function extractRecipe(html: string, sourceUrl: string): ImportedRecipe | null {
   const r = fromJsonLd(html, sourceUrl) ?? fromMicrodata(html, sourceUrl);
-  return r ? { ...r, steps: normalizeSteps(condenseSteps(r.steps)) } : null;
+  if (!r) return null;
+  // Готовый список шагов сайта не пересобираем (строгая последовательность); сплошной текст — разбираем и сокращаем.
+  const steps = r.stepsStructured ? normalizeSteps(r.steps.map(cleanText).filter(Boolean)) : normalizeSteps(condenseSteps(r.steps));
+  return { ...r, steps };
 }
 
 function fromJsonLd(html: string, sourceUrl: string): ImportedRecipe | null {
@@ -196,6 +236,7 @@ function fromJsonLd(html: string, sourceUrl: string): ImportedRecipe | null {
     carbs: firstNumber(nutrition.carbohydrateContent),
     ingredients: ingredients.slice(0, 40),
     steps: steps(r.recipeInstructions as Json),
+    stepsStructured: Array.isArray(r.recipeInstructions) && (r.recipeInstructions as Json[]).every((x) => x && typeof x === "object"),
     sourceUrl,
   };
 }
