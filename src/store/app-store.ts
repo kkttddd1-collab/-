@@ -61,12 +61,9 @@ export const EMPTY_SHOPPING: ShoppingState = { overrides: {}, checked: {}, manua
 
 interface AppState {
   hydrated: boolean;
-  /** Мастер первого знакомства пройден или пропущен. */
-  onboardingDone: boolean;
   /** Короткое обучение при первом заходе пройдено или пропущено. */
   tourDone: boolean;
   setTourDone: (v: boolean) => void;
-  setOnboardingDone: (v: boolean) => void;
   settings: PlannerSettings;
   /** Общий семейный список: код приглашения и версия, с которой синхронизирован этот телефон. */
   household: HouseholdInfo | null;
