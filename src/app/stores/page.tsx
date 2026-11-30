@@ -1,6 +1,6 @@
 "use client";
 
-import { Crown, Plus, Star, Trash2, TrendingDown } from "lucide-react";
+import { Crown, FileSpreadsheet, Plus, Star, Trash2, TrendingDown } from "lucide-react";
 import Link from "next/link";
 import * as React from "react";
 import { toast } from "sonner";
@@ -9,6 +9,7 @@ import { LogoUploader, StoreMark } from "@/components/store-mark";
 import { useCatalog } from "@/components/providers/catalog-provider";
 import { PageHeader } from "@/components/layout/app-shell";
 import { AddStoreDialog } from "@/components/stores/add-store-dialog";
+import { PriceImportDialog } from "@/components/stores/price-import-dialog";
 import { PriceEditor } from "@/components/stores/price-editor";
 import { Button } from "@/components/ui/button";
 import { Badge, Segmented, Switch } from "@/components/ui/primitives";
@@ -28,6 +29,7 @@ function StoresView({ index }: { index: CatalogIndex }) {
   const pantry = useApp((s) => s.pantry);
   const updatePlan = useApp((s) => s.updatePlan);
   const [adding, setAdding] = React.useState(false);
+  const [importing, setImporting] = React.useState(false);
   const [tab, setTab] = React.useState<"compare" | "prices">("compare");
   const stores = index.catalog.stores;
 
@@ -149,6 +151,9 @@ function StoresView({ index }: { index: CatalogIndex }) {
 
       {tab === "prices" && base && (
         <div className="mt-4 rounded-2xl border bg-card p-4">
+          <Button variant="outline" className="mb-3" onClick={() => setImporting(true)}>
+            <FileSpreadsheet /> Загрузить из файла (CSV / Excel)
+          </Button>
           <PriceEditor index={index} base={base} />
         </div>
       )}
@@ -263,6 +268,7 @@ function StoresView({ index }: { index: CatalogIndex }) {
           </div>
         ))}
 
+      <PriceImportDialog index={index} open={importing} onOpenChange={setImporting} />
       <AddStoreDialog open={adding} onOpenChange={setAdding} index={index} />
     </>
   );

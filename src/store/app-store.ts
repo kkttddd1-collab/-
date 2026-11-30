@@ -94,6 +94,7 @@ interface AppState {
   addStore: (s: Store, prices: StorePrice[]) => void;
   removeStore: (id: string) => void;
   setPrice: (p: StorePrice) => void;
+  setPrices: (ps: StorePrice[]) => void;
   resetPrice: (storeId: string, packageId: string) => void;
   saveRecipe: (r: Recipe) => void;
   removeRecipe: (id: string) => void;
@@ -187,6 +188,11 @@ export const useApp = create<AppState>()(
           customPrices: [...s.customPrices.filter((x) => !(x.storeId === p.storeId && x.packageId === p.packageId)), p],
           ...touch(),
         })),
+      setPrices: (ps) =>
+        set((s) => {
+          const keys = new Set(ps.map((p) => `${p.storeId}|${p.packageId}`));
+          return { customPrices: [...s.customPrices.filter((x) => !keys.has(`${x.storeId}|${x.packageId}`)), ...ps], ...touch() };
+        }),
       resetPrice: (storeId, packageId) =>
         set((s) => ({ customPrices: s.customPrices.filter((x) => !(x.storeId === storeId && x.packageId === packageId)), ...touch() })),
       saveRecipe: (r) => set((s) => ({ customRecipes: [...s.customRecipes.filter((x) => x.id !== r.id), r], ...touch() })),
