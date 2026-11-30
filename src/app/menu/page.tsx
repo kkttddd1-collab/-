@@ -1,6 +1,6 @@
 "use client";
 
-import { AlertTriangle, CalendarDays, ListChecks, Plus, RefreshCw, Sparkles } from "lucide-react";
+import { AlertTriangle, CalendarDays, ListChecks, Plus, RefreshCw, Sparkles, Trash2 } from "lucide-react";
 import Link from "next/link";
 import * as React from "react";
 import { toast } from "sonner";
@@ -55,6 +55,26 @@ function MenuView({ index, plan }: { index: CatalogIndex; plan: MenuPlan }) {
         description={`${plan.days.length} ${plural(plan.days.length, "день", "дня", "дней")} · создано ${new Date(plan.createdAt).toLocaleDateString("ru-RU")}`}
         actions={
           <>
+            <Button
+              variant="ghost"
+              className="text-danger hover:bg-danger-soft"
+              onClick={async () => {
+                if (!confirm("Удалить это меню и список покупок? Вернуть их будет нельзя.")) return;
+                // Меню автоматически сохраняется в историю аккаунта — убираем и оттуда, иначе оно вернётся.
+                try {
+                  const list = (await (await fetch("/api/me/plans")).json()) as { plans?: { id: string }[] };
+                  const row = list.plans?.find((r) => r.id.endsWith(`__${plan.id}`));
+                  if (row) await fetch(`/api/me/plans/${encodeURIComponent(row.id)}`, { method: "DELETE" });
+                } catch {
+                  /* гость — истории на сервере нет */
+                }
+                useApp.getState().removeHistory(plan.id);
+                useApp.getState().clearPlan();
+                toast.success("Меню удалено");
+              }}
+            >
+              <Trash2 /> Удалить
+            </Button>
             <Button variant="outline" asChild>
               <Link href="/planner">
                 <Sparkles /> Новое меню

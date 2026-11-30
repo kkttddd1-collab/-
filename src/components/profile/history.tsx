@@ -23,7 +23,12 @@ interface Row {
 
 function isPlan(v: unknown): v is MenuPlan {
   const p = v as MenuPlan;
-  return !!p && Array.isArray(p.days) && typeof p.settings === "object" && typeof p.id === "string";
+  return (
+    !!p &&
+    Array.isArray(p.days) &&
+    typeof p.settings === "object" &&
+    typeof p.id === "string"
+  );
 }
 
 /** История меню: открыть, повторить закупку, удалить. */
@@ -49,13 +54,20 @@ export function MenuHistory() {
   const version = useSyncStatus((s) => s.historyVersion);
   React.useEffect(() => {
     // Загружаем после синхронизации профиля (история гостя уже перенесена) и после каждого сохранения меню.
-    if (status === "authenticated" && (sync === "synced" || sync === "error")) load();
+    if (status === "authenticated" && (sync === "synced" || sync === "error"))
+      load();
   }, [status, sync, version, load]);
 
   const authed = status === "authenticated";
   const rows: Row[] = authed
-    ? server ?? []
-    : localHistory.map((h) => ({ id: h.id, title: h.title, createdAt: h.createdAt, days: h.plan.days.length, purchaseCost: h.purchaseCost }));
+    ? (server ?? [])
+    : localHistory.map((h) => ({
+        id: h.id,
+        title: h.title,
+        createdAt: h.createdAt,
+        days: h.plan.days.length,
+        purchaseCost: h.purchaseCost,
+      }));
 
   const open = async (id: string, repeat: boolean) => {
     let plan: unknown;
@@ -74,19 +86,38 @@ export function MenuHistory() {
     if (!isPlan(plan)) return toast.error("Данные меню повреждены");
     const sh = { ...EMPTY_SHOPPING, ...((shopping as ShoppingState) ?? {}) };
     // Повтор закупки — новое меню на основе старого, с новой датой.
-    const p = repeat ? { ...plan, id: `plan_${Date.now().toString(36)}`, createdAt: new Date().toISOString() } : plan;
+    const p = repeat
+      ? {
+          ...plan,
+          id: `plan_${Date.now().toString(36)}`,
+          createdAt: new Date().toISOString(),
+        }
+      : plan;
     loadFromHistory({ plan: p, shopping: sh });
-    toast.success(repeat ? "Закупка повторена — список покупок готов" : "Меню открыто");
+    toast.success(
+      repeat ? "Закупка повторена — список покупок готов" : "Меню открыто",
+    );
     router.push(repeat ? "/shopping" : "/menu");
   };
 
   const remove = async (id: string) => {
+    const planId = authed ? id.slice(id.indexOf("__") + 2) : id;
+    const isCurrent = planId === currentPlanId;
+    if (
+      isCurrent &&
+      !confirm("Это текущее меню. Удалить его вместе со списком покупок?")
+    )
+      return;
     if (authed) {
-      const r = await fetch(`/api/me/plans/${encodeURIComponent(id)}`, { method: "DELETE" });
+      const r = await fetch(`/api/me/plans/${encodeURIComponent(id)}`, {
+        method: "DELETE",
+      });
       if (!r.ok) return toast.error("Не удалось удалить");
       setServer((s) => s?.filter((x) => x.id !== id) ?? null);
     } else removeHistory(id);
-    toast("Удалено из истории");
+    // Текущее меню автоматически сохраняется в историю — поэтому его удаляем и из работы, иначе оно вернётся.
+    if (isCurrent) useApp.getState().clearPlan();
+    toast(isCurrent ? "Меню удалено" : "Удалено из истории");
   };
 
   if (authed && server === null && !error) return <Skeleton className="h-24" />;
@@ -102,38 +133,93 @@ export function MenuHistory() {
   if (!rows.length)
     return (
       <p className="flex items-center gap-2 text-sm text-muted-foreground">
-        <History className="size-4" /> История появится после того, как вы составите первое меню.
+        <History className="size-4" /> История появится после того, как вы
+        составите первое меню.
       </p>
     );
 
+  const clearAll = async () => {
+    if (
+      !confirm(
+        `Удалить всю историю меню (${rows.length})? Текущее меню и список покупок тоже очистятся.`,
+      )
+    )
+      return;
+    if (authed) {
+      const results = await Promise.all(
+        rows.map((r) =>
+          fetch(`/api/me/plans/${encodeURIComponent(r.id)}`, {
+            method: "DELETE",
+          })
+            .then((x) => x.ok)
+            .catch(() => false),
+        ),
+      );
+      if (results.some((ok) => !ok))
+        toast.error("Часть меню удалить не удалось");
+      setServer((s) => s?.filter((_, i) => !results[i]) ?? null);
+    } else rows.forEach((r) => removeHistory(r.id));
+    useApp.getState().clearPlan();
+    toast("История очищена");
+  };
+
   return (
-    <ul className="divide-y rounded-xl border">
-      {rows.map((r) => {
-        const planId = authed ? r.id.slice(r.id.indexOf("__") + 2) : r.id;
-        return (
-          <li key={r.id} className="flex flex-wrap items-center gap-3 px-3 py-3">
-            <div className="min-w-0 flex-1">
-              <div className="text-sm font-medium">
-                {r.title} {planId === currentPlanId && <span className="text-xs text-primary">· текущее</span>}
+    <div className="space-y-3">
+      <ul className="divide-y rounded-xl border">
+        {rows.map((r) => {
+          const planId = authed ? r.id.slice(r.id.indexOf("__") + 2) : r.id;
+          return (
+            <li
+              key={r.id}
+              className="flex flex-wrap items-center gap-3 px-3 py-3"
+            >
+              <div className="min-w-0 flex-1">
+                <div className="text-sm font-medium">
+                  {r.title}{" "}
+                  {planId === currentPlanId && (
+                    <span className="text-xs text-primary">· текущее</span>
+                  )}
+                </div>
+                <div className="text-xs text-muted-foreground">
+                  {formatDate(r.createdAt)} · {formatMoney(r.purchaseCost)}
+                </div>
               </div>
-              <div className="text-xs text-muted-foreground">
-                {formatDate(r.createdAt)} · {formatMoney(r.purchaseCost)}
+              <div className="flex gap-1.5">
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={() => open(r.id, false)}
+                >
+                  Открыть
+                </Button>
+                <Button
+                  size="sm"
+                  variant="soft"
+                  onClick={() => open(r.id, true)}
+                >
+                  <RotateCcw /> Повторить закупку
+                </Button>
+                <Button
+                  size="icon-sm"
+                  variant="ghost"
+                  aria-label="Удалить из истории"
+                  onClick={() => remove(r.id)}
+                >
+                  <Trash2 />
+                </Button>
               </div>
-            </div>
-            <div className="flex gap-1.5">
-              <Button size="sm" variant="outline" onClick={() => open(r.id, false)}>
-                Открыть
-              </Button>
-              <Button size="sm" variant="soft" onClick={() => open(r.id, true)}>
-                <RotateCcw /> Повторить закупку
-              </Button>
-              <Button size="icon-sm" variant="ghost" aria-label="Удалить из истории" onClick={() => remove(r.id)}>
-                <Trash2 />
-              </Button>
-            </div>
-          </li>
-        );
-      })}
-    </ul>
+            </li>
+          );
+        })}
+      </ul>
+      <Button
+        variant="ghost"
+        size="sm"
+        onClick={clearAll}
+        className="text-danger hover:bg-danger-soft"
+      >
+        <Trash2 /> Очистить всю историю
+      </Button>
+    </div>
   );
 }

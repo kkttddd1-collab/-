@@ -77,7 +77,7 @@ export function HouseholdSync() {
           if (!b.household) {
             useApp.getState().setHousehold(null);
             toast("Вы больше не в семейном списке");
-          } else if (b.state && !b.state.plan && useApp.getState().plan) {
+          } else if (b.state && !b.state.plan && useApp.getState().plan && last.current === null) {
             // В семье меню ещё нет, а у вас есть — отправим своё, а не сотрём его.
             useApp.setState({ household: b.household });
             last.current = "pending-local";

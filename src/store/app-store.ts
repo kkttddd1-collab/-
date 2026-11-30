@@ -116,6 +116,8 @@ interface AppState {
   removeRecipe: (id: string) => void;
   pushHistory: (h: HistoryEntry) => void;
   removeHistory: (id: string) => void;
+  /** Убрать текущее меню и список покупок. */
+  clearPlan: () => void;
 
   /** Данные для синхронизации с сервером. */
   userData: () => UserData;
@@ -223,6 +225,7 @@ export const useApp = create<AppState>()(
           ...touch(),
         })),
       pushHistory: (h) => set((s) => ({ localHistory: [h, ...s.localHistory.filter((x) => x.id !== h.id)].slice(0, 20) })),
+      clearPlan: () => set({ plan: null, shopping: EMPTY_SHOPPING }),
       removeHistory: (id) => set((s) => ({ localHistory: s.localHistory.filter((x) => x.id !== id) })),
 
       userData: () => {
