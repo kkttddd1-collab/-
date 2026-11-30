@@ -28,7 +28,7 @@ export function RecipeImage({
 export function PriceSourceBadge({ source, className }: { source: PriceSource | null; className?: string }) {
   if (!source) return null;
   return (
-    <Badge tone={source === "demo" ? "warning" : source === "manual" ? "primary" : "default"} className={className}>
+    <Badge tone={source === "demo" ? "warning" : source === "manual" || source === "catalog" ? "primary" : "default"} className={className}>
       {PRICE_SOURCE_LABEL[source]}
     </Badge>
   );
@@ -39,7 +39,7 @@ export function DemoPricesNote({ className }: { className?: string }) {
     <div className={cn("flex gap-2 rounded-xl bg-warning-soft px-3 py-2.5 text-xs text-warning", className)}>
       <Info className="mt-0.5 size-4 shrink-0" />
       <p>
-        Цены Пятёрочки, Магнита и Чижика — <b>демонстрационные ориентиры</b>, а не актуальные цены магазинов. Свои цены можно ввести вручную в разделе{" "}
+        Цены Пятёрочки, Магнита и Чижика — <b>ориентиры</b>, а не цены с кассы. Для части продуктов указаны <b>цены из каталогов акций на 30.11.2026</b> (Нововоронеж, помечены «по каталогу акций»), для остальных — демонстрационные. Свои цены можно ввести вручную в разделе{" "}
         <Link href="/stores" className="underline font-medium">
           «Магазины»
         </Link>

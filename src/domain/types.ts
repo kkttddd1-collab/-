@@ -55,7 +55,7 @@ export type Equipment = "blender" | "microwave" | "mixer" | "toaster";
 
 export type PlanMode = "economy" | "balanced" | "quick";
 
-export type PriceSource = "demo" | "manual" | "api";
+export type PriceSource = "demo" | "manual" | "api" | "catalog";
 
 export interface Product {
   id: string;

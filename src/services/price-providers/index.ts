@@ -1,3 +1,4 @@
+import { CATALOG_PRICES } from "@/data/catalog-prices";
 import { PACKAGES } from "@/data/products";
 import { DEMO_PRICE_PROFILE, DEMO_PRICES_DATE } from "@/data/stores";
 import type { StorePrice } from "@/domain/types";
@@ -60,4 +61,29 @@ export class DemoPriceProvider implements PriceProvider {
   }
 }
 
-export const PROVIDERS: PriceProvider[] = [new DemoPriceProvider()];
+/** Реальные цены из каталогов акций сетей (см. data/catalog-prices.ts). */
+export class CatalogPriceProvider implements PriceProvider {
+  readonly id = "catalog";
+  readonly source = "catalog" as const;
+
+  supports(storeId: string) {
+    return CATALOG_PRICES.some((p) => p.storeId === storeId);
+  }
+
+  pricesFor(storeId: string): StorePrice[] {
+    return CATALOG_PRICES.filter((p) => p.storeId === storeId).map(({ note: _note, ...p }) => p);
+  }
+
+  async fetchPrices(storeId: string) {
+    return this.pricesFor(storeId);
+  }
+}
+
+/** Цены системных магазинов: демо-цены, поверх которых лежат реальные цены из каталогов (для тех же упаковок). */
+export function systemPricesFor(storeId: string): StorePrice[] {
+  const real = new CatalogPriceProvider().pricesFor(storeId);
+  const realKeys = new Set(real.map((p) => p.packageId));
+  return [...new DemoPriceProvider().pricesFor(storeId).filter((p) => !realKeys.has(p.packageId)), ...real];
+}
+
+export const PROVIDERS: PriceProvider[] = [new CatalogPriceProvider(), new DemoPriceProvider()];

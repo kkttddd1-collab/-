@@ -89,7 +89,9 @@ function StoresView({ index }: { index: CatalogIndex }) {
         {stores.map((s) => {
           const on = settings.storeIds.includes(s.id);
           const priority = settings.priorityStoreId === s.id;
-          const count = index.catalog.prices.filter((p) => p.storeId === s.id && p.price > 0).length;
+          const storePrices = index.catalog.prices.filter((p) => p.storeId === s.id && p.price > 0);
+          const count = storePrices.length;
+          const realCount = storePrices.filter((p) => p.source === "catalog").length;
           return (
             <div key={s.id} className={cn("rounded-2xl border bg-card p-4 transition-opacity", !on && "opacity-70")}>
               <div className="flex items-start gap-3">
@@ -101,6 +103,7 @@ function StoresView({ index }: { index: CatalogIndex }) {
                   <div className="text-xs text-muted-foreground">{s.note}</div>
                   <div className="mt-1.5 flex flex-wrap gap-1.5">
                     <Badge tone={s.custom ? "primary" : "warning"}>{s.custom ? "свои цены" : "демо-цены"}</Badge>
+                    {realCount > 0 && <Badge tone="primary">{realCount} по каталогу 30.11</Badge>}
                     <Badge>{count} товаров</Badge>
                   </div>
                 </div>

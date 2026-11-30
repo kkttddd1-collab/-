@@ -2,7 +2,7 @@ import { PrismaClient } from "@prisma/client";
 import { PACKAGES, PRODUCTS } from "../src/data/products";
 import { RECIPES } from "../src/data/recipes";
 import { STORES } from "../src/data/stores";
-import { DemoPriceProvider } from "../src/services/price-providers";
+import { systemPricesFor } from "../src/services/price-providers";
 
 const prisma = new PrismaClient();
 
@@ -31,16 +31,15 @@ async function main() {
   }
 
   console.log("Seed: магазины и демо-цены…");
-  const demo = new DemoPriceProvider();
   for (const s of STORES) {
     await prisma.store.upsert({
       where: { id: s.id },
       create: { id: s.id, name: s.name, color: s.color, note: s.note },
       update: { name: s.name, color: s.color, note: s.note },
     });
-    await prisma.storePrice.deleteMany({ where: { storeId: s.id, userId: null, source: "demo" } });
+    await prisma.storePrice.deleteMany({ where: { storeId: s.id, userId: null } });
     await prisma.storePrice.createMany({
-      data: demo.pricesFor(s.id).map((pr) => ({ storeId: s.id, packageId: pr.packageId, price: pr.price, source: "demo" as const })),
+      data: systemPricesFor(s.id).map((pr) => ({ storeId: s.id, packageId: pr.packageId, price: pr.price, source: pr.source })),
     });
   }
 
