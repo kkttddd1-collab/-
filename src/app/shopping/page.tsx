@@ -48,7 +48,7 @@ function ShoppingView({ index, plan }: { index: CatalogIndex; plan: MenuPlan }) 
   const removed = Object.entries(shopping.overrides).filter(([, o]) => o.removed).map(([pid]) => pid);
   const isChecked = (id: string) => !!shopping.checked[id];
 
-  const toggle = (id: string) => setShopping((s) => ({ ...s, checked: { ...s.checked, [id]: !s.checked[id] } }));
+  const toggle = (id: string) => setShopping((s) => ({ ...s, checked: { ...s.checked, [id]: !s.checked[id] }, checkedAt: { ...s.checkedAt, [id]: Date.now() } }));
   const removeItem = (pid: string) => {
     setShopping((s) => ({ ...s, overrides: { ...s.overrides, [pid]: { ...s.overrides[pid], removed: true } } }));
     toast(`«${index.products.get(pid)?.name}» удалён из списка`, {

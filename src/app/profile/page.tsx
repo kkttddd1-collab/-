@@ -1,6 +1,6 @@
 "use client";
 
-import { Coins, Heart, History, LogIn, LogOut, Refrigerator, ShieldAlert, UserRound, Users } from "lucide-react";
+import { Bell, Coins, Heart, History, LogIn, LogOut, Refrigerator, ShieldAlert, UserRound, Users } from "lucide-react";
 import Link from "next/link";
 import { signOut, useSession } from "next-auth/react";
 import * as React from "react";
@@ -12,6 +12,8 @@ import { PreferencesEditor } from "@/components/planner/preferences-editor";
 import { FamilyEditor } from "@/components/profile/family";
 import { MenuHistory } from "@/components/profile/history";
 import { Button } from "@/components/ui/button";
+import { FamilyListCard } from "@/components/profile/family-list";
+import { NotificationsCard } from "@/components/profile/notifications-card";
 import { Card } from "@/components/ui/card-section";
 import { Badge, Input, Label, Segmented } from "@/components/ui/primitives";
 import { INITIAL_SETTINGS } from "@/domain/defaults";
@@ -56,6 +58,7 @@ function AccountCard() {
           await signOut({ redirect: false });
           // Не оставляем личные данные в браузере после выхода.
           useApp.setState({
+            household: null,
             settings: INITIAL_SETTINGS,
             plan: null,
             shopping: EMPTY_SHOPPING,
@@ -184,6 +187,12 @@ function ProfileView({ index }: { index: CatalogIndex }) {
             <FamilyEditor />
           </Card>
         </div>
+        <Card icon={<Users />} title="Общий список семьи">
+          <FamilyListCard />
+        </Card>
+        <Card icon={<Bell />} title="Уведомления">
+          <NotificationsCard />
+        </Card>
         <Card icon={<History />} title="История меню">
           <MenuHistory />
         </Card>

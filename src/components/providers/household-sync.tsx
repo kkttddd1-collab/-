@@ -1,0 +1,89 @@
+"use client";
+
+import { useSession } from "next-auth/react";
+import * as React from "react";
+import { toast } from "sonner";
+import type { SharedState } from "@/domain/household-merge";
+import { EMPTY_SHOPPING, useApp, type HouseholdInfo } from "@/store/app-store";
+
+const snapshot = (): SharedState => {
+  const s = useApp.getState();
+  return { plan: s.plan, shopping: s.shopping as SharedState["shopping"] };
+};
+
+/** Принимает состояние семьи и запоминает, что оно уже совпадает с сервером. */
+export function applyShared(state: SharedState, info: HouseholdInfo): string {
+  useApp.setState({ plan: state.plan, shopping: { ...EMPTY_SHOPPING, ...(state.shopping as object) } as never, household: info });
+  return JSON.stringify(snapshot());
+}
+
+/**
+ * Общий список семьи: раз в несколько секунд отправляет свои изменения и забирает чужие.
+ * Конфликты (две отметки одновременно) сервер сливает сам.
+ */
+export function HouseholdSync() {
+  const { status } = useSession();
+  const hydrated = useApp((s) => s.hydrated);
+  const joined = useApp((s) => !!s.household);
+  const last = React.useRef<string | null>(null);
+  const busy = React.useRef(false);
+  const failures = React.useRef(0);
+
+  React.useEffect(() => {
+    if (!hydrated || !joined || status !== "authenticated") {
+      last.current = null;
+      return;
+    }
+    const tick = async () => {
+      const hh = useApp.getState().household;
+      if (!hh || busy.current || document.visibilityState !== "visible" || failures.current >= 5) return;
+      busy.current = true;
+      try {
+        const cur = JSON.stringify(snapshot());
+        if (last.current !== null && cur !== last.current) {
+          const r = await fetch("/api/household", {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ baseVersion: hh.version, state: snapshot() }),
+          });
+          if (!r.ok) throw new Error(String(r.status));
+          const b = (await r.json()) as { version: number; state?: SharedState };
+          // Пока шёл запрос, пользователь мог ещё что-то изменить — тогда не затираем его правки.
+          if (b.state && JSON.stringify(snapshot()) === cur) last.current = applyShared(b.state, { ...hh, version: b.version });
+          else {
+            useApp.setState({ household: { ...hh, version: b.version } });
+            if (JSON.stringify(snapshot()) === cur) last.current = cur;
+          }
+        } else {
+          const r = await fetch(`/api/household?since=${last.current === null ? 0 : hh.version}`, { cache: "no-store" });
+          if (!r.ok) throw new Error(String(r.status));
+          const b = (await r.json()) as { household: HouseholdInfo | null; state?: SharedState };
+          if (!b.household) {
+            useApp.getState().setHousehold(null);
+            toast("Вы больше не в семейном списке");
+          } else if (b.state) last.current = applyShared(b.state, b.household);
+          else {
+            if (last.current === null) last.current = cur;
+            if (b.household.members !== hh.members) useApp.getState().setHousehold({ ...hh, members: b.household.members });
+          }
+        }
+        failures.current = 0;
+      } catch {
+        if (++failures.current === 5) toast.error("Не удаётся синхронизировать общий список. Проверьте интернет и обновите страницу.");
+      } finally {
+        busy.current = false;
+      }
+    };
+    failures.current = 0;
+    void tick();
+    const id = setInterval(tick, 3000);
+    const onVis = () => document.visibilityState === "visible" && ((failures.current = 0), void tick());
+    document.addEventListener("visibilitychange", onVis);
+    return () => {
+      clearInterval(id);
+      document.removeEventListener("visibilitychange", onVis);
+    };
+  }, [hydrated, joined, status]);
+
+  return null;
+}

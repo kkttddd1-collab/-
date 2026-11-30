@@ -26,6 +26,8 @@ model User {
   prices      StorePrice[]
   recipes     Recipe[]
   family      FamilyMember[]
+  membership  HouseholdMember?
+  pushSubs    PushSubscription[]
 }
 
 /// Настройки по умолчанию для планировщика (бюджет, режим, ограничения, техника и т.д.).
@@ -212,4 +214,45 @@ model RecipeIngredient {
   position  Int     @default(0)
 
   @@index([recipeId])
+}
+
+// ───────── Семья и уведомления ─────────
+
+/// Общий список покупок семьи: одно меню и один список на всех участников.
+model Household {
+  id        String   @id @default(cuid())
+  /// Код приглашения (вводит второй участник).
+  code      String   @unique
+  /// { plan, shopping } — общее меню и состояние списка покупок.
+  state     Json
+  version   Int      @default(1)
+  updatedAt DateTime @updatedAt
+  createdAt DateTime @default(now())
+
+  members HouseholdMember[]
+}
+
+model HouseholdMember {
+  userId      String    @id
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  householdId String
+  household   Household @relation(fields: [householdId], references: [id], onDelete: Cascade)
+  joinedAt    DateTime  @default(now())
+
+  @@index([householdId])
+}
+
+/// Подписка устройства на push-уведомления.
+model PushSubscription {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  endpoint  String   @unique
+  p256dh    String
+  auth      String
+  /// Какие уведомления включены: { expiring: bool, menu: bool }.
+  topics    Json     @default("{\"expiring\":true,\"menu\":true}")
+  createdAt DateTime @default(now())
+
+  @@index([userId])
 }

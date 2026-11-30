@@ -27,6 +27,8 @@ export interface ShoppingState {
   overrides: Record<string, ItemOverride>;
   /** Отмеченные как купленные: productId или id ручной позиции. */
   checked: Record<string, boolean>;
+  /** Когда отметка менялась (мс) — нужно, чтобы слить отметки с разных телефонов. */
+  checkedAt?: Record<string, number>;
   manual: ManualItem[];
 }
 
@@ -47,6 +49,12 @@ export interface HistoryEntry {
   purchaseCost: number;
 }
 
+export interface HouseholdInfo {
+  code: string;
+  version: number;
+  members: number;
+}
+
 export const EMPTY_SHOPPING: ShoppingState = { overrides: {}, checked: {}, manual: [] };
 
 interface AppState {
@@ -55,6 +63,9 @@ interface AppState {
   onboardingDone: boolean;
   setOnboardingDone: (v: boolean) => void;
   settings: PlannerSettings;
+  /** Общий семейный список: код приглашения и версия, с которой синхронизирован этот телефон. */
+  household: HouseholdInfo | null;
+  setHousehold: (h: HouseholdInfo | null) => void;
   plan: MenuPlan | null;
   shopping: ShoppingState;
   pantry: PantryItem[];
@@ -127,6 +138,8 @@ export const useApp = create<AppState>()(
       customRecipes: [],
       localHistory: [],
       dirtyAt: 0,
+      household: null,
+      setHousehold: (household) => set({ household }),
 
       setSettings: (patch) => set((s) => ({ settings: { ...s.settings, ...patch }, ...touch() })),
       resetSettings: () => set({ settings: INITIAL_SETTINGS, ...touch() }),
