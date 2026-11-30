@@ -11,6 +11,11 @@ const TAIL = /^(?:секрет|совет|лайфхак|как (?:хранит�
 /** Побочные фразы внутри обычного шага. */
 const ASIDE = /^(?:кстати|к слову|обратите внимание|не бойтесь|не переживайте|если (?:вы )?(?:хотите|любите|предпочитаете|нет)|по желанию|при желании|можно (?:также|заменить|использовать)|вместо|получится|будет|станет|так (?:блин|тесто|блюдо)|такой|это )/i;
 
+/** Общие фразы без конкретного действия. */
+const GENERIC = /^(?:подготовьте|приготовьте|возьмите|соберите|достаньте)\s+(?:все\s+)?(?:необходимые\s+|нужные\s+)?(?:продукты|ингредиенты)(?![а-яё])/i;
+/** Советы-пояснения внутри шага. */
+const ADVICE = /^(?:смотрите|выбирайте|рекомендуем|советуем|лучше|желательно|чтобы|если)(?![а-яё])/i;
+
 const IMPERATIVE = /(?:йте|ьте|ите|ете|ёте|тесь|йтесь)$/i;
 const INFINITIVE = /^[а-яё]{4,}(?:ать|ять|еть|ить|ыть|уть|оть)$/i;
 
@@ -53,15 +58,24 @@ export function condenseSteps(raw: string[], opts: { maxPerStep?: number; maxCha
   const flush = (kept: string[]) => {
     for (let i = 0; i < kept.length; i += maxPerStep) out.push(trim(kept.slice(i, i + maxPerStep).join(" "), opts.maxChars));
   };
-  outer: for (const step of raw) {
+  // Если сайт отдал несколько шагов одним блоком («Шаг 1 … Шаг 2 …»), разделяем их.
+  const blocks = raw.flatMap((r) => r.split(/(?=(?:^|\s)Шаг\s*\d+\s*[.:)])/i).filter((x) => x.trim()));
+  outer: for (const step of blocks) {
     const kept: string[] = [];
+    let afterQuestion = false;
     for (const sentence of sentences(cleanText(step))) {
-      if (TAIL.test(sentence)) {
+      // «Как хранить / Секреты шефа…» обрывает разбор только после найденных действий; в начале текста это вводная фраза.
+      if (TAIL.test(sentence) && (out.length > 0 || kept.length > 0)) {
         // дальше пошли советы и варианты — рецепт закончился
         flush(kept);
         break outer;
       }
-      if (sentence.includes("?") || ASIDE.test(sentence) || !isAction(sentence)) continue;
+      // Вопрос («Как понять, какой выбрать?») и всё, что идёт за ним в этом шаге, — пояснение, а не действие.
+      if (sentence.includes("?")) {
+        afterQuestion = true;
+        continue;
+      }
+      if (afterQuestion || GENERIC.test(sentence) || ADVICE.test(sentence) || ASIDE.test(sentence) || !isAction(sentence)) continue;
       kept.push(sentence);
     }
     flush(kept);

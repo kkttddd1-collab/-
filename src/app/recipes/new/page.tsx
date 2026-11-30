@@ -13,6 +13,8 @@ import type { CatalogIndex } from "@/domain/pricing";
 import type { CookMethod, MealType, Recipe } from "@/domain/types";
 import { unitShort } from "@/domain/units";
 import { MEAL_LABELS, METHOD_LABELS, PREF_CATEGORY_LABELS } from "@/lib/labels";
+import { condenseSteps } from "@/lib/steps-clean";
+import { normalizeSteps } from "@/lib/recipe-jsonld";
 import { recipeSchema } from "@/lib/schemas";
 import { randomId } from "@/lib/utils";
 import { useApp } from "@/store/app-store";
@@ -200,7 +202,23 @@ function RecipeForm({ index }: { index: CatalogIndex }) {
       </Card>
 
       <Card title="Шаги приготовления">
-        <Textarea value={steps} onChange={(e) => setSteps(e.target.value)} rows={6} placeholder={"Каждый шаг — с новой строки.\nНапример: Нарежьте лук.\nОбжарьте до золотистого цвета."} aria-label="Шаги приготовления" />
+        <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+          <p className="text-xs text-muted-foreground">Каждый шаг — с новой строки.</p>
+          <Button
+            type="button"
+            variant="soft"
+            size="sm"
+            onClick={() => {
+              const lines = steps.split("\n").map((x) => x.trim()).filter(Boolean);
+              const cleaned = normalizeSteps(condenseSteps(lines));
+              setSteps(cleaned.join("\n"));
+              toast.success(`Шаги приведены в порядок: ${cleaned.length}`);
+            }}
+          >
+            Привести шаги в порядок
+          </Button>
+        </div>
+        <Textarea value={steps} onChange={(e) => setSteps(e.target.value)} rows={8} placeholder={"Каждый шаг — с новой строки.\nНапример: Нарежьте лук.\nОбжарьте до золотистого цвета."} aria-label="Шаги приготовления" />
       </Card>
 
       <Button type="submit" size="lg" className="w-full sm:w-auto">
