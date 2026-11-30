@@ -13,23 +13,15 @@ import { PRICE_SOURCE_LABEL } from "@/lib/labels";
 import { cn } from "@/lib/utils";
 import { useApp } from "@/store/app-store";
 
-/**
- * Изображение блюда. Если у рецепта есть imageUrl (например, фото при импорте по ссылке) — показываем его,
- * иначе автоматически рисуем иллюстрацию по названию и составу блюда.
- */
+/** Изображение блюда: иллюстрация, которая автоматически рисуется по названию и составу (фотографии не используются). */
 export function RecipeImage({
   recipe,
   className,
 }: {
-  recipe: Pick<Recipe, "id" | "name" | "imageUrl"> & Partial<Pick<Recipe, "ingredients" | "mealTypes">>;
+  recipe: Pick<Recipe, "id" | "name"> & Partial<Pick<Recipe, "ingredients" | "mealTypes">>;
   className?: string;
   size?: "sm" | "md" | "lg";
 }) {
-  const [failed, setFailed] = React.useState(false);
-  if (recipe.imageUrl && !failed) {
-    // eslint-disable-next-line @next/next/no-img-element
-    return <img src={recipe.imageUrl} alt={recipe.name} onError={() => setFailed(true)} referrerPolicy="no-referrer" className={cn("object-cover", className)} loading="lazy" />;
-  }
   return <DishArt dish={recipe} className={cn("block", className)} />;
 }
 

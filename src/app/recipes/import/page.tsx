@@ -87,7 +87,6 @@ function ImportForm({ index }: { index: CatalogIndex }) {
       id: randomId("custom").toLowerCase().replace(/[^a-z0-9_]/g, ""),
       name: draft.name.slice(0, 80),
       emoji: "🍽️",
-      imageUrl: draft.imageUrl && /^https?:\/\//.test(draft.imageUrl) ? draft.imageUrl : undefined,
       mealTypes: meals,
       timeMin: Math.round(draft.timeMin),
       methods,
@@ -121,7 +120,7 @@ function ImportForm({ index }: { index: CatalogIndex }) {
       <Button type="button" variant="ghost" size="sm" onClick={() => router.back()}>
         <ArrowLeft /> Назад
       </Button>
-      <PageHeader title="Импорт рецепта по ссылке" description="Вставьте ссылку на страницу блюда (povar.ru, eda.ru, 1000.menu и другие). Мы возьмём название, фото, ингредиенты и шаги." />
+      <PageHeader title="Импорт рецепта по ссылке" description="Вставьте ссылку на страницу блюда (povar.ru, eda.ru, 1000.menu и другие). Мы возьмём название, ингредиенты и шаги, а иллюстрацию блюда нарисуем сами." />
       <form onSubmit={load} className="flex gap-2">
         <Input value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://…" inputMode="url" aria-label="Ссылка на рецепт" />
         <Button type="submit" disabled={busy || url.trim().length < 8}>
@@ -138,7 +137,7 @@ function ImportForm({ index }: { index: CatalogIndex }) {
         <>
           <Card title="Рецепт">
             <div className="flex gap-3">
-              <RecipeImage recipe={{ id: "draft", name: draft.name, imageUrl: draft.imageUrl }} size="sm" className="size-24 shrink-0 rounded-xl" />
+              <RecipeImage recipe={{ id: "draft", name: draft.name, ingredients: rows.filter((r) => r.productId && Number(r.total) > 0).map((r) => ({ productId: r.productId, amount: Number(r.total) })), mealTypes: meals }} size="sm" className="size-24 shrink-0 overflow-hidden rounded-xl" />
               <div className="min-w-0">
                 <div className="font-semibold">{draft.name}</div>
                 <div className="text-sm text-muted-foreground">
@@ -214,7 +213,7 @@ function ImportForm({ index }: { index: CatalogIndex }) {
             Сохранить рецепт
           </Button>
           <p className="text-xs text-muted-foreground">
-            Источник: {new URL(draft.sourceUrl).hostname}. Рецепт сохраняется для личного использования; авторские права на текст и фото принадлежат исходному сайту.
+            Источник: {new URL(draft.sourceUrl).hostname}. Рецепт сохраняется для личного использования; авторские права на текст принадлежат исходному сайту.
           </p>
         </>
       )}
