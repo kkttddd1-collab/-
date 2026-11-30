@@ -110,6 +110,8 @@ export interface Recipe {
   name: string;
   emoji: string;
   imageUrl?: string;
+  /** Подпись к фотографии из внешнего источника. */
+  photoCredit?: { author: string; url: string };
   mealTypes: MealType[];
   /** Активное + пассивное время, минут. */
   timeMin: number;

@@ -49,6 +49,16 @@ export function RecipeDetails({
         >
           <Heart className={cn("size-5", fav ? "fill-danger text-danger" : "text-muted-foreground")} />
         </button>
+        {recipe.photoCredit && recipe.imageUrl && (
+          <a
+            href={recipe.photoCredit.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="absolute bottom-2 left-2 max-w-[80%] truncate rounded-full bg-black/55 px-2.5 py-1 text-[11px] text-white backdrop-blur hover:bg-black/70"
+          >
+            Фото: {recipe.photoCredit.author} / Pexels
+          </a>
+        )}
       </div>
 
       <div className="flex flex-wrap gap-2">

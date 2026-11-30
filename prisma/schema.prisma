@@ -181,6 +181,9 @@ model Recipe {
   name      String
   emoji     String
   imageUrl  String?
+  /// Автор и страница фотографии (для подписи, если фото взято из внешнего источника).
+  photoAuthor String?
+  photoUrl    String?
   mealTypes String[]
   timeMin   Int
   methods   String[]
