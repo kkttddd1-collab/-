@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { CatalogIndex } from "@/domain/pricing";
+import { withMacros } from "@/lib/recipe-macros";
 import type { Catalog } from "@/domain/types";
 import { useApp } from "@/store/app-store";
 
@@ -51,7 +52,7 @@ export function CatalogProvider({ children }: { children: React.ReactNode }) {
       stores: [...base.stores, ...customStores.map((s) => ({ ...s, custom: true }))],
       // Ручные цены заменяют демонстрационные для той же упаковки в том же магазине.
       prices: [...base.prices.filter((p) => !manualKeys.has(`${p.storeId}|${p.packageId}`)), ...customPrices],
-      recipes: [...base.recipes, ...customRecipes.map((r) => ({ ...r, custom: true }))],
+      recipes: [...base.recipes, ...customRecipes.map((r) => withMacros({ ...r, custom: true }))],
     });
   }, [base, customStores, customPrices, customRecipes]);
 

@@ -14,6 +14,7 @@ import type { CookMethod, MealType, Recipe } from "@/domain/types";
 import { unitShort } from "@/domain/units";
 import { MEAL_LABELS, METHOD_LABELS, PREF_CATEGORY_LABELS } from "@/lib/labels";
 import { StepsEditor } from "@/components/recipes/steps-editor";
+import { computeMacros, hasMacros } from "@/lib/recipe-macros";
 import { recipeSchema } from "@/lib/schemas";
 import { randomId } from "@/lib/utils";
 import { useApp } from "@/store/app-store";
@@ -65,6 +66,11 @@ function RecipeForm({ index }: { index: CatalogIndex }) {
       steps: stepList.map((s) => s.trim()).filter(Boolean),
       custom: true,
     };
+    // Если БЖУ не заполнены — считаем по составу (на 1 порцию).
+    if (!hasMacros(recipe)) {
+      const m = computeMacros(recipe.ingredients);
+      if (m) Object.assign(recipe, m);
+    }
     const r = recipeSchema.safeParse(recipe);
     if (!r.success) {
       const errs: Record<string, string> = {};
@@ -151,7 +157,7 @@ function RecipeForm({ index }: { index: CatalogIndex }) {
             ))}
           </div>
           <FieldError>{errors.timeMin}</FieldError>
-          <p className="text-xs text-muted-foreground">КБЖУ на одну порцию — по желанию.</p>
+          <p className="text-xs text-muted-foreground">КБЖУ на одну порцию — по желанию. Если оставить пустым, сайт сам посчитает по составу.</p>
         </div>
       </Card>
 

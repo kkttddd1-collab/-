@@ -16,6 +16,7 @@ import type { CookMethod, MealType, Recipe } from "@/domain/types";
 import { unitShort } from "@/domain/units";
 import { normalizeSteps, type ImportedRecipe } from "@/lib/recipe-jsonld";
 import { MEAL_LABELS, METHOD_LABELS } from "@/lib/labels";
+import { computeMacros, hasMacros } from "@/lib/recipe-macros";
 import { recipeSchema } from "@/lib/schemas";
 import { randomId } from "@/lib/utils";
 import { useApp } from "@/store/app-store";
@@ -84,6 +85,9 @@ function ImportForm({ index }: { index: CatalogIndex }) {
         return acc;
       }, {}),
     );
+    // Белки, жиры, углеводы и калорийность: если сайт их не указал полностью — считаем по составу (на 1 порцию).
+    const site = { kcal: Math.min(5000, draft.kcal || 0), protein: Math.min(500, draft.protein || 0), fat: Math.min(500, draft.fat || 0), carbs: Math.min(500, draft.carbs || 0) };
+    const macros = hasMacros(site) ? site : (computeMacros(merged) ?? site);
     const recipe: Recipe = {
       id: randomId("custom").toLowerCase().replace(/[^a-z0-9_]/g, ""),
       name: draft.name.slice(0, 80),
@@ -91,10 +95,7 @@ function ImportForm({ index }: { index: CatalogIndex }) {
       mealTypes: meals,
       timeMin: Math.round(draft.timeMin),
       methods,
-      kcal: Math.min(5000, draft.kcal || 0),
-      protein: Math.min(500, draft.protein || 0),
-      fat: Math.min(500, draft.fat || 0),
-      carbs: Math.min(500, draft.carbs || 0),
+      ...macros,
       ingredients: merged,
       steps: normalizeSteps(stepList.map((x) => x.trim()).filter(Boolean)),
       custom: true,
@@ -113,6 +114,18 @@ function ImportForm({ index }: { index: CatalogIndex }) {
     router.push(`/recipes/${recipe.id}`);
   };
 
+  /** КБЖУ на 1 порцию для предпросмотра: данные сайта, если они полные, иначе расчёт по сопоставленным ингредиентам. */
+  const previewMacros = () => {
+    if (!draft) return null;
+    const n = Math.max(1, Number(servings.replace(",", ".")) || 1);
+    const per = rows
+      .filter((r) => r.productId && Number(r.total.replace(",", ".")) > 0)
+      .map((r) => ({ productId: r.productId, amount: Number(r.total.replace(",", ".")) / n }));
+    const site = { kcal: draft.kcal || 0, protein: draft.protein || 0, fat: draft.fat || 0, carbs: draft.carbs || 0 };
+    if (hasMacros(site)) return { ...site, computed: false };
+    const m = computeMacros(per);
+    return m ? { ...m, computed: true } : null;
+  };
   const toggle = <T,>(l: T[], v: T) => (l.includes(v) ? l.filter((x) => x !== v) : [...l, v]);
   const unmatched = rows.filter((r) => !r.productId).length;
 
@@ -142,9 +155,18 @@ function ImportForm({ index }: { index: CatalogIndex }) {
               <div className="min-w-0">
                 <div className="font-semibold">{draft.name}</div>
                 <div className="text-sm text-muted-foreground">
-                  {draft.timeMin} мин · {draft.kcal ? `${draft.kcal} ккал · ` : ""}
+                  {draft.timeMin} мин ·{" "}
                   {stepList.filter((x) => x.trim()).length} шагов
                 </div>
+                {(() => {
+                  const m = previewMacros();
+                  return m ? (
+                    <div className="mt-1 text-sm">
+                      <b className="tabular">{m.kcal} ккал</b> · Б {m.protein} · Ж {m.fat} · У {m.carbs} г
+                      <span className="block text-xs text-muted-foreground">на порцию{m.computed ? ", посчитано по составу" : ""}</span>
+                    </div>
+                  ) : null;
+                })()}
                 <div className="mt-2 flex items-center gap-2 text-sm">
                   Порций в рецепте
                   <Input value={servings} onChange={(e) => setServings(e.target.value.replace(/[^\d.,]/g, ""))} className="h-8 w-16" aria-label="Порций в рецепте" inputMode="decimal" />
