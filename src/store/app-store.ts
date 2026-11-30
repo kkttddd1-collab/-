@@ -130,10 +130,8 @@ export const useApp = create<AppState>()(
   persist(
     (set, get) => ({
       hydrated: false,
-      onboardingDone: false,
       tourDone: false,
       setTourDone: (v) => set({ tourDone: v }),
-      setOnboardingDone: (v) => set({ onboardingDone: v }),
       settings: INITIAL_SETTINGS,
       plan: null,
       shopping: EMPTY_SHOPPING,
