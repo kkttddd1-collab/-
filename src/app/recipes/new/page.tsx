@@ -8,13 +8,12 @@ import { WithCatalog } from "@/components/common";
 import { PageHeader } from "@/components/layout/app-shell";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card-section";
-import { Chip, FieldError, Input, Label, Select, Textarea } from "@/components/ui/primitives";
+import { Chip, FieldError, Input, Label, Select } from "@/components/ui/primitives";
 import type { CatalogIndex } from "@/domain/pricing";
 import type { CookMethod, MealType, Recipe } from "@/domain/types";
 import { unitShort } from "@/domain/units";
 import { MEAL_LABELS, METHOD_LABELS, PREF_CATEGORY_LABELS } from "@/lib/labels";
-import { condenseSteps } from "@/lib/steps-clean";
-import { normalizeSteps } from "@/lib/recipe-jsonld";
+import { StepsEditor } from "@/components/recipes/steps-editor";
 import { recipeSchema } from "@/lib/schemas";
 import { randomId } from "@/lib/utils";
 import { useApp } from "@/store/app-store";
@@ -42,7 +41,7 @@ function RecipeForm({ index }: { index: CatalogIndex }) {
   const [ings, setIngs] = React.useState<{ productId: string; amount: string }[]>(
     existing?.ingredients.map((i) => ({ productId: i.productId, amount: String(i.amount) })) ?? [{ productId: "", amount: "" }],
   );
-  const [steps, setSteps] = React.useState(existing?.steps.join("\n") ?? "");
+  const [stepList, setStepList] = React.useState<string[]>(existing?.steps ?? [""]);
   const [errors, setErrors] = React.useState<Record<string, string>>({});
 
   const products = React.useMemo(() => [...index.products.values()].sort((a, b) => a.name.localeCompare(b.name, "ru")), [index]);
@@ -63,10 +62,7 @@ function RecipeForm({ index }: { index: CatalogIndex }) {
       fat: num(macros.fat),
       carbs: num(macros.carbs),
       ingredients: ings.filter((i) => i.productId).map((i) => ({ productId: i.productId, amount: num(i.amount) })),
-      steps: steps
-        .split("\n")
-        .map((s) => s.trim())
-        .filter(Boolean),
+      steps: stepList.map((s) => s.trim()).filter(Boolean),
       custom: true,
     };
     const r = recipeSchema.safeParse(recipe);
@@ -202,23 +198,7 @@ function RecipeForm({ index }: { index: CatalogIndex }) {
       </Card>
 
       <Card title="Шаги приготовления">
-        <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-          <p className="text-xs text-muted-foreground">Каждый шаг — с новой строки.</p>
-          <Button
-            type="button"
-            variant="soft"
-            size="sm"
-            onClick={() => {
-              const lines = steps.split("\n").map((x) => x.trim()).filter(Boolean);
-              const cleaned = normalizeSteps(condenseSteps(lines));
-              setSteps(cleaned.join("\n"));
-              toast.success(`Шаги приведены в порядок: ${cleaned.length}`);
-            }}
-          >
-            Привести шаги в порядок
-          </Button>
-        </div>
-        <Textarea value={steps} onChange={(e) => setSteps(e.target.value)} rows={8} placeholder={"Каждый шаг — с новой строки.\nНапример: Нарежьте лук.\nОбжарьте до золотистого цвета."} aria-label="Шаги приготовления" />
+        <StepsEditor steps={stepList} onChange={setStepList} />
       </Card>
 
       <Button type="submit" size="lg" className="w-full sm:w-auto">

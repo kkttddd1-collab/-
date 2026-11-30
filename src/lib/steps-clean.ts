@@ -85,3 +85,42 @@ export function condenseSteps(raw: string[], opts: { maxPerStep?: number; maxCha
   if (!out.length) return raw.map((s) => trim(cleanText(s), opts.maxChars ?? 220)).filter(Boolean);
   return out;
 }
+
+
+const NUMBERED = /\s+(?=\d{1,2}\s*[.)]\s+[А-ЯЁA-Z])/;
+
+/**
+ * Приводит любой текст рецепта к списку коротких шагов в том же порядке:
+ * нумерованный список в одну строку разделяется по номерам, длинный абзац — по предложениям
+ * (не более двух предложений и ~220 символов на шаг). Короткие шаги остаются как есть.
+ */
+export function structureSteps(input: string[], opts: { maxChars?: number; maxSentences?: number } = {}): string[] {
+  const maxChars = opts.maxChars ?? 220;
+  const maxSentences = opts.maxSentences ?? 2;
+  const out: string[] = [];
+  for (const raw of input) {
+    const text = raw.replace(/\s+/g, " ").trim();
+    if (!text) continue;
+    for (const piece of text.split(NUMBERED)) {
+      const clean = piece.replace(/^\d{1,2}\s*[.)]\s+/, "").trim();
+      if (!clean) continue;
+      const groups: string[] = [];
+      let cur: string[] = [];
+      for (const sentence of sentences(clean)) {
+        const joined = [...cur, sentence].join(" ");
+        if (cur.length && (cur.length >= maxSentences || joined.length > maxChars)) {
+          groups.push(cur.join(" "));
+          cur = [];
+        }
+        cur.push(sentence);
+      }
+      if (cur.length) groups.push(cur.join(" "));
+      // совсем короткий «хвост» присоединяем к предыдущему шагу, чтобы не плодить обрывки
+      for (const g of groups) {
+        if (out.length && g.length < 28 && groups.length > 1 && groups.indexOf(g) > 0) out[out.length - 1] += " " + g;
+        else out.push(g);
+      }
+    }
+  }
+  return out;
+}

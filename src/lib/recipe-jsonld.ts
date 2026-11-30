@@ -1,5 +1,5 @@
 import * as cheerio from "cheerio";
-import { cleanText, condenseSteps } from "./steps-clean";
+import { cleanText, condenseSteps, structureSteps } from "./steps-clean";
 
 /** Разбор рецепта из разметки schema.org/Recipe: JSON-LD или microdata (itemprop) — так размечают рецепты большинство кулинарных сайтов. */
 
@@ -196,7 +196,7 @@ export function extractRecipe(html: string, sourceUrl: string): ImportedRecipe |
   const r = fromJsonLd(html, sourceUrl) ?? fromMicrodata(html, sourceUrl);
   if (!r) return null;
   // Готовый список шагов сайта не пересобираем (строгая последовательность); сплошной текст — разбираем и сокращаем.
-  const steps = r.stepsStructured ? normalizeSteps(r.steps.map(cleanText).filter(Boolean)) : normalizeSteps(condenseSteps(r.steps));
+  const steps = normalizeSteps(structureSteps(r.stepsStructured ? r.steps.map(cleanText).filter(Boolean) : condenseSteps(r.steps)));
   return { ...r, steps };
 }
 
