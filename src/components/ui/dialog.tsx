@@ -22,10 +22,10 @@ export function DialogContent({
 }: React.ComponentProps<typeof DialogPrimitive.Content> & { title: string; description?: string; wide?: boolean }) {
   return (
     <DialogPrimitive.Portal>
-      <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-black/40 backdrop-blur-[2px] data-[state=open]:animate-in" />
+      <DialogPrimitive.Overlay className="dialog-overlay fixed inset-0 z-50 bg-black/40 backdrop-blur-[2px]" />
       <DialogPrimitive.Content
         className={cn(
-          "fixed z-50 flex max-h-[92dvh] w-full flex-col bg-card shadow-xl focus:outline-none",
+          "dialog-content fixed z-50 flex max-h-[92dvh] w-full flex-col bg-card shadow-xl focus:outline-none",
           "inset-x-0 bottom-0 rounded-t-3xl",
           "sm:inset-auto sm:left-1/2 sm:top-1/2 sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-2xl",
           wide ? "sm:max-w-2xl" : "sm:max-w-lg",

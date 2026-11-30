@@ -100,3 +100,117 @@ body {
 .pb-safe {
   padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
 }
+
+/* ───────── Анимации ───────── */
+:root {
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes fade-out {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes sheet-up {
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: none;
+  }
+}
+@keyframes sheet-down {
+  to {
+    transform: translateY(100%);
+  }
+}
+@keyframes pop-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes dialog-pop {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -48%) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+}
+@keyframes dialog-pop-out {
+  to {
+    opacity: 0;
+    transform: translate(-50%, -48%) scale(0.97);
+  }
+}
+
+/* Переход между разделами: содержимое страницы плавно «всплывает», блоки идут каскадом. */
+.page-enter > * {
+  animation: rise-in 0.42s var(--ease-out) backwards;
+}
+.page-enter > *:nth-child(2) { animation-delay: 45ms; }
+.page-enter > *:nth-child(3) { animation-delay: 90ms; }
+.page-enter > *:nth-child(4) { animation-delay: 135ms; }
+.page-enter > *:nth-child(n + 5) { animation-delay: 180ms; }
+
+.pop-in {
+  animation: pop-in 0.22s var(--ease-out);
+  transform-origin: bottom center;
+}
+.fade-in {
+  animation: fade-in 0.2s ease-out;
+}
+
+/* Окна: на смартфоне выезжают снизу, на компьютере — плавно увеличиваются. */
+.dialog-overlay[data-state="open"] { animation: fade-in 0.2s ease-out; }
+.dialog-overlay[data-state="closed"] { animation: fade-out 0.15s ease-in forwards; }
+.dialog-content[data-state="open"] { animation: sheet-up 0.32s var(--ease-out); }
+.dialog-content[data-state="closed"] { animation: sheet-down 0.2s ease-in forwards; }
+@media (min-width: 40rem) {
+  .dialog-content[data-state="open"] { animation: dialog-pop 0.26s var(--ease-out); }
+  .dialog-content[data-state="closed"] { animation: dialog-pop-out 0.16s ease-in forwards; }
+}
+
+/* Нажатие: лёгкое «вдавливание» у кнопок и пунктов навигации. */
+.press {
+  transition: transform 0.16s var(--ease-out), background-color 0.2s, color 0.2s, box-shadow 0.2s, filter 0.2s;
+}
+.press:active {
+  transform: scale(0.95);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

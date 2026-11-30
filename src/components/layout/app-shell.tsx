@@ -90,7 +90,7 @@ function Avatar({ active, withName }: { active: boolean; withName?: boolean }) {
       href="/profile"
       aria-label="Профиль"
       aria-current={active ? "page" : undefined}
-      className={cn("flex items-center gap-2 rounded-full p-0.5 transition-colors hover:bg-muted", withName && "pr-3")}
+      className={cn("press flex items-center gap-2 rounded-full p-0.5 hover:bg-muted", withName && "pr-3")}
     >
       <span className={cn("grid size-9 place-items-center rounded-full border bg-muted text-sm font-bold", active && "border-primary bg-primary-soft text-primary")}>
         {letter ?? <User className="size-4" />}
@@ -113,7 +113,7 @@ function QuickLinks({ path, className }: { path: string; className?: string }) {
             href={q.href}
             aria-current={active ? "page" : undefined}
             className={cn(
-              "inline-flex shrink-0 items-center gap-1.5 rounded-full px-3.5 py-1.5 text-sm font-medium transition-colors [&_svg]:size-4",
+              "press inline-flex shrink-0 items-center gap-1.5 rounded-full px-3.5 py-1.5 text-sm font-medium [&_svg]:size-4",
               active ? "bg-primary text-primary-foreground" : "bg-muted text-foreground hover:bg-border",
             )}
           >
@@ -154,7 +154,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 href={n.href}
                 aria-current={active ? "page" : undefined}
                 className={cn(
-                  "flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors",
+                  "press flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium",
                   active ? "bg-primary-soft text-primary" : "text-muted-foreground hover:bg-muted hover:text-foreground",
                 )}
               >
@@ -192,7 +192,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           <QuickLinks path={path} className="px-4 pb-2.5" />
         </header>
 
-        <main className="mx-auto w-full max-w-6xl flex-1 px-4 pt-4 pb-32 print:max-w-none print:p-0 sm:px-6 lg:px-10 lg:pt-8 lg:pb-12">{children}</main>
+        <main key={path} className="page-enter mx-auto w-full max-w-6xl flex-1 px-4 pt-4 pb-32 print:max-w-none print:p-0 sm:px-6 lg:px-10 lg:pt-8 lg:pb-12">{children}</main>
       </div>
 
       {/* Нижняя навигация (смартфон/планшет): плавающая панель с выпуклой кнопкой «Составить» */}
@@ -206,14 +206,14 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 key={n.href}
                 href={n.href}
                 aria-current={active ? "page" : undefined}
-                className={cn("flex flex-col items-center gap-0.5 pt-2 pb-1.5 text-[11px] font-medium", active ? "text-primary" : "text-muted-foreground")}
+                className={cn("press flex flex-col items-center gap-0.5 pt-2 pb-1.5 text-[11px] font-medium", active ? "text-primary" : "text-muted-foreground")}
               >
                 {central ? (
-                  <span className="-mt-6 grid size-[52px] place-items-center rounded-2xl bg-primary text-primary-foreground shadow-[0_6px_14px_rgba(31,138,76,0.4)]">
+                  <span className="-mt-6 grid size-[52px] place-items-center rounded-2xl bg-primary text-primary-foreground shadow-[0_6px_14px_rgba(31,138,76,0.4)] transition-transform duration-200 ease-out">
                     <n.icon className="size-6" />
                   </span>
                 ) : (
-                  <n.icon className="size-6" />
+                  <n.icon className={cn("size-6 transition-transform duration-300 ease-out", active && "-translate-y-0.5 scale-110")} />
                 )}
                 <span className="truncate">{n.short}</span>
               </Link>
@@ -223,7 +223,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             type="button"
             onClick={() => setMoreOpen((v) => !v)}
             aria-expanded={moreOpen}
-            className={cn("flex cursor-pointer flex-col items-center gap-0.5 pt-2 pb-1.5 text-[11px] font-medium", moreActive || moreOpen ? "text-primary" : "text-muted-foreground")}
+            className={cn("press flex cursor-pointer flex-col items-center gap-0.5 pt-2 pb-1.5 text-[11px] font-medium", moreActive || moreOpen ? "text-primary" : "text-muted-foreground")}
           >
             {moreOpen ? <X className="size-6" /> : <LayoutGrid className="size-6" />}
             Ещё
@@ -232,13 +232,13 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       </nav>
       {moreOpen && (
         <>
-          <div className="fixed inset-0 z-30 bg-black/30 print:hidden lg:hidden" onClick={() => setMoreOpen(false)} aria-hidden />
-          <div className="fixed inset-x-3 bottom-[calc(5.5rem+env(safe-area-inset-bottom))] z-40 mx-auto max-w-md rounded-2xl border bg-card p-2 shadow-xl print:hidden lg:hidden">
+          <div className="fade-in fixed inset-0 z-30 bg-black/30 print:hidden lg:hidden" onClick={() => setMoreOpen(false)} aria-hidden />
+          <div className="pop-in fixed inset-x-3 bottom-[calc(5.5rem+env(safe-area-inset-bottom))] z-40 mx-auto max-w-md rounded-2xl border bg-card p-2 shadow-xl print:hidden lg:hidden">
             {EXTRA.map((n) => (
               <Link
                 key={n.href}
                 href={n.href}
-                className={cn("flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-medium", isActive(path, n.href) ? "bg-primary-soft text-primary" : "hover:bg-muted")}
+                className={cn("press flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-medium", isActive(path, n.href) ? "bg-primary-soft text-primary" : "hover:bg-muted")}
               >
                 <n.icon className="size-5" />
                 {n.label}
