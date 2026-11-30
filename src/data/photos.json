@@ -462,5 +462,37 @@
   "page": "https://commons.wikimedia.org/wiki/File:Butter_Chicken,_Beef_Masala,_Spinach%2BPotato,_rice,_roti_-_Zam_Zam_AUD8.50_(4833724931).jpg",
   "title": "Butter Chicken, Beef Masala, Spinach+Potato, rice, roti - Zam Zam AUD8.50 (4833724931).jpg",
   "query": "chicken sweet potato spinach"
+ },
+ "chicken_braised_cabbage": {
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/23/Chicken_patties_%2878460001%29.jpg/960px-Chicken_patties_%2878460001%29.jpg",
+  "author": "Andy / Andrew Fogg from near Cambridge, UK",
+  "license": "CC BY 2.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Chicken_patties_(78460001).jpg",
+  "title": "Chicken patties (78460001).jpg",
+  "query": "braised chicken cabbage"
+ },
+ "barley_mushrooms": {
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8d/Wild_mushroom_and_barley%2C_barley%2C_crimini_mushrooms%2C_tomato%2C_garlic.jpg/960px-Wild_mushroom_and_barley%2C_barley%2C_crimini_mushrooms%2C_tomato%2C_garlic.jpg",
+  "author": "T.Tseng",
+  "license": "CC BY 2.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Wild_mushroom_and_barley,_barley,_crimini_mushrooms,_tomato,_garlic.jpg",
+  "title": "Wild mushroom and barley, barley, crimini mushrooms, tomato, garlic.jpg",
+  "query": "barley mushrooms"
+ },
+ "zucchini_cottage_casserole": {
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fb/Sandal_sefasi.jpg/960px-Sandal_sefasi.jpg",
+  "author": "E4024",
+  "license": "CC BY-SA 4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Sandal_sefasi.jpg",
+  "title": "Sandal sefasi.jpg",
+  "query": "zucchini casserole"
+ },
+ "cauliflower_oven_chicken": {
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f3/Roast_Chicken_with_roast_poatoes%2C_parsnip%2C_cauliflower_cheese_and_yorkshire_pudding_%26_gravy_%2847953415811%29.jpg/960px-Roast_Chicken_with_roast_poatoes%2C_parsnip%2C_cauliflower_cheese_and_yorkshire_pudding_%26_gravy_%2847953415811%29.jpg",
+  "author": "CharmaineZoe's Marvelous Melange from England",
+  "license": "CC BY 2.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Roast_Chicken_with_roast_poatoes,_parsnip,_cauliflower_cheese_and_yorkshire_pudding_%26_gravy_(47953415811).jpg",
+  "title": "Roast Chicken with roast poatoes, parsnip, cauliflower cheese and yorkshire pudding & gravy (47953415811).jpg",
+  "query": "roasted chicken cauliflower"
  }
 }
