@@ -15,31 +15,6 @@ const b64 = (s: string) => {
   return Uint8Array.from(raw, (c) => c.charCodeAt(0));
 };
 
-/**
- * Регистрация службы с АКТИВНЫМ обработчиком. Регистрируем явно и ждём активации именно этой регистрации
- * (на iPhone `ready` может отдать «битую» регистрацию от прошлых попыток).
- */
-async function activeReg(clean = false): Promise<ServiceWorkerRegistration> {
-  if (clean) {
-    for (const r of await navigator.serviceWorker.getRegistrations()) await r.unregister().catch(() => false);
-    await new Promise((res) => setTimeout(res, 300));
-  }
-  const reg = await navigator.serviceWorker.register("/push-sw.js", { scope: "/", updateViaCache: "none" });
-  const worker = reg.active ?? reg.waiting ?? reg.installing;
-  if (!worker) throw new Error("Служба уведомлений не запустилась");
-  if (worker.state !== "activated") {
-    await new Promise<void>((resolve, reject) => {
-      const check = () => {
-        if (worker.state === "activated") resolve();
-        else if (worker.state === "redundant") reject(new Error("Служба уведомлений не установилась"));
-      };
-      worker.addEventListener("statechange", check);
-      check();
-    });
-  }
-  return reg;
-}
-
 /** Подписка этого устройства (если служба «битая» или подписки нет — null). */
 async function currentSub(): Promise<PushSubscription | null> {
   try {
@@ -167,17 +142,15 @@ export function NotificationsCard() {
       }
       const key = b64(server.publicKey);
       // Подписка браузера остаётся даже после «Выключить» — используем её. Если регистрация «битая», чистим и повторяем.
-      const subscribe = async (clean: boolean) => {
-        const reg = await withTimeout(activeReg(clean));
-        const existing = await reg.pushManager.getSubscription();
-        return existing ?? (await withTimeout(reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: key })));
-      };
-      let sub: PushSubscription;
-      try {
-        sub = await step("Подписка", () => subscribe(false));
-      } catch {
-        sub = await step("Подписка (повтор)", () => subscribe(true));
-      }
+      const reg = await step("Служба уведомлений", async () => {
+        // Служба регистрируется при запуске приложения; здесь только ждём, пока она станет активной.
+        void navigator.serviceWorker.register("/push-sw.js", { scope: "/", updateViaCache: "none" }).catch(() => {});
+        return withTimeout(navigator.serviceWorker.ready, 20000);
+      });
+      const sub = await step("Подписка", async () => {
+        const existing = await reg.pushManager.getSubscription().catch(() => null);
+        return existing ?? (await withTimeout(reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: key }), 30000));
+      });
       await step("Сохранение на сервере", () => withTimeout(save(sub!, topics)));
       setEnabledOnServer(true);
       toast.success("Уведомления включены");
@@ -256,6 +229,9 @@ export function NotificationsCard() {
           Сбросить службу уведомлений
         </Button>
       )}
+      <Link href="/push-test" className="inline-block text-xs font-medium text-primary underline">
+        Подробная диагностика уведомлений
+      </Link>
       <details className="text-xs text-muted-foreground">
         <summary className="cursor-pointer">Проверка устройства</summary>
         <ul className="mt-1.5 space-y-0.5">
