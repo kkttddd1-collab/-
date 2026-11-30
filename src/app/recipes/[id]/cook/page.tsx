@@ -13,6 +13,9 @@ import { deductFromPantry } from "@/domain/pantry-ops";
 import type { CatalogIndex } from "@/domain/pricing";
 import { familyServings, scaleIngredients } from "@/domain/scaling";
 import { formatQty } from "@/domain/units";
+import { StepVisual } from "@/components/recipes/step-visual";
+import { COLORS } from "@/lib/dish-logic";
+import { detectActions, detectTemperature, ingredientsInStep } from "@/lib/step-action";
 import { findTimers, formatClock } from "@/lib/timers";
 import { useWakeLock } from "@/lib/use-wake-lock";
 import { cn } from "@/lib/utils";
@@ -103,8 +106,20 @@ function CookView({ index, id }: { index: CatalogIndex; id: string }) {
 
   const steps = recipe.steps.length ? recipe.steps : ["Приготовьте по своему вкусу."];
   const found = findTimers(steps[step]);
+  const actions = detectActions(steps[step]);
+  const temp = detectTemperature(steps[step]);
   const check = checkRecipe(recipe, { ...settings, maxTime: null }, index.products);
   const scaled = scaleIngredients(recipe, servings, check.overrides);
+  const named = scaled.map((i) => {
+    const prod = index.products.get(i.productId);
+    return { productId: i.productId, name: prod?.name ?? i.productId, qty: prod ? formatQty(i.amount, prod.unit) : String(i.amount) };
+  });
+  const stepIngredients = ingredientsInStep(steps[step], named);
+  // Цвета на картинке — продукты этого шага, а если они не названы — основные продукты блюда.
+  const stepColors = (stepIngredients.length ? stepIngredients.map((i) => ({ productId: i.productId, amount: 1 })) : recipe.ingredients)
+    .map((i) => COLORS[i.productId]?.[0])
+    .filter((c): c is string => !!c)
+    .slice(0, 4);
   const remainingOf = (tm: RunTimer) => (tm.endsAt ? Math.max(0, Math.ceil((tm.endsAt - now) / 1000)) : tm.remaining);
 
   const startTimer = (label: string, seconds: number) => {
@@ -175,7 +190,21 @@ function CookView({ index, id }: { index: CatalogIndex; id: string }) {
       <main className="flex-1 overflow-y-auto px-5 py-6">
         <div className="mx-auto max-w-xl">
           <span className="grid size-10 place-items-center rounded-full bg-primary text-lg font-bold text-primary-foreground">{step + 1}</span>
+          <div key={step} className="fade-in mt-4">
+            <StepVisual actions={actions} colors={stepColors} temp={temp} dish={recipe} />
+          </div>
           <p className="mt-4 text-2xl font-medium leading-snug sm:text-3xl">{steps[step]}</p>
+
+          {stepIngredients.length > 0 && (
+            <ul className="mt-4 flex flex-wrap gap-2" aria-label="Продукты на этом шаге">
+              {stepIngredients.map((i) => (
+                <li key={i.productId} className="inline-flex items-center gap-2 rounded-full border bg-card px-3 py-1.5 text-sm">
+                  <span className="size-3 rounded-full" style={{ background: COLORS[i.productId]?.[0] ?? "#bbb" }} aria-hidden />
+                  {i.name} <b className="tabular">{i.qty}</b>
+                </li>
+              ))}
+            </ul>
+          )}
 
           {found.length > 0 && (
             <div className="mt-6 flex flex-wrap gap-2">
