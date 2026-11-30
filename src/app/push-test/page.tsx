@@ -3,6 +3,7 @@
 import { Copy, Play, RotateCcw } from "lucide-react";
 import * as React from "react";
 import { toast } from "sonner";
+import { PUSH_SCOPE, PUSH_SCRIPT, getPushRegistration } from "@/lib/push-reg";
 import { PageHeader } from "@/components/layout/app-shell";
 import { Button } from "@/components/ui/button";
 
@@ -17,7 +18,6 @@ const host = (u: string) => {
     return u.slice(0, 30);
   }
 };
-const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 const timeout = <T,>(p: Promise<T>, ms: number, what: string) =>
   Promise.race([p, new Promise<T>((_, rej) => setTimeout(() => rej(new Error(`нет ответа за ${ms / 1000} с (${what})`)), ms))]);
 
@@ -48,20 +48,11 @@ export default function PushTestPage() {
       for (const r of regs) add(`   • active=${r.active?.state ?? "—"} waiting=${r.waiting?.state ?? "—"} installing=${r.installing?.state ?? "—"} ${(r.active ?? r.waiting ?? r.installing)?.scriptURL.replace(location.origin, "") ?? ""}`);
       add(`   управляет страницей: ${navigator.serviceWorker.controller ? "да" : "нет"}`);
 
-      add("6. Регистрирую службу…");
-      const reg = await timeout(navigator.serviceWorker.register("/push-sw.js", { scope: "/", updateViaCache: "none" }), 10000, "register");
-      const w = reg.active ?? reg.waiting ?? reg.installing;
-      add(`   после регистрации: ${w ? w.state : "нет обработчика"}`);
-      if (w && w.state !== "activated") {
-        w.addEventListener("statechange", () => add(`   → состояние: ${w.state}`));
-        const t0 = Date.now();
-        while (Date.now() - t0 < 15000 && (w.state as string) !== "activated" && (w.state as string) !== "redundant") await sleep(250);
-        add(`   через ${Math.round((Date.now() - t0) / 100) / 10} с: ${w.state}`);
-      }
-      add(`   у регистрации: active=${reg.active?.state ?? "—"} waiting=${reg.waiting?.state ?? "—"} installing=${reg.installing?.state ?? "—"}`);
-
-      const ready = await timeout(navigator.serviceWorker.ready, 10000, "ready");
-      add(`7. ready: active=${ready.active?.state ?? "—"}, тот же объект: ${ready === reg ? "да" : "нет"}`);
+      add(`6. Регистрирую службу в области ${PUSH_SCOPE}…`);
+      const t6 = Date.now();
+      const reg = await timeout(getPushRegistration(), 20000, "регистрация");
+      add(`   готово за ${Math.round((Date.now() - t6) / 100) / 10} с: active=${reg.active?.state ?? "—"} waiting=${reg.waiting?.state ?? "—"} installing=${reg.installing?.state ?? "—"} (${PUSH_SCRIPT})`);
+      const ready = reg;
 
       let sub: PushSubscription | null = null;
       try {

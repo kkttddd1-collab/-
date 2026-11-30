@@ -7,6 +7,7 @@ import * as React from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { SwitchRow } from "@/components/ui/primitives";
+import { currentPushSubscription as currentSub, getPushRegistration } from "@/lib/push-reg";
 
 type Topics = { expiring: boolean; menu: boolean };
 
@@ -14,16 +15,6 @@ const b64 = (s: string) => {
   const raw = atob((s + "=".repeat((4 - (s.length % 4)) % 4)).replace(/-/g, "+").replace(/_/g, "/"));
   return Uint8Array.from(raw, (c) => c.charCodeAt(0));
 };
-
-/** Подписка этого устройства (если служба «битая» или подписки нет — null). */
-async function currentSub(): Promise<PushSubscription | null> {
-  try {
-    const reg = await navigator.serviceWorker.getRegistration("/");
-    return (await reg?.pushManager.getSubscription()) ?? null;
-  } catch {
-    return null;
-  }
-}
 
 class StepError extends Error {
   constructor(step: string, cause: unknown) {
@@ -142,11 +133,7 @@ export function NotificationsCard() {
       }
       const key = b64(server.publicKey);
       // Подписка браузера остаётся даже после «Выключить» — используем её. Если регистрация «битая», чистим и повторяем.
-      const reg = await step("Служба уведомлений", async () => {
-        // Служба регистрируется при запуске приложения; здесь только ждём, пока она станет активной.
-        void navigator.serviceWorker.register("/push-sw.js", { scope: "/", updateViaCache: "none" }).catch(() => {});
-        return withTimeout(navigator.serviceWorker.ready, 20000);
-      });
+      const reg = await step("Служба уведомлений", () => getPushRegistration());
       const sub = await step("Подписка", async () => {
         const existing = await reg.pushManager.getSubscription().catch(() => null);
         return existing ?? (await withTimeout(reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: key }), 30000));
