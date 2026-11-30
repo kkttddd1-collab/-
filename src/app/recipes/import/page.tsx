@@ -138,7 +138,7 @@ function ImportForm({ index }: { index: CatalogIndex }) {
         <>
           <Card title="Рецепт">
             <div className="flex gap-3">
-              <RecipeImage recipe={{ id: "draft", name: draft.name, emoji: "🍽️", imageUrl: draft.imageUrl }} size="sm" className="size-24 shrink-0 rounded-xl" />
+              <RecipeImage recipe={{ id: "draft", name: draft.name, imageUrl: draft.imageUrl }} size="sm" className="size-24 shrink-0 rounded-xl" />
               <div className="min-w-0">
                 <div className="font-semibold">{draft.name}</div>
                 <div className="text-sm text-muted-foreground">

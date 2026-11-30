@@ -8,43 +8,29 @@ import { Button } from "@/components/ui/button";
 import { Badge, Skeleton } from "@/components/ui/primitives";
 import type { CatalogIndex } from "@/domain/pricing";
 import type { PriceSource, Recipe } from "@/domain/types";
+import { DishArt } from "@/lib/dish-art";
 import { PRICE_SOURCE_LABEL } from "@/lib/labels";
 import { cn } from "@/lib/utils";
 import { useApp } from "@/store/app-store";
 
-const GRADIENTS = [
-  "from-amber-100 to-orange-200 dark:from-amber-900/40 dark:to-orange-900/40",
-  "from-emerald-100 to-lime-200 dark:from-emerald-900/40 dark:to-lime-900/30",
-  "from-rose-100 to-orange-100 dark:from-rose-900/40 dark:to-orange-900/30",
-  "from-sky-100 to-cyan-200 dark:from-sky-900/40 dark:to-cyan-900/30",
-  "from-yellow-100 to-amber-200 dark:from-yellow-900/40 dark:to-amber-900/30",
-  "from-violet-100 to-fuchsia-100 dark:from-violet-900/40 dark:to-fuchsia-900/30",
-];
-
-function hashIdx(s: string, n: number) {
-  let h = 0;
-  for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0;
-  return Math.abs(h) % n;
-}
-
 /**
- * Изображение блюда. Если у рецепта есть imageUrl — показываем фото,
- * иначе — оформленную иллюстрацию (эмодзи на фирменном градиенте).
+ * Изображение блюда. Если у рецепта есть imageUrl (например, фото при импорте по ссылке) — показываем его,
+ * иначе автоматически рисуем иллюстрацию по названию и составу блюда.
  */
-export function RecipeImage({ recipe, className, size = "md" }: { recipe: Pick<Recipe, "id" | "name" | "emoji" | "imageUrl">; className?: string; size?: "sm" | "md" | "lg" }) {
+export function RecipeImage({
+  recipe,
+  className,
+}: {
+  recipe: Pick<Recipe, "id" | "name" | "imageUrl"> & Partial<Pick<Recipe, "ingredients" | "mealTypes">>;
+  className?: string;
+  size?: "sm" | "md" | "lg";
+}) {
   const [failed, setFailed] = React.useState(false);
-  const emojiSize = { sm: "text-2xl", md: "text-5xl", lg: "text-7xl" }[size];
   if (recipe.imageUrl && !failed) {
     // eslint-disable-next-line @next/next/no-img-element
     return <img src={recipe.imageUrl} alt={recipe.name} onError={() => setFailed(true)} referrerPolicy="no-referrer" className={cn("object-cover", className)} loading="lazy" />;
   }
-  return (
-    <div role="img" aria-label={recipe.name} className={cn("grid place-items-center bg-gradient-to-br", GRADIENTS[hashIdx(recipe.id, GRADIENTS.length)], className)}>
-      <span className={cn(emojiSize, "drop-shadow-sm select-none")} aria-hidden>
-        {recipe.emoji || "🍽️"}
-      </span>
-    </div>
-  );
+  return <DishArt dish={recipe} className={cn("block", className)} />;
 }
 
 export function PriceSourceBadge({ source, className }: { source: PriceSource | null; className?: string }) {

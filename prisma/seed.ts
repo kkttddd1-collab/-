@@ -2,7 +2,6 @@ import { PrismaClient } from "@prisma/client";
 import { PACKAGES, PRODUCTS } from "../src/data/products";
 import { RECIPES } from "../src/data/recipes";
 import { STORES } from "../src/data/stores";
-import photos from "../src/data/photos.json";
 import { DemoPriceProvider } from "../src/services/price-providers";
 
 const prisma = new PrismaClient();
@@ -47,11 +46,9 @@ async function main() {
 
   console.log("Seed: рецепты…");
   for (const r of RECIPES) {
-    // Фото блюд подобраны заранее (src/data/photos.json, Wikimedia Commons) и всегда берутся оттуда.
-    const photo = (photos as Record<string, { url: string; author: string; license: string; page: string }>)[r.id];
-    const photoData = photo
-      ? { imageUrl: photo.url, photoAuthor: `${photo.author} · ${photo.license}`, photoUrl: photo.page }
-      : { imageUrl: r.imageUrl ?? null };
+    // Системные рецепты без фотографий: иллюстрации рисуются автоматически по составу блюда (src/lib/dish-art.tsx).
+    // Поля фото очищаем, чтобы убрать ранее добавленные снимки.
+    const photoData = { imageUrl: r.imageUrl ?? null, photoAuthor: null, photoUrl: null };
     const data = {
       ...photoData,
       name: r.name,

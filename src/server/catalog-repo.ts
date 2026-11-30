@@ -36,7 +36,6 @@ export async function getSystemCatalog(): Promise<Catalog> {
       name: r.name,
       emoji: r.emoji,
       imageUrl: r.imageUrl ?? undefined,
-      photoCredit: r.photoAuthor && r.photoUrl ? { author: r.photoAuthor, url: r.photoUrl } : undefined,
       mealTypes: r.mealTypes as MealType[],
       timeMin: r.timeMin,
       methods: r.methods as CookMethod[],
