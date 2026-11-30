@@ -33,7 +33,6 @@ function ShoppingView({ index, plan }: { index: CatalogIndex; plan: MenuPlan }) 
   const pantry = useApp((s) => s.pantry);
   const setShopping = useApp((s) => s.setShopping);
   const updatePlan = useApp((s) => s.updatePlan);
-  const upsertPantry = useApp((s) => s.upsertPantry);
   const [editing, setEditing] = React.useState<BasketItem | null>(null);
   const [adding, setAdding] = React.useState(false);
 
@@ -51,21 +50,10 @@ function ShoppingView({ index, plan }: { index: CatalogIndex; plan: MenuPlan }) 
   const toggle = (id: string) => {
     const nowChecked = !shopping.checked[id];
     const item = view.items.find((i) => i.productId === id);
-    const prod = item && index.products.get(id);
-    const cur = pantry.find((p) => p.productId === id);
     let added = shopping.leftoverAdded ?? {};
-    // Остаток от фасовки сразу уходит в «Что дома»; если снять отметку «куплено» — возвращается обратно.
-    if (item && prod && nowChecked && item.leftover > 0 && !added[id]) {
-      const expires = new Date(Date.now() + (prod.shelfLifeDays ?? 0) * 864e5);
-      upsertPantry({
-        productId: id,
-        amount: Math.round(((cur?.amount ?? 0) + item.leftover) * 100) / 100,
-        expiresAt: cur?.expiresAt ?? (prod.shelfLifeDays ? `${expires.getFullYear()}-${String(expires.getMonth() + 1).padStart(2, "0")}-${String(expires.getDate()).padStart(2, "0")}` : undefined),
-      });
-      added = { ...added, [id]: item.leftover };
-      toast(`Остаток ${formatQty(item.leftover, prod.unit)} — «${prod.name}» убран в «Что дома»`);
-    } else if (!nowChecked && added[id]) {
-      upsertPantry({ productId: id, amount: Math.max(0, Math.round(((cur?.amount ?? 0) - added[id]) * 100) / 100), expiresAt: cur?.expiresAt });
+    // Остаток от фасовки записывается в общий список — дальше он сам попадает в «Что дома» у всех участников семьи.
+    if (nowChecked && item && item.leftover > 0 && !added[id]) added = { ...added, [id]: item.leftover };
+    else if (!nowChecked && added[id]) {
       const { [id]: _drop, ...rest } = added;
       added = rest;
     }

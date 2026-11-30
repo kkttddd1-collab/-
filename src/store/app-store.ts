@@ -69,6 +69,9 @@ interface AppState {
   settings: PlannerSettings;
   /** Общий семейный список: код приглашения и версия, с которой синхронизирован этот телефон. */
   household: HouseholdInfo | null;
+  /** Какие остатки уже добавлены в «Что дома» НА ЭТОМ телефоне (чтобы у каждого участника семьи они появились один раз). */
+  leftoverApplied: { planId: string; items: Record<string, number> } | null;
+  setLeftoverApplied: (v: { planId: string; items: Record<string, number> } | null) => void;
   setHousehold: (h: HouseholdInfo | null) => void;
   plan: MenuPlan | null;
   shopping: ShoppingState;
@@ -145,6 +148,8 @@ export const useApp = create<AppState>()(
       localHistory: [],
       dirtyAt: 0,
       household: null,
+      leftoverApplied: null,
+      setLeftoverApplied: (leftoverApplied) => set({ leftoverApplied }),
       setHousehold: (household) => set({ household }),
 
       setSettings: (patch) => set((s) => ({ settings: { ...s.settings, ...patch }, ...touch() })),
@@ -255,7 +260,13 @@ export const useApp = create<AppState>()(
     }),
     {
       name: "smart-cart",
-      version: 1,
+      version: 2,
+      // v1 → v2: остатки, уже добавленные в «Что дома» прямо при отметке, считаем применёнными (чтобы не добавить дважды).
+      migrate: (persisted, version) => {
+        const st = persisted as { plan?: { id: string } | null; shopping?: { leftoverAdded?: Record<string, number> } | null; leftoverApplied?: unknown };
+        if (version < 2 && st.plan?.id && st.shopping?.leftoverAdded) st.leftoverApplied = { planId: st.plan.id, items: { ...st.shopping.leftoverAdded } };
+        return st as never;
+      },
       storage: createJSONStorage(() => localStorage),
       partialize: ({ hydrated: _h, dirtyAt: _d, ...rest }) => rest,
       // Гидратация из localStorage синхронная и может завершиться до присвоения useApp — откладываем.
