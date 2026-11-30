@@ -1,6 +1,6 @@
 "use client";
 
-import { Bell, Coins, Heart, History, LogIn, LogOut, Refrigerator, ShieldAlert, UserRound, Users } from "lucide-react";
+import { Bell, GraduationCap, Coins, Heart, History, LogIn, LogOut, Refrigerator, ShieldAlert, UserRound, Users } from "lucide-react";
 import Link from "next/link";
 import { signOut, useSession } from "next-auth/react";
 import * as React from "react";
@@ -12,6 +12,7 @@ import { PreferencesEditor } from "@/components/planner/preferences-editor";
 import { FamilyEditor } from "@/components/profile/family";
 import { MenuHistory } from "@/components/profile/history";
 import { Button } from "@/components/ui/button";
+import { useTour } from "@/components/onboarding/tour";
 import { FamilyListCard } from "@/components/profile/family-list";
 import { NotificationsCard } from "@/components/profile/notifications-card";
 import { Card } from "@/components/ui/card-section";
@@ -181,6 +182,9 @@ function ProfileView({ index }: { index: CatalogIndex }) {
       <PageHeader title="Профиль" description="Настройки по умолчанию, семья, запасы, история меню и избранное." />
       <div className="space-y-4">
         <AccountCard />
+        <Button variant="outline" onClick={() => useTour.getState().start()} className="w-full sm:w-auto">
+          <GraduationCap /> Показать обучение снова
+        </Button>
         <div className="grid gap-4 lg:grid-cols-2">
           <DefaultsCard />
           <Card icon={<Users />} title="Состав семьи">

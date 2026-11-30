@@ -61,6 +61,9 @@ interface AppState {
   hydrated: boolean;
   /** Мастер первого знакомства пройден или пропущен. */
   onboardingDone: boolean;
+  /** Короткое обучение при первом заходе пройдено или пропущено. */
+  tourDone: boolean;
+  setTourDone: (v: boolean) => void;
   setOnboardingDone: (v: boolean) => void;
   settings: PlannerSettings;
   /** Общий семейный список: код приглашения и версия, с которой синхронизирован этот телефон. */
@@ -124,6 +127,8 @@ export const useApp = create<AppState>()(
     (set, get) => ({
       hydrated: false,
       onboardingDone: false,
+      tourDone: false,
+      setTourDone: (v) => set({ tourDone: v }),
       setOnboardingDone: (v) => set({ onboardingDone: v }),
       settings: INITIAL_SETTINGS,
       plan: null,

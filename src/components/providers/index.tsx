@@ -2,6 +2,7 @@
 
 import { SessionProvider } from "next-auth/react";
 import { Toaster } from "sonner";
+import { Tour } from "@/components/onboarding/tour";
 import { CatalogProvider } from "./catalog-provider";
 import { HouseholdSync } from "./household-sync";
 import { HistorySaver, SyncProvider } from "./sync-provider";
@@ -14,6 +15,7 @@ export function Providers({ children }: { children: React.ReactNode }) {
           {children}
           <HistorySaver />
           <HouseholdSync />
+          <Tour />
         </SyncProvider>
       </CatalogProvider>
       <Toaster position="top-center" richColors closeButton toastOptions={{ className: "rounded-xl" }} />

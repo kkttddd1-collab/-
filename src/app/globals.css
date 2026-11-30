@@ -291,3 +291,7 @@ body {
   40% { opacity: 1; }
   100% { opacity: 0; transform: scale(1.4); }
 }
+
+.rise-in-slide {
+  animation: rise-in 0.38s var(--ease-out);
+}
