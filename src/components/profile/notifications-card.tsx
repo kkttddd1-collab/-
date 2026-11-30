@@ -24,7 +24,7 @@ async function activeReg(clean = false): Promise<ServiceWorkerRegistration> {
     for (const r of await navigator.serviceWorker.getRegistrations()) await r.unregister().catch(() => false);
     await new Promise((res) => setTimeout(res, 300));
   }
-  const reg = await navigator.serviceWorker.register("/sw.js", { scope: "/", updateViaCache: "none" });
+  const reg = await navigator.serviceWorker.register("/push-sw.js", { scope: "/", updateViaCache: "none" });
   const worker = reg.active ?? reg.waiting ?? reg.installing;
   if (!worker) throw new Error("Служба уведомлений не запустилась");
   if (worker.state !== "activated") {
@@ -95,6 +95,27 @@ export function NotificationsCard() {
       `Уведомления в браузере: ${"Notification" in window ? "поддерживаются" : "не поддерживаются"}`,
       `Разрешение: ${"Notification" in window ? ({ default: "ещё не спрашивали", granted: "дано", denied: "запрещено" } as Record<string, string>)[Notification.permission] : "—"}`,
     ]);
+    (async () => {
+      if (!("serviceWorker" in navigator)) return;
+      const lines: string[] = [];
+      try {
+        const r = await fetch("/push-sw.js", { cache: "no-store" });
+        lines.push(`Файл службы: ${r.status} ${r.headers.get("content-type")?.split(";")[0] ?? ""}`);
+      } catch {
+        lines.push("Файл службы: не загрузился");
+      }
+      try {
+        const regs = await navigator.serviceWorker.getRegistrations();
+        if (!regs.length) lines.push("Служба: не зарегистрирована");
+        for (const r of regs) {
+          const st = r.active ? `активна (${r.active.state})` : r.waiting ? "ожидает" : r.installing ? `устанавливается (${r.installing.state})` : "нет обработчика";
+          lines.push(`Служба: ${st}${r.active?.scriptURL ? `, ${new URL(r.active.scriptURL).pathname}` : ""}`);
+        }
+      } catch {
+        lines.push("Служба: ошибка чтения");
+      }
+      setDiag((d) => [...d, ...lines]);
+    })();
     const ok = "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
     setSupported(ok);
     if (!ok || status !== "authenticated") return;
@@ -221,6 +242,19 @@ export function NotificationsCard() {
             <Bell /> Включить уведомления
           </Button>
         </>
+      )}
+      {problem && (
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={async () => {
+            for (const r of await navigator.serviceWorker.getRegistrations()) await r.unregister().catch(() => false);
+            toast.success("Служба сброшена. Закройте приложение, откройте снова и нажмите «Включить уведомления».");
+            setProblem(null);
+          }}
+        >
+          Сбросить службу уведомлений
+        </Button>
       )}
       <details className="text-xs text-muted-foreground">
         <summary className="cursor-pointer">Проверка устройства</summary>
