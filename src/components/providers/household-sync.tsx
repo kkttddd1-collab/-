@@ -29,6 +29,22 @@ export function HouseholdSync() {
   const busy = React.useRef(false);
   const failures = React.useRef(0);
 
+  // Вы могли вступить в семью с другого телефона или очистить данные браузера — подтягиваем членство с сервера.
+  React.useEffect(() => {
+    if (!hydrated || joined || status !== "authenticated") return;
+    let cancelled = false;
+    fetch("/api/household?since=0", { cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((b: { household: HouseholdInfo | null; state?: SharedState } | null) => {
+        if (cancelled || !b?.household) return;
+        useApp.getState().setHousehold({ ...b.household, version: 0 });
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [hydrated, joined, status]);
+
   React.useEffect(() => {
     if (!hydrated || !joined || status !== "authenticated") {
       last.current = null;
@@ -61,6 +77,10 @@ export function HouseholdSync() {
           if (!b.household) {
             useApp.getState().setHousehold(null);
             toast("Вы больше не в семейном списке");
+          } else if (b.state && !b.state.plan && useApp.getState().plan) {
+            // В семье меню ещё нет, а у вас есть — отправим своё, а не сотрём его.
+            useApp.setState({ household: b.household });
+            last.current = "pending-local";
           } else if (b.state) last.current = applyShared(b.state, b.household);
           else {
             if (last.current === null) last.current = cur;

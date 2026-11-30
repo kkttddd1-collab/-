@@ -77,11 +77,12 @@ export function FamilyListCard() {
           </Button>
         </div>
         <Button
-          variant="ghost"
-          size="sm"
+          variant="outline"
+          className="w-full border-danger/40 text-danger hover:bg-danger-soft"
           disabled={busy}
           onClick={() =>
             run(async () => {
+              if (!confirm("Выйти из общего списка семьи? Меню и список останутся на этом телефоне, но перестанут синхронизироваться.")) return;
               await call("DELETE");
               useApp.getState().setHousehold(null);
               toast("Вы вышли из общего списка. Меню и список остались на этом телефоне.");

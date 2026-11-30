@@ -19,6 +19,22 @@ async function getReg() {
   return (await navigator.serviceWorker.getRegistration("/")) ?? (await navigator.serviceWorker.register("/sw.js"));
 }
 
+class StepError extends Error {
+  constructor(step: string, cause: unknown) {
+    const c = cause as { name?: string; message?: string };
+    super(`${step}: ${c?.name && c.name !== "Error" ? `${c.name}. ` : ""}${c?.message ?? String(cause)}`);
+  }
+}
+
+async function step<T>(name: string, fn: () => Promise<T>): Promise<T> {
+  try {
+    return await fn();
+  } catch (e) {
+    if (e instanceof StepError) throw e;
+    throw new StepError(name, e);
+  }
+}
+
 /** Некоторые браузеры (особенно iOS) могут «зависнуть» на подписке — не даём кнопке блокироваться навсегда. */
 function withTimeout<T>(p: Promise<T>, ms = 15000): Promise<T> {
   return Promise.race([p, new Promise<T>((_, rej) => setTimeout(() => rej(new Error("Телефон не ответил. Закройте приложение, откройте снова и повторите.")), ms))]);
@@ -38,8 +54,16 @@ export function NotificationsCard() {
   const [enabledOnServer, setEnabledOnServer] = React.useState(false);
   const [topics, setTopics] = React.useState<Topics>({ expiring: true, menu: true });
   const [busy, setBusy] = React.useState(false);
+  const [problem, setProblem] = React.useState<string | null>(null);
+  const [diag, setDiag] = React.useState<string[]>([]);
 
   React.useEffect(() => {
+    const standalone = window.matchMedia?.("(display-mode: standalone)").matches || (navigator as unknown as { standalone?: boolean }).standalone === true;
+    setDiag([
+      `Открыто как приложение с экрана «Домой»: ${standalone ? "да" : "нет"}`,
+      `Уведомления в браузере: ${"Notification" in window ? "поддерживаются" : "не поддерживаются"}`,
+      `Разрешение: ${"Notification" in window ? ({ default: "ещё не спрашивали", granted: "дано", denied: "запрещено" } as Record<string, string>)[Notification.permission] : "—"}`,
+    ]);
     const ok = "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
     setSupported(ok);
     if (!ok || status !== "authenticated") return;
@@ -73,7 +97,9 @@ export function NotificationsCard() {
     try {
       await fn();
     } catch (e) {
-      toast.error((e as Error).message || "Не получилось");
+      const msg = (e as Error).message || "Не получилось";
+      setProblem(msg);
+      toast.error(msg);
     } finally {
       setBusy(false);
     }
@@ -81,18 +107,35 @@ export function NotificationsCard() {
 
   const enable = () =>
     run(async () => {
-      if (!server?.publicKey) throw new Error("Уведомления на сервере не настроены");
-      if (Notification.permission === "denied") throw new Error("Уведомления запрещены в настройках телефона: Настройки → Уведомления → Умная корзина");
+      setProblem(null);
+      if (!server?.publicKey) throw new Error("Сервер: уведомления ещё не настроены на сайте");
+      if (Notification.permission === "denied") throw new Error("Разрешение: уведомления запрещены. Откройте Настройки телефона → Уведомления → Умная корзина → «Разрешить уведомления»");
       if (Notification.permission !== "granted") {
-        const perm = await withTimeout(Notification.requestPermission(), 60000);
-        if (perm !== "granted") throw new Error("Разрешите уведомления, когда телефон спросит");
+        const perm = await step("Разрешение", () => withTimeout(Notification.requestPermission(), 60000));
+        if (perm !== "granted") throw new Error("Разрешение: вы не разрешили уведомления. Нажмите «Включить» ещё раз и выберите «Разрешить»");
       }
-      const reg = await withTimeout(getReg());
-      await withTimeout(navigator.serviceWorker.ready);
-      // Подписка браузера остаётся даже после «Выключить» — используем её, а не создаём новую.
-      let s = await reg.pushManager.getSubscription();
-      if (!s) s = await withTimeout(reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64(server.publicKey) }));
-      await withTimeout(save(s, topics));
+      const key = b64(server.publicKey);
+      const reg = await step("Служба уведомлений", async () => {
+        const r = await withTimeout(getReg());
+        await withTimeout(navigator.serviceWorker.ready);
+        return r;
+      });
+      // Подписка браузера остаётся даже после «Выключить» — используем её; если сломалась, создаём заново.
+      let sub = await step("Подписка", () => reg.pushManager.getSubscription());
+      if (!sub) {
+        try {
+          sub = await withTimeout(reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: key }));
+        } catch {
+          // Повторная попытка с чистой регистрацией службы — помогает на iPhone после отключения.
+          sub = await step("Подписка", async () => {
+            await reg.unregister();
+            const fresh = await withTimeout(navigator.serviceWorker.register("/sw.js"));
+            await withTimeout(navigator.serviceWorker.ready);
+            return withTimeout(fresh.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: key }));
+          });
+        }
+      }
+      await step("Сохранение на сервере", () => withTimeout(save(sub!, topics)));
       setEnabledOnServer(true);
       toast.success("Уведомления включены");
     });
@@ -120,6 +163,11 @@ export function NotificationsCard() {
 
   return (
     <div className="space-y-3">
+      {problem && (
+        <div role="alert" className="rounded-xl bg-danger-soft p-3 text-sm text-danger">
+          <b>Не получилось.</b> {problem}
+        </div>
+      )}
       {enabledOnServer ? (
         <>
           <SwitchRow id="n-exp" label="Срок годности продуктов" hint="Раз в день, если что-то из «Есть дома» скоро испортится" checked={topics.expiring} onCheckedChange={(v) => change({ expiring: v })} />
@@ -153,6 +201,15 @@ export function NotificationsCard() {
           </Button>
         </>
       )}
+      <details className="text-xs text-muted-foreground">
+        <summary className="cursor-pointer">Проверка устройства</summary>
+        <ul className="mt-1.5 space-y-0.5">
+          {diag.map((d) => (
+            <li key={d}>{d}</li>
+          ))}
+          <li>Сервер уведомлений: {server ? (server.configured ? "настроен" : "не настроен") : "проверяем…"}</li>
+        </ul>
+      </details>
     </div>
   );
 }
