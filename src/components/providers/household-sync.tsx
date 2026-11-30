@@ -64,7 +64,7 @@ export function HouseholdSync() {
           } else if (b.state) last.current = applyShared(b.state, b.household);
           else {
             if (last.current === null) last.current = cur;
-            if (b.household.members !== hh.members) useApp.getState().setHousehold({ ...hh, members: b.household.members });
+            if (JSON.stringify(b.household.people) !== JSON.stringify(hh.people) || b.household.members !== hh.members) useApp.getState().setHousehold({ ...hh, members: b.household.members, people: b.household.people });
           }
         }
         failures.current = 0;

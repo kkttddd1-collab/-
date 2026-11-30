@@ -1,6 +1,6 @@
 "use client";
 
-import { Bell, BellOff } from "lucide-react";
+import { Bell, BellOff, Loader2 } from "lucide-react";
 import Link from "next/link";
 import { useSession } from "next-auth/react";
 import * as React from "react";
@@ -19,6 +19,11 @@ async function getReg() {
   return (await navigator.serviceWorker.getRegistration("/")) ?? (await navigator.serviceWorker.register("/sw.js"));
 }
 
+/** Некоторые браузеры (особенно iOS) могут «зависнуть» на подписке — не даём кнопке блокироваться навсегда. */
+function withTimeout<T>(p: Promise<T>, ms = 15000): Promise<T> {
+  return Promise.race([p, new Promise<T>((_, rej) => setTimeout(() => rej(new Error("Телефон не ответил. Закройте приложение, откройте снова и повторите.")), ms))]);
+}
+
 async function save(sub: PushSubscription, topics: Topics) {
   const r = await fetch("/api/push", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ subscription: sub.toJSON(), topics }) });
   if (!r.ok) throw new Error(((await r.json().catch(() => ({}))) as { error?: string }).error ?? "Не удалось сохранить подписку");
@@ -29,7 +34,8 @@ export function NotificationsCard() {
   const { status } = useSession();
   const [supported, setSupported] = React.useState<boolean | null>(null);
   const [server, setServer] = React.useState<{ configured: boolean; publicKey: string | null } | null>(null);
-  const [sub, setSub] = React.useState<PushSubscription | null>(null);
+  /** Подписка этого устройства есть на сервере (уведомления включены). */
+  const [enabledOnServer, setEnabledOnServer] = React.useState(false);
   const [topics, setTopics] = React.useState<Topics>({ expiring: true, menu: true });
   const [busy, setBusy] = React.useState(false);
 
@@ -42,8 +48,8 @@ export function NotificationsCard() {
       setServer(j);
       const reg = await navigator.serviceWorker.getRegistration("/");
       const cur = await reg?.pushManager.getSubscription();
-      setSub(cur ?? null);
       const mine = j.subscriptions.find((s) => s.endpoint === cur?.endpoint);
+      setEnabledOnServer(!!mine);
       if (mine) setTopics(mine.topics);
     })().catch(() => {});
   }, [status]);
@@ -76,34 +82,45 @@ export function NotificationsCard() {
   const enable = () =>
     run(async () => {
       if (!server?.publicKey) throw new Error("Уведомления на сервере не настроены");
-      const perm = await Notification.requestPermission();
-      if (perm !== "granted") throw new Error("Разрешите уведомления в настройках браузера");
-      const reg = await getReg();
-      await navigator.serviceWorker.ready;
-      const s = (await reg.pushManager.getSubscription()) ?? (await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64(server.publicKey) }));
-      await save(s, topics);
-      setSub(s);
+      if (Notification.permission === "denied") throw new Error("Уведомления запрещены в настройках телефона: Настройки → Уведомления → Умная корзина");
+      if (Notification.permission !== "granted") {
+        const perm = await withTimeout(Notification.requestPermission(), 60000);
+        if (perm !== "granted") throw new Error("Разрешите уведомления, когда телефон спросит");
+      }
+      const reg = await withTimeout(getReg());
+      await withTimeout(navigator.serviceWorker.ready);
+      // Подписка браузера остаётся даже после «Выключить» — используем её, а не создаём новую.
+      let s = await reg.pushManager.getSubscription();
+      if (!s) s = await withTimeout(reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64(server.publicKey) }));
+      await withTimeout(save(s, topics));
+      setEnabledOnServer(true);
       toast.success("Уведомления включены");
     });
 
   const disable = () =>
     run(async () => {
-      if (!sub) return;
-      await fetch("/api/push", { method: "DELETE", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ endpoint: sub.endpoint }) });
-      await sub.unsubscribe();
-      setSub(null);
+      const reg = await navigator.serviceWorker.getRegistration("/");
+      const cur = await reg?.pushManager.getSubscription();
+      // Отключаем на сервере; саму подписку браузера не трогаем, чтобы повторное включение работало сразу.
+      if (cur) await fetch("/api/push", { method: "DELETE", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ endpoint: cur.endpoint }) });
+      setEnabledOnServer(false);
       toast("Уведомления выключены");
     });
 
-  const change = (patch: Partial<Topics>) => {
+  const change = async (patch: Partial<Topics>) => {
     const next = { ...topics, ...patch };
     setTopics(next);
-    if (sub) void save(sub, next).catch(() => toast.error("Не удалось сохранить"));
+    try {
+      const cur = await (await navigator.serviceWorker.getRegistration("/"))?.pushManager.getSubscription();
+      if (cur) await save(cur, next);
+    } catch {
+      toast.error("Не удалось сохранить");
+    }
   };
 
   return (
     <div className="space-y-3">
-      {sub ? (
+      {enabledOnServer ? (
         <>
           <SwitchRow id="n-exp" label="Срок годности продуктов" hint="Раз в день, если что-то из «Есть дома» скоро испортится" checked={topics.expiring} onCheckedChange={(v) => change({ expiring: v })} />
           <SwitchRow id="n-menu" label="Новое меню готово" hint="Когда кто-то из семьи составил общее меню" checked={topics.menu} onCheckedChange={(v) => change({ menu: v })} />
@@ -130,7 +147,8 @@ export function NotificationsCard() {
       ) : (
         <>
           <p className="text-sm text-muted-foreground">Напомним, когда продукты дома подходят к концу срока годности, и сообщим, что семейное меню готово.</p>
-          <Button disabled={busy || supported === null} onClick={enable}>
+          <Button disabled={busy} onClick={enable}>
+            {busy && <Loader2 className="animate-spin" />}
             <Bell /> Включить уведомления
           </Button>
         </>

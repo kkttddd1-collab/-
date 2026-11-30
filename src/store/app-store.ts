@@ -53,6 +53,8 @@ export interface HouseholdInfo {
   code: string;
   version: number;
   members: number;
+  /** Кто в семье (имя или скрытая почта). */
+  people?: { name: string; you: boolean }[];
 }
 
 export const EMPTY_SHOPPING: ShoppingState = { overrides: {}, checked: {}, manual: [] };

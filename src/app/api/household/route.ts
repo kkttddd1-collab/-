@@ -10,18 +10,34 @@ import { sendPush } from "@/server/push";
 export const dynamic = "force-dynamic";
 
 const uid = async () => (await auth())?.user?.id ?? null;
-const membership = (userId: string) => prisma.householdMember.findUnique({ where: { userId }, include: { household: { include: { _count: { select: { members: true } } } } } });
-const view = (h: { code: string; version: number; _count: { members: number } }) => ({ code: h.code, version: h.version, members: h._count.members });
+const mask = (email: string) => {
+  const [local, domain = ""] = email.split("@");
+  return `${local.slice(0, 2)}***@${domain}`;
+};
+
+/** Состав семьи: имя (или скрытая почта), без чужих адресов целиком. */
+async function view(householdId: string, userId: string) {
+  const h = await prisma.household.findUniqueOrThrow({
+    where: { id: householdId },
+    select: { code: true, version: true, members: { orderBy: { joinedAt: "asc" }, select: { userId: true, user: { select: { name: true, email: true } } } } },
+  });
+  return {
+    code: h.code,
+    version: h.version,
+    members: h.members.length,
+    people: h.members.map((m) => ({ name: m.user.name?.trim() || mask(m.user.email), you: m.userId === userId })),
+  };
+}
 
 /** Статус семьи и (если версия новее известной клиенту) общее состояние. */
 export async function GET(req: Request) {
   const userId = await uid();
   if (!userId) return jsonError(401, "Нужно войти в аккаунт");
-  const m = await membership(userId);
+  const m = await prisma.householdMember.findUnique({ where: { userId }, include: { household: { select: { id: true, version: true, state: true } } } });
   if (!m) return NextResponse.json({ household: null });
   const since = Number(new URL(req.url).searchParams.get("since") ?? "0");
   const h = m.household;
-  return NextResponse.json({ household: view(h), state: h.version > since ? h.state : undefined });
+  return NextResponse.json({ household: await view(h.id, userId), state: h.version > since ? h.state : undefined });
 }
 
 const body = z.discriminatedUnion("action", [
@@ -40,13 +56,13 @@ export async function POST(req: Request) {
     const h = await prisma.household.create({
       data: { code: newCode(), state: b.state as object, members: { create: { userId } } },
     });
-    return NextResponse.json({ household: { code: h.code, version: h.version, members: 1 }, state: h.state });
+    return NextResponse.json({ household: await view(h.id, userId), state: h.state });
   }
   const found = await prisma.household.findUnique({ where: { code: b.code }, include: { _count: { select: { members: true } } } });
   if (!found) return jsonError(404, "Семья с таким кодом не найдена");
   if (found._count.members >= 10) return jsonError(409, "В семье уже 10 участников");
   await prisma.householdMember.create({ data: { userId, householdId: found.id } });
-  return NextResponse.json({ household: { ...view(found), members: found._count.members + 1 }, state: found.state });
+  return NextResponse.json({ household: await view(found.id, userId), state: found.state });
 }
 
 const putBody = z.object({ baseVersion: z.number().int().min(0), state: sharedStateSchema });

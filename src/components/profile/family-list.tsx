@@ -49,6 +49,17 @@ export function FamilyListCard() {
         <p className="text-sm">
           Вы в общем списке. Участников: <b>{household.members}</b> {plural(household.members, "человек", "человека", "человек")}. Меню и отметки «куплено» синхронизируются сами.
         </p>
+        {household.people && household.people.length > 0 && (
+          <ul className="divide-y rounded-xl border" aria-label="Участники семьи">
+            {household.people.map((p, i) => (
+              <li key={i} className="flex items-center gap-3 px-3 py-2.5 text-sm">
+                <span className="grid size-8 shrink-0 place-items-center rounded-full bg-primary-soft text-xs font-bold text-primary">{p.name[0]?.toUpperCase()}</span>
+                <span className="min-w-0 flex-1 truncate">{p.name}</span>
+                {p.you && <span className="rounded-full bg-muted px-2 py-0.5 text-xs text-muted-foreground">это вы</span>}
+              </li>
+            ))}
+          </ul>
+        )}
         <div className="flex items-center gap-2 rounded-xl bg-primary-soft p-3">
           <div className="flex-1">
             <div className="text-xs text-muted-foreground">Код приглашения</div>
