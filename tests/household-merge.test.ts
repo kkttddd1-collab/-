@@ -35,6 +35,12 @@ describe("mergeShared", () => {
   it("актуальная версия: правки клиента применяются целиком (удаление позиции)", () => {
     expect(mergeShared(st(P, {}, ["x"]), st(P, {}, []), true).shopping.manual).toEqual([]);
   });
+  it("остатки в «Что дома» сохраняются только у отмеченных товаров", () => {
+    const a = st(P, { milk: 10 });
+    a.shopping.leftoverAdded = { milk: 300 };
+    const r = mergeShared(a, st(P, { bread: 20 }), false);
+    expect(r.shopping.leftoverAdded).toEqual({ milk: 300 });
+  });
   it("новое меню заменяет старое, а при гонке побеждает новее", () => {
     const N = plan("b", "2026-02-01T00:00:00Z");
     expect(mergeShared(st(P), st(N), true).plan?.id).toBe("b");

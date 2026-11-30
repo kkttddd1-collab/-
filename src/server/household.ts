@@ -43,6 +43,7 @@ export const sharedStateSchema = z.object({
     overrides: z.record(z.string().max(80), z.object({ qty: z.number().min(0).max(1e6).optional(), storeId: z.string().max(120).optional(), removed: z.boolean().optional() })),
     checked: z.record(z.string().max(120), z.boolean()),
     checkedAt: z.record(z.string().max(120), z.number()).optional(),
+    leftoverAdded: z.record(z.string().max(120), z.number().min(0).max(1e6)).optional(),
     manual: z.array(manualSchema).max(200),
   }),
 });

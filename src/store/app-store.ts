@@ -29,6 +29,8 @@ export interface ShoppingState {
   checked: Record<string, boolean>;
   /** Когда отметка менялась (мс) — нужно, чтобы слить отметки с разных телефонов. */
   checkedAt?: Record<string, number>;
+  /** Остатки купленного, уже отправленные в «Что дома» (productId → количество). Не считаются запасом для этого меню. */
+  leftoverAdded?: Record<string, number>;
   manual: ManualItem[];
 }
 

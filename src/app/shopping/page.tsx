@@ -48,7 +48,29 @@ function ShoppingView({ index, plan }: { index: CatalogIndex; plan: MenuPlan }) 
   const removed = Object.entries(shopping.overrides).filter(([, o]) => o.removed).map(([pid]) => pid);
   const isChecked = (id: string) => !!shopping.checked[id];
 
-  const toggle = (id: string) => setShopping((s) => ({ ...s, checked: { ...s.checked, [id]: !s.checked[id] }, checkedAt: { ...s.checkedAt, [id]: Date.now() } }));
+  const toggle = (id: string) => {
+    const nowChecked = !shopping.checked[id];
+    const item = view.items.find((i) => i.productId === id);
+    const prod = item && index.products.get(id);
+    const cur = pantry.find((p) => p.productId === id);
+    let added = shopping.leftoverAdded ?? {};
+    // Остаток от фасовки сразу уходит в «Что дома»; если снять отметку «куплено» — возвращается обратно.
+    if (item && prod && nowChecked && item.leftover > 0 && !added[id]) {
+      const expires = new Date(Date.now() + (prod.shelfLifeDays ?? 0) * 864e5);
+      upsertPantry({
+        productId: id,
+        amount: Math.round(((cur?.amount ?? 0) + item.leftover) * 100) / 100,
+        expiresAt: cur?.expiresAt ?? (prod.shelfLifeDays ? `${expires.getFullYear()}-${String(expires.getMonth() + 1).padStart(2, "0")}-${String(expires.getDate()).padStart(2, "0")}` : undefined),
+      });
+      added = { ...added, [id]: item.leftover };
+      toast(`Остаток ${formatQty(item.leftover, prod.unit)} — «${prod.name}» убран в «Что дома»`);
+    } else if (!nowChecked && added[id]) {
+      upsertPantry({ productId: id, amount: Math.max(0, Math.round(((cur?.amount ?? 0) - added[id]) * 100) / 100), expiresAt: cur?.expiresAt });
+      const { [id]: _drop, ...rest } = added;
+      added = rest;
+    }
+    setShopping((s) => ({ ...s, checked: { ...s.checked, [id]: nowChecked }, checkedAt: { ...s.checkedAt, [id]: Date.now() }, leftoverAdded: added }));
+  };
   const removeItem = (pid: string) => {
     setShopping((s) => ({ ...s, overrides: { ...s.overrides, [pid]: { ...s.overrides[pid], removed: true } } }));
     toast(`«${index.products.get(pid)?.name}» удалён из списка`, {
@@ -57,17 +79,6 @@ function ShoppingView({ index, plan }: { index: CatalogIndex; plan: MenuPlan }) 
   };
   const restore = (pid: string) => setShopping((s) => ({ ...s, overrides: { ...s.overrides, [pid]: { ...s.overrides[pid], removed: false } } }));
   const removeManual = (id: string) => setShopping((s) => ({ ...s, manual: s.manual.filter((m) => m.id !== id) }));
-
-  /** После покупки остатки можно перенести в «Есть дома». */
-  const leftoversToPantry = () => {
-    const items = view.items.filter((i) => i.leftover > 0 && isChecked(i.productId));
-    if (!items.length) return toast("Отметьте купленные продукты — их остатки попадут в запасы");
-    for (const i of items) {
-      const cur = pantry.find((p) => p.productId === i.productId)?.amount ?? 0;
-      upsertPantry({ productId: i.productId, amount: Math.round((cur + i.leftover) * 100) / 100 });
-    }
-    toast.success(`Остатки ${items.length} ${plural(items.length, "продукта", "продуктов", "продуктов")} добавлены в «Есть дома»`);
-  };
 
   type Row = { kind: "item"; item: BasketItem } | { kind: "manual"; item: ManualItem };
   const groups = new Map<ShopCategory, Row[]>();
@@ -202,7 +213,7 @@ function ShoppingView({ index, plan }: { index: CatalogIndex; plan: MenuPlan }) 
           })}
 
           {groups.size === 0 && bought.length > 0 && (
-            <EmptyState icon={<ListChecks />} title="Всё куплено!" text="Остатки продуктов можно перенести в запасы, чтобы учесть их в следующем меню." action={<Button onClick={leftoversToPantry}>Перенести остатки в «Есть дома»</Button>} />
+            <EmptyState icon={<ListChecks />} title="Всё куплено!" text="Остатки от фасовки уже лежат в «Что дома» — они учтутся в следующем меню." />
           )}
 
           {bought.length > 0 && (
@@ -329,7 +340,9 @@ function ShoppingView({ index, plan }: { index: CatalogIndex; plan: MenuPlan }) 
             <h2 className="flex items-center gap-2 text-sm font-semibold">
               <Archive className="size-4" /> Остатки после готовки
             </h2>
-            <p className="mt-1 text-xs text-muted-foreground">Сколько останется из-за фасовки — на {formatMoney(view.totals.leftoverValue)}.</p>
+            <p className="mt-1 text-xs text-muted-foreground">
+              Сколько останется из-за фасовки — на {formatMoney(view.totals.leftoverValue)}. Когда отметите продукт купленным, его остаток сразу уйдёт в «Что дома».
+            </p>
             <ul className="mt-2 space-y-1 text-sm">
               {view.items
                 .filter((i) => i.leftover > 0)
@@ -339,7 +352,10 @@ function ShoppingView({ index, plan }: { index: CatalogIndex; plan: MenuPlan }) 
                   const p = index.products.get(i.productId)!;
                   return (
                     <li key={i.productId} className="flex justify-between gap-2">
-                      <span className="truncate">{p.name}</span>
+                      <span className="truncate">
+                        {p.name}
+                        {shopping.leftoverAdded?.[i.productId] ? <span className="text-primary"> · дома</span> : null}
+                      </span>
                       <span className="shrink-0 text-muted-foreground tabular">
                         {formatQty(i.leftover, p.unit)}
                         {p.shelfLifeDays ? ` · ${p.shelfLifeDays} дн.` : ""}
@@ -349,9 +365,6 @@ function ShoppingView({ index, plan }: { index: CatalogIndex; plan: MenuPlan }) 
                 })}
             </ul>
             <div className="mt-3 flex flex-col gap-2">
-              <Button size="sm" variant="outline" onClick={leftoversToPantry}>
-                Перенести остатки купленного в «Есть дома»
-              </Button>
               <Button size="sm" variant="soft" asChild>
                 <Link href="/cook?mode=leftovers">
                   <Sparkles /> Что приготовить из остатков

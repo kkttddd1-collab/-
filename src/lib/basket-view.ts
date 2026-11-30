@@ -13,7 +13,10 @@ export interface BasketView {
 
 /** Корзина с учётом ручных правок списка покупок (количество, магазин, удаление, свои позиции). */
 export function computeBasketView(index: CatalogIndex, plan: MenuPlan, pantry: PantryItem[], shopping: ShoppingState): BasketView {
-  const needs = computeNeeds(plan, index.recipes, pantry)
+  // Остатки купленного, уже лежащие дома, не считаем запасом для этого же меню — иначе список покупок «съёживался» бы.
+  const added = shopping.leftoverAdded ?? {};
+  const stock = pantry.map((p) => (added[p.productId] ? { ...p, amount: Math.max(0, p.amount - added[p.productId]) } : p));
+  const needs = computeNeeds(plan, index.recipes, stock)
     .filter((n) => !shopping.overrides[n.productId]?.removed)
     .map((n) => {
       const q = shopping.overrides[n.productId]?.qty;

@@ -5,6 +5,7 @@ export interface SharedShopping {
   overrides: Record<string, unknown>;
   checked: Record<string, boolean>;
   checkedAt?: Record<string, number>;
+  leftoverAdded?: Record<string, number>;
   manual: { id: string }[];
 }
 
@@ -40,5 +41,11 @@ export function mergeShared(server: SharedState, incoming: SharedState, fresh: b
     if (t) checkedAt[k] = t;
   }
   const manual = fresh ? b.manual : [...a.manual, ...b.manual.filter((m) => !a.manual.some((x) => x.id === m.id))];
-  return { plan: base.plan, shopping: { ...base.shopping, checked, checkedAt, manual } };
+  // Остатки, ушедшие в «Что дома», сохраняем только для товаров, которые остаются отмеченными купленными.
+  const leftoverAdded: Record<string, number> = {};
+  for (const k of Object.keys(checked)) {
+    const v = b.leftoverAdded?.[k] ?? a.leftoverAdded?.[k];
+    if (v) leftoverAdded[k] = v;
+  }
+  return { plan: base.plan, shopping: { ...base.shopping, checked, checkedAt, leftoverAdded, manual } };
 }
