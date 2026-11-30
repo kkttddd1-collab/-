@@ -5,6 +5,8 @@ import * as React from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input, Label, Select } from "@/components/ui/primitives";
+import type { Unit } from "@/domain/types";
+import { freeId, pantryInfo } from "@/lib/pantry-label";
 import type { CatalogIndex } from "@/domain/pricing";
 import { formatQty, unitShort } from "@/domain/units";
 import { PREF_CATEGORY_LABELS } from "@/lib/labels";
@@ -38,13 +40,22 @@ export function PantryEditor({ index, compact }: { index: CatalogIndex; compact?
   const upsertPantry = useApp((s) => s.upsertPantry);
   const removePantry = useApp((s) => s.removePantry);
   const [pid, setPid] = React.useState("");
+  /** Название, введённое вручную (если продукт не выбран из каталога). */
+  const [text, setText] = React.useState("");
+  const [freeUnit, setFreeUnit] = React.useState<Unit>("g");
   const [amount, setAmount] = React.useState("");
   // Срок годности: none — без срока, число — через N дней, custom — выбранная дата.
   const [exp, setExp] = React.useState<"none" | number | "custom">("none");
   const [custom, setCustom] = React.useState("");
   const products = React.useMemo(() => [...index.products.values()].sort((a, b) => a.name.localeCompare(b.name, "ru")), [index]);
   const product = pid ? index.products.get(pid) : undefined;
-  const unit = product?.unit;
+  const unit: Unit | undefined = product ? product.unit : text.trim() ? freeUnit : undefined;
+  const query = text.trim().toLowerCase().replace(/ё/g, "е");
+  // Подсказки из каталога: начало любого слова названия.
+  const suggestions = React.useMemo(
+    () => (!product && query.length >= 2 ? products.filter((p) => p.name.toLowerCase().replace(/ё/g, "е").split(/[\s,()]+/).some((w) => w.startsWith(query)) || p.name.toLowerCase().includes(query)).slice(0, 6) : []),
+    [products, query, product],
+  );
   const today = iso(new Date());
   const usual = product?.shelfLifeDays;
 
@@ -53,12 +64,15 @@ export function PantryEditor({ index, compact }: { index: CatalogIndex; compact?
   const add = (e: React.FormEvent) => {
     e.preventDefault();
     const v = Number(amount.replace(",", "."));
-    if (!pid) return toast.error("Выберите продукт");
+    if (!pid && !text.trim()) return toast.error("Выберите продукт или напишите его название");
     if (!Number.isFinite(v) || v <= 0 || v > 1e6) return toast.error("Введите количество больше нуля");
     if (exp === "custom" && !custom) return toast.error("Выберите дату или другой срок");
-    upsertPantry({ productId: pid, amount: v, expiresAt });
-    toast.success(`«${product?.name}» добавлен в запасы`);
+    const name = product?.name ?? text.trim().replace(/\s+/g, " ").slice(0, 80);
+    if (product) upsertPantry({ productId: pid, amount: v, expiresAt });
+    else upsertPantry({ productId: freeId(name, freeUnit), amount: v, expiresAt, name, unit: freeUnit });
+    toast.success(`«${name}» добавлен в «Что дома»`);
     setPid("");
+    setText("");
     setAmount("");
     setExp("none");
     setCustom("");
@@ -70,27 +84,74 @@ export function PantryEditor({ index, compact }: { index: CatalogIndex; compact?
     <div className="space-y-3">
       <form onSubmit={add} className="space-y-4">
         <div>
-          <Label htmlFor="pantry-product">Продукт</Label>
-          <Select id="pantry-product" aria-label="Продукт" value={pid} onChange={(e) => setPid(e.target.value)} className="mt-1.5 h-12 text-base">
-            <option value="">Какой продукт есть дома?</option>
-            {Object.entries(PREF_CATEGORY_LABELS).map(([cat, label]) => (
-              <optgroup key={cat} label={label}>
-                {products
-                  .filter((p) => p.category === cat)
-                  .map((p) => (
-                    <option key={p.id} value={p.id}>
-                      {p.name}
-                    </option>
+          <Label htmlFor="pantry-name">Продукт</Label>
+          {product ? (
+            <div className="mt-1.5 flex h-12 items-center justify-between gap-2 rounded-xl border border-primary bg-primary-soft px-4">
+              <span className="truncate text-base font-medium">{product.name}</span>
+              <button type="button" onClick={() => setPid("")} className="press cursor-pointer text-sm font-medium text-primary">
+                Изменить
+              </button>
+            </div>
+          ) : (
+            <>
+              <Input
+                id="pantry-name"
+                value={text}
+                onChange={(e) => setText(e.target.value)}
+                placeholder="Напишите, что это, например «творог»"
+                maxLength={80}
+                autoComplete="off"
+                className="mt-1.5 h-12 text-base"
+              />
+              {suggestions.length > 0 && (
+                <div className="fade-in mt-2" role="listbox" aria-label="Подсказки из каталога">
+                  <div className="mb-1.5 text-xs text-muted-foreground">Выберите из каталога — тогда учтётся в рецептах:</div>
+                  <div className="flex flex-wrap gap-2">
+                    {suggestions.map((p) => (
+                      <Chip key={p.id} active={false} onClick={() => (setPid(p.id), setText(""))}>
+                        {p.name}
+                      </Chip>
+                    ))}
+                  </div>
+                </div>
+              )}
+              {text.trim() && (
+                <div className="mt-3">
+                  <div className="mb-1.5 text-xs text-muted-foreground">В чём считаем свой продукт:</div>
+                  <div className="flex gap-2">
+                    {(["g", "ml", "pcs"] as const).map((u) => (
+                      <Chip key={u} active={freeUnit === u} onClick={() => setFreeUnit(u)}>
+                        {u === "g" ? "граммы" : u === "ml" ? "миллилитры" : "штуки"}
+                      </Chip>
+                    ))}
+                  </div>
+                </div>
+              )}
+              <details className="mt-2 text-sm">
+                <summary className="cursor-pointer text-muted-foreground">Или выбрать из полного списка</summary>
+                <Select aria-label="Продукт из списка" value={pid} onChange={(e) => (setPid(e.target.value), setText(""))} className="mt-2 h-12 text-base">
+                  <option value="">Выберите продукт…</option>
+                  {Object.entries(PREF_CATEGORY_LABELS).map(([cat, label]) => (
+                    <optgroup key={cat} label={label}>
+                      {products
+                        .filter((p) => p.category === cat)
+                        .map((p) => (
+                          <option key={p.id} value={p.id}>
+                            {p.name}
+                          </option>
+                        ))}
+                    </optgroup>
                   ))}
-              </optgroup>
-            ))}
-          </Select>
+                </Select>
+              </details>
+            </>
+          )}
         </div>
 
         <div>
           <Label htmlFor="pantry-amount">Сколько{unit ? `, ${unitShort(unit)}` : ""}</Label>
           <div className="relative mt-1.5">
-            <Input id="pantry-amount" aria-label="Количество" inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)} placeholder={unit ? "Введите количество" : "Сначала выберите продукт"} className="h-12 pr-12 text-base" />
+            <Input id="pantry-amount" aria-label="Количество" inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)} placeholder={unit ? "Введите количество" : "Сначала укажите продукт"} className="h-12 pr-12 text-base" />
             <span className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-sm text-muted-foreground">{unit ? unitShort(unit) : ""}</span>
           </div>
           {unit && (
@@ -141,7 +202,7 @@ export function PantryEditor({ index, compact }: { index: CatalogIndex; compact?
       ) : (
         <ul className="divide-y rounded-xl border">
           {sorted.map((p) => {
-            const prod = index.products.get(p.productId);
+            const prod = pantryInfo(p, index);
             if (!prod) return null;
             const soon = p.expiresAt && (new Date(p.expiresAt).getTime() - Date.now()) / 864e5 < 3;
             return (

@@ -1,6 +1,6 @@
 import "server-only";
 import { z } from "zod";
-import { settingsSchema } from "@/lib/schemas";
+import { storedSettingsSchema } from "@/lib/schemas";
 
 const planSchema = z.object({
   id: z.string().max(80),
@@ -23,7 +23,7 @@ const planSchema = z.object({
       }),
     )
     .max(14),
-  settings: settingsSchema,
+  settings: storedSettingsSchema,
   productOverrides: z.record(z.string().max(80), z.string().max(80)).optional(),
   warnings: z.array(z.string().max(500)).max(30),
 });

@@ -219,4 +219,7 @@ export interface PantryItem {
   productId: string;
   amount: number;
   expiresAt?: string;
+  /** Свой продукт (не из каталога): productId начинается с «free_». */
+  name?: string;
+  unit?: Unit;
 }

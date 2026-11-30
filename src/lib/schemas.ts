@@ -7,7 +7,7 @@ export const MEALS = ["breakfast", "lunch", "dinner", "snack"] as const;
 
 const shortText = z.string().trim().min(1).max(80);
 
-export const settingsSchema = z
+const settingsShape = z
   .object({
     budget: z.number({ error: "Укажите бюджет" }).min(100, "Минимальный бюджет — 100 ₽").max(1_000_000, "Слишком большой бюджет"),
     currency: z.literal("RUB"),
@@ -54,8 +54,18 @@ export const settingsSchema = z
       })
       .nullish(),
   })
-  .refine((s) => s.adults + s.children >= 1, { message: "Укажите хотя бы одного человека", path: ["adults"] })
-  .refine((s) => Object.values(s.meals).some(Boolean), { message: "Выберите хотя бы один приём пищи", path: ["meals"] });
+  ;
+
+const checkPeopleMeals = <T extends z.infer<typeof settingsShape>>(s: z.ZodType<T>) =>
+  s
+    .refine((v) => v.adults + v.children >= 1, { message: "Укажите хотя бы одного человека", path: ["adults"] })
+    .refine((v) => Object.values(v.meals).some(Boolean), { message: "Выберите хотя бы один приём пищи", path: ["meals"] });
+
+/** Сохранённые настройки: способы готовки могут быть не выбраны (по умолчанию ничего не отмечено). */
+export const storedSettingsSchema = checkPeopleMeals(settingsShape.extend({ methods: z.array(z.enum(METHODS)) }));
+
+/** Настройки для составления меню: нужен хотя бы один способ приготовления. */
+export const settingsSchema = checkPeopleMeals(settingsShape);
 
 const unit = z.enum(["g", "ml", "pcs"]);
 
@@ -106,12 +116,20 @@ export const buyItemSchema = z.object({
 export const logoSchema = z.string().max(80_000).regex(/^data:image\/(?:png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/);
 
 export const userDataSchema = z.object({
-  settings: settingsSchema,
+  settings: storedSettingsSchema,
   family: z
     .array(z.object({ id: z.string().max(60), name: shortText, isChild: z.boolean(), portion: z.number().min(0.2).max(2) }))
     .max(20),
   pantry: z
-    .array(z.object({ productId: z.string().max(80), amount: z.number().min(0).max(1e6), expiresAt: z.string().max(40).optional() }))
+    .array(
+      z.object({
+        productId: z.string().max(80),
+        amount: z.number().min(0).max(1e6),
+        expiresAt: z.string().max(40).optional(),
+        name: z.string().trim().min(1).max(80).optional(),
+        unit: unit.optional(),
+      }),
+    )
     .max(300),
   favorites: z.array(z.string().max(120)).max(500),
   customStores: z.array(storeSchema).max(20),

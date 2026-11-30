@@ -11,6 +11,7 @@ import { Card } from "@/components/ui/card-section";
 import { EmptyState } from "@/components/ui/primitives";
 import type { CatalogIndex } from "@/domain/pricing";
 import { formatQty } from "@/domain/units";
+import { isFreeItem, pantryInfo } from "@/lib/pantry-label";
 import { PREF_CATEGORY_LABELS } from "@/lib/labels";
 import { cn, plural } from "@/lib/utils";
 import { useApp } from "@/store/app-store";
@@ -24,14 +25,21 @@ function PantryView({ index }: { index: CatalogIndex }) {
   const pantry = useApp((s) => s.pantry);
   const removePantry = useApp((s) => s.removePantry);
   const [adding, setAdding] = React.useState(false);
-  const items = pantry.filter((p) => p.amount > 0 && index.products.has(p.productId));
+  const items = pantry.filter((p) => p.amount > 0 && pantryInfo(p, index));
+  const nameOf = (p: (typeof pantry)[number]) => pantryInfo(p, index)!.name;
   const soon = items.filter((p) => {
     const d = daysLeft(p.expiresAt);
     return d !== null && d <= 2;
   });
 
-  const groups = Object.entries(PREF_CATEGORY_LABELS)
-    .map(([cat, label]) => ({ label, rows: items.filter((p) => index.products.get(p.productId)?.category === cat).sort((a, b) => index.products.get(a.productId)!.name.localeCompare(index.products.get(b.productId)!.name, "ru")) }))
+  const groups = [
+    ...Object.entries(PREF_CATEGORY_LABELS).map(([cat, label]) => ({
+      label,
+      rows: items.filter((p) => !isFreeItem(p) && index.products.get(p.productId)?.category === cat),
+    })),
+    { label: "Свои продукты", rows: items.filter(isFreeItem) },
+  ]
+    .map((g) => ({ ...g, rows: [...g.rows].sort((a, b) => nameOf(a).localeCompare(nameOf(b), "ru")) }))
     .filter((g) => g.rows.length);
 
   return (
@@ -61,7 +69,7 @@ function PantryView({ index }: { index: CatalogIndex }) {
 
       {soon.length > 0 && (
         <div className="mb-4 rounded-2xl bg-warning-soft p-3 text-sm text-warning">
-          <b>Скоро испортится:</b> {soon.map((p) => index.products.get(p.productId)!.name.toLowerCase()).join(", ")}.{" "}
+          <b>Скоро испортится:</b> {soon.map((p) => nameOf(p).toLowerCase()).join(", ")}.{" "}
           <Link href="/cook?mode=leftovers" className="font-semibold underline">
             Приготовить из них
           </Link>
@@ -85,7 +93,7 @@ function PantryView({ index }: { index: CatalogIndex }) {
             <Card key={g.label} icon={<Refrigerator />} title={g.label}>
               <ul className="divide-y">
                 {g.rows.map((p) => {
-                  const prod = index.products.get(p.productId)!;
+                  const prod = pantryInfo(p, index)!;
                   const d = daysLeft(p.expiresAt);
                   return (
                     <li key={p.productId} className="flex items-center justify-between gap-3 py-2 text-sm">

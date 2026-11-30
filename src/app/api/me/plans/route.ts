@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import type { Prisma } from "@prisma/client";
 import { auth } from "@/auth";
-import { settingsSchema } from "@/lib/schemas";
+import { storedSettingsSchema } from "@/lib/schemas";
 import { prisma } from "@/server/db";
 import { jsonError, readJson, zodError } from "@/server/http";
 
@@ -22,7 +22,7 @@ const bodySchema = z.object({
     id: z.string().max(120),
     createdAt: z.string().max(40),
     days: z.array(z.object({ index: z.number().int().min(0).max(30), entries: z.array(entry).max(20) })).min(1).max(31),
-    settings: settingsSchema,
+    settings: storedSettingsSchema,
     productOverrides: z.record(z.string(), z.string()).optional(),
     warnings: z.array(z.string().max(500)).max(20),
   }),

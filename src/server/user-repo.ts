@@ -3,12 +3,20 @@ import type { Prisma } from "@prisma/client";
 import { INITIAL_SETTINGS } from "@/domain/defaults";
 import type { CookMethod, Equipment, MealType, PlannerSettings } from "@/domain/types";
 import { z } from "zod";
-import { buyItemSchema, logoSchema, settingsSchema, type UserData } from "@/lib/schemas";
+import { buyItemSchema, logoSchema, storedSettingsSchema, type UserData } from "@/lib/schemas";
 import { prisma } from "./db";
 
 /** Пользовательские магазины и рецепты хранятся с id «<userId>__<clientId>», чтобы id не пересекались между пользователями. */
 function buyItemsFromJson(v: unknown): UserData["buyList"] {
   const parsed = z.array(buyItemSchema).max(300).safeParse(v);
+  return parsed.success ? parsed.data : [];
+}
+
+const freePantrySchema = z.array(
+  z.object({ productId: z.string().max(80), amount: z.number().min(0).max(1e6), expiresAt: z.string().max(40).optional(), name: z.string().min(1).max(80), unit: z.enum(["g", "ml", "pcs"]) }),
+);
+function freePantryFromJson(v: unknown): UserData["pantry"] {
+  const parsed = freePantrySchema.max(300).safeParse(v);
   return parsed.success ? parsed.data : [];
 }
 
@@ -32,7 +40,7 @@ export async function loadUserData(userId: string): Promise<UserData> {
     prisma.recipe.findMany({ where: { userId }, include: { ingredients: { orderBy: { position: "asc" } } } }),
   ]);
 
-  const parsed = settingsSchema.safeParse({ ...INITIAL_SETTINGS, ...((profile?.settings as object) ?? {}) });
+  const parsed = storedSettingsSchema.safeParse({ ...INITIAL_SETTINGS, ...((profile?.settings as object) ?? {}) });
   const settings: PlannerSettings = parsed.success ? (parsed.data as PlannerSettings) : INITIAL_SETTINGS;
   // Предпочтения хранятся нормализованно — собираем их обратно в настройки.
   settings.preferences = Object.fromEntries(prefs.map((p) => [p.productId, p.preference]));
@@ -42,7 +50,10 @@ export async function loadUserData(userId: string): Promise<UserData> {
   return {
     settings,
     family: family.map((f) => ({ id: f.id, name: f.name, isChild: f.isChild, portion: f.portion })),
-    pantry: pantry.map((p) => ({ productId: p.productId, amount: p.amount, expiresAt: p.expiresAt?.toISOString().slice(0, 10) })),
+    pantry: [
+      ...pantry.map((p) => ({ productId: p.productId, amount: p.amount, expiresAt: p.expiresAt?.toISOString().slice(0, 10) })),
+      ...freePantryFromJson(profile?.customPantry),
+    ],
     favorites: favs.map((f) => (f.recipeId.includes("__") ? unns(f.recipeId) : f.recipeId)),
     customStores: stores.map((s) => ({ id: unns(s.id), name: s.name, color: s.color, note: s.note ?? undefined, custom: true as const })),
     customPrices: prices.map((p) => ({
@@ -92,9 +103,11 @@ export async function saveUserData(userId: string, data: UserData): Promise<void
 
   await prisma.$transaction(async (tx) => {
     const buyJson = data.buyList as unknown as Prisma.InputJsonValue;
+    // Свои продукты (вне каталога) хранятся в профиле, продукты каталога — в таблице запасов.
+    const freeJson = data.pantry.filter((p) => p.productId.startsWith("free_") && p.name && p.unit && p.amount > 0) as unknown as Prisma.InputJsonValue;
     // Для своих магазинов ключ логотипа — тот же «<userId>__id», что и у самого магазина.
     const logosJson = Object.fromEntries(Object.entries(data.storeLogos).map(([k, v]) => [customStoreIds.has(k) ? ns(userId, k) : k, v])) as unknown as Prisma.InputJsonValue;
-    await tx.profile.upsert({ where: { userId }, create: { userId, settings: settingsJson, buyList: buyJson, storeLogos: logosJson }, update: { settings: settingsJson, buyList: buyJson, storeLogos: logosJson } });
+    await tx.profile.upsert({ where: { userId }, create: { userId, settings: settingsJson, buyList: buyJson, storeLogos: logosJson, customPantry: freeJson }, update: { settings: settingsJson, buyList: buyJson, storeLogos: logosJson, customPantry: freeJson } });
 
     await tx.familyMember.deleteMany({ where: { userId } });
     if (data.family.length)

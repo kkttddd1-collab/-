@@ -39,6 +39,8 @@ model Profile {
   buyList   Json     @default("[]")
   /// Логотипы магазинов (data URL), загруженные пользователем: { storeId: "data:image/png;base64,..." }.
   storeLogos Json    @default("{}")
+  /// Продукты «Что дома», введённые вручную (не из каталога): [{ productId, name, unit, amount, expiresAt }].
+  customPantry Json  @default("[]")
   updatedAt DateTime @updatedAt
 }
 
