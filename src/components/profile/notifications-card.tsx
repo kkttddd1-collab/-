@@ -15,14 +15,39 @@ const b64 = (s: string) => {
   return Uint8Array.from(raw, (c) => c.charCodeAt(0));
 };
 
-/** Регистрация службы с уже АКТИВНЫМ обработчиком (подписаться на push можно только через неё). */
-async function activeReg(fresh = false): Promise<ServiceWorkerRegistration> {
-  if (fresh) {
-    for (const r of await navigator.serviceWorker.getRegistrations()) await r.unregister();
+/**
+ * Регистрация службы с АКТИВНЫМ обработчиком. Регистрируем явно и ждём активации именно этой регистрации
+ * (на iPhone `ready` может отдать «битую» регистрацию от прошлых попыток).
+ */
+async function activeReg(clean = false): Promise<ServiceWorkerRegistration> {
+  if (clean) {
+    for (const r of await navigator.serviceWorker.getRegistrations()) await r.unregister().catch(() => false);
+    await new Promise((res) => setTimeout(res, 300));
   }
-  if (!(await navigator.serviceWorker.getRegistration("/"))) await navigator.serviceWorker.register("/sw.js");
-  // ready отдаёт регистрацию, у которой обработчик уже активен
-  return navigator.serviceWorker.ready;
+  const reg = await navigator.serviceWorker.register("/sw.js", { scope: "/", updateViaCache: "none" });
+  const worker = reg.active ?? reg.waiting ?? reg.installing;
+  if (!worker) throw new Error("Служба уведомлений не запустилась");
+  if (worker.state !== "activated") {
+    await new Promise<void>((resolve, reject) => {
+      const check = () => {
+        if (worker.state === "activated") resolve();
+        else if (worker.state === "redundant") reject(new Error("Служба уведомлений не установилась"));
+      };
+      worker.addEventListener("statechange", check);
+      check();
+    });
+  }
+  return reg;
+}
+
+/** Подписка этого устройства (если служба «битая» или подписки нет — null). */
+async function currentSub(): Promise<PushSubscription | null> {
+  try {
+    const reg = await navigator.serviceWorker.getRegistration("/");
+    return (await reg?.pushManager.getSubscription()) ?? null;
+  } catch {
+    return null;
+  }
 }
 
 class StepError extends Error {
@@ -76,8 +101,7 @@ export function NotificationsCard() {
     (async () => {
       const j = (await (await fetch("/api/push")).json()) as { configured: boolean; publicKey: string | null; subscriptions: { endpoint: string; topics: Topics }[] };
       setServer(j);
-      const reg = await navigator.serviceWorker.getRegistration("/");
-      const cur = await reg?.pushManager.getSubscription();
+      const cur = await currentSub();
       const mine = j.subscriptions.find((s) => s.endpoint === cur?.endpoint);
       setEnabledOnServer(!!mine);
       if (mine) setTopics(mine.topics);
@@ -121,19 +145,17 @@ export function NotificationsCard() {
         if (perm !== "granted") throw new Error("Разрешение: вы не разрешили уведомления. Нажмите «Включить» ещё раз и выберите «Разрешить»");
       }
       const key = b64(server.publicKey);
-      const reg = await step("Служба уведомлений", () => withTimeout(activeReg()));
-      // Подписка браузера остаётся даже после «Выключить» — используем её; если сломалась, создаём заново.
-      let sub = await step("Подписка", () => reg.pushManager.getSubscription());
-      if (!sub) {
-        try {
-          sub = await withTimeout(reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: key }));
-        } catch {
-          // Повторная попытка с чистой регистрацией службы — помогает на iPhone после отключения.
-          sub = await step("Подписка", async () => {
-            const fresh = await withTimeout(activeReg(true));
-            return withTimeout(fresh.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: key }));
-          });
-        }
+      // Подписка браузера остаётся даже после «Выключить» — используем её. Если регистрация «битая», чистим и повторяем.
+      const subscribe = async (clean: boolean) => {
+        const reg = await withTimeout(activeReg(clean));
+        const existing = await reg.pushManager.getSubscription();
+        return existing ?? (await withTimeout(reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: key })));
+      };
+      let sub: PushSubscription;
+      try {
+        sub = await step("Подписка", () => subscribe(false));
+      } catch {
+        sub = await step("Подписка (повтор)", () => subscribe(true));
       }
       await step("Сохранение на сервере", () => withTimeout(save(sub!, topics)));
       setEnabledOnServer(true);
@@ -142,8 +164,7 @@ export function NotificationsCard() {
 
   const disable = () =>
     run(async () => {
-      const reg = await navigator.serviceWorker.getRegistration("/");
-      const cur = await reg?.pushManager.getSubscription();
+      const cur = await currentSub();
       // Отключаем на сервере; саму подписку браузера не трогаем, чтобы повторное включение работало сразу.
       if (cur) await fetch("/api/push", { method: "DELETE", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ endpoint: cur.endpoint }) });
       setEnabledOnServer(false);
@@ -154,7 +175,7 @@ export function NotificationsCard() {
     const next = { ...topics, ...patch };
     setTopics(next);
     try {
-      const cur = await (await navigator.serviceWorker.getRegistration("/"))?.pushManager.getSubscription();
+      const cur = await currentSub();
       if (cur) await save(cur, next);
     } catch {
       toast.error("Не удалось сохранить");
