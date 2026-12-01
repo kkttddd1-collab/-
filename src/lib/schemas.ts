@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { PANTRY_GROUPS } from "@/lib/labels";
 
 export const ALLERGENS = ["milk", "gluten", "eggs", "nuts", "peanuts", "fish", "shellfish", "soy", "sesame", "celery", "mustard"] as const;
 export const METHODS = ["oven", "pan", "boil", "stew", "grill", "multicooker", "airfryer", "raw"] as const;
@@ -128,6 +129,7 @@ export const userDataSchema = z.object({
         expiresAt: z.string().max(40).optional(),
         name: z.string().trim().min(1).max(80).optional(),
         unit: unit.optional(),
+        category: z.enum(PANTRY_GROUPS).optional(),
         updatedAt: z.number().optional(),
       }),
     )

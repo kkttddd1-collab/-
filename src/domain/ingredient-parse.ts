@@ -102,7 +102,7 @@ const RULES: [RegExp, string][] = [
   [/спагетти|макарон|паста|лапш/, "pasta"], [/перья|пенне|рожки/, "pasta_penne"],
   [/молок/, "milk"], [/кефир/, "kefir"], [/сметан/, "sour_cream"], [/творог/, "cottage_cheese"], [/йогурт/, "yogurt"],
   [/сливочн[а-яa-z0-9]* масл|масло сливочн/, "butter"], [/сливк/, "cream"], [/моцарелл/, "mozzarella"], [/брынз|фета/, "feta"], [/сыр/, "cheese"],
-  [/яйц/, "eggs"], [/лаваш/, "lavash"], [/ржан[а-яa-z0-9]* хлеб|хлеб ржан/, "rye_bread"], [/хлеб|батон|гренк/, "bread"],
+  [/яйц/, "eggs"], [/лаваш/, "lavash"], [/ржан[а-яa-z0-9]* хлеб|хлеб ржан/, "rye_bread"], [/хлеб|(?<![а-я])батон(?![а-я])|гренк/, "bread"],
   [/грецк|орех/, "walnuts"], [/арахис/, "peanuts"],
   [/оливков[а-яa-z0-9]* масл|масло оливков/, "olive_oil"], [/растительн[а-яa-z0-9]* масл|подсолнечн|масло/, "sunflower_oil"], [/сахар/, "sugar"], [/мед\b|мёд/, "honey"],
   [/мук/, "flour"], [/фасол/, "beans"], [/тофу/, "tofu"],
@@ -114,12 +114,19 @@ export interface MatchResult {
   confidence: number;
 }
 
+/** Начала слов, которые не указывают на продукт. */
+const WEAK_STEMS = new Set(["замор", "готов", "жарен", "варен", "запеч", "свеже", "домаш", "копче", "сушен", "консе", "нарез", "молот", "вялен", "соле", "мороз", "тушен", "отвар", "сырой", "сырое", "сырая"]);
+
 export function matchProduct(name: string, products: Product[]): MatchResult {
   const t = normalizeText(name);
   if (!t) return { productId: null, confidence: 0 };
   // Правила идут от более специфичных к общим («томатная паста» раньше «паста» и «томат»).
-  for (const [re, id] of RULES) if (re.test(name.toLowerCase().replace(/ё/g, "е")) && products.some((p) => p.id === id)) return { productId: id, confidence: 1 };
-  const words = t.split(" ").filter((w) => w.length > 2).map((w) => w.slice(0, 5));
+  // «без сахара» говорит, чего в продукте нет, а не что это за продукт
+  const cleaned = name.toLowerCase().replace(/ё/g, "е").replace(/(?<![а-я])без\s+[а-я0-9]+/g, " ");
+  for (const [re, id] of RULES) if (re.test(cleaned) && products.some((p) => p.id === id)) return { productId: id, confidence: 1 };
+  // Слова о способе приготовления и хранения («замороженные», «жареное») сами продукт не определяют.
+  const positive = t.replace(/(?<![а-я])без\s+[а-я0-9]+/g, " ");
+  const words = positive.split(" ").filter((w) => w.length > 2).map((w) => w.slice(0, 5)).filter((w) => !WEAK_STEMS.has(w));
   let best: { id: string; score: number } | null = null;
   for (const p of products) {
     const pw = normalizeText(p.name).split(" ").map((w) => w.slice(0, 5));

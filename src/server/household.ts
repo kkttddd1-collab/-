@@ -1,5 +1,6 @@
 import "server-only";
 import { z } from "zod";
+import { PANTRY_GROUPS } from "@/lib/labels";
 import { storedSettingsSchema } from "@/lib/schemas";
 
 /** Запись-словарь с ограничением числа ключей (чтобы участник не раздувал общие данные). */
@@ -46,6 +47,7 @@ const pantryItemSchema = z.object({
   expiresAt: z.string().max(40).optional(),
   name: z.string().max(80).optional(),
   unit: z.enum(["g", "ml", "pcs"]).optional(),
+  category: z.enum(PANTRY_GROUPS).optional(),
   updatedAt: z.number().optional(),
 });
 

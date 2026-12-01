@@ -7,6 +7,8 @@ export const MEAL_LABELS: Record<MealType, string> = {
   snack: "Перекус",
 };
 
+export const PANTRY_GROUPS = ["meat", "poultry", "fish", "seafood", "vegetables", "fruits", "grains", "pasta", "dairy", "eggs", "bread", "cheese", "nuts", "ready", "frozen", "other"] as const;
+
 export const PREF_CATEGORY_LABELS: Record<PrefCategory, string> = {
   meat: "Мясо",
   poultry: "Птица",
@@ -23,6 +25,9 @@ export const PREF_CATEGORY_LABELS: Record<PrefCategory, string> = {
   nuts: "Орехи",
   other: "Другое",
 };
+
+/** Группы «Что дома»: те же категории и две новые. */
+export const PANTRY_GROUP_LABELS: Record<(typeof PANTRY_GROUPS)[number], string> = { ...PREF_CATEGORY_LABELS, ready: "Готовая еда", frozen: "Заморозка" };
 
 
 export const SHOP_CATEGORY_LABELS: Record<ShopCategory, string> = {

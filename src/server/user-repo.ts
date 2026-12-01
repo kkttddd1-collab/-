@@ -4,6 +4,7 @@ import { INITIAL_SETTINGS } from "@/domain/defaults";
 import type { CookMethod, Equipment, MealType, PlannerSettings } from "@/domain/types";
 import { z } from "zod";
 import { buyItemSchema, logoSchema, storedSettingsSchema, type UserData } from "@/lib/schemas";
+import { PANTRY_GROUPS } from "@/lib/labels";
 import { prisma } from "./db";
 
 /** Пользовательские магазины и рецепты хранятся с id «<userId>__<clientId>», чтобы id не пересекались между пользователями. */
@@ -13,7 +14,7 @@ function buyItemsFromJson(v: unknown): UserData["buyList"] {
 }
 
 const freePantrySchema = z.array(
-  z.object({ productId: z.string().max(80), amount: z.number().min(0).max(1e6), expiresAt: z.string().max(40).optional(), name: z.string().min(1).max(80), unit: z.enum(["g", "ml", "pcs"]) }),
+  z.object({ productId: z.string().max(80), amount: z.number().min(0).max(1e6), expiresAt: z.string().max(40).optional(), name: z.string().min(1).max(80), unit: z.enum(["g", "ml", "pcs"]), category: z.enum(PANTRY_GROUPS).optional() }),
 );
 function freePantryFromJson(v: unknown): UserData["pantry"] {
   const parsed = freePantrySchema.max(300).safeParse(v);

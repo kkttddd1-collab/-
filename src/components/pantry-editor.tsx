@@ -5,11 +5,12 @@ import * as React from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input, Label, Select } from "@/components/ui/primitives";
-import type { Unit } from "@/domain/types";
+import { exactMatch, guessGroup, suggestLink } from "@/domain/pantry-link";
+import type { PantryGroup, Product, Unit } from "@/domain/types";
 import { freeId, pantryInfo } from "@/lib/pantry-label";
 import type { CatalogIndex } from "@/domain/pricing";
 import { formatQty, unitShort } from "@/domain/units";
-import { PREF_CATEGORY_LABELS } from "@/lib/labels";
+import { PANTRY_GROUPS, PANTRY_GROUP_LABELS, PREF_CATEGORY_LABELS } from "@/lib/labels";
 import { cn } from "@/lib/utils";
 import { useApp } from "@/store/app-store";
 
@@ -44,11 +45,20 @@ export function PantryEditor({ index, compact }: { index: CatalogIndex; compact?
   const [text, setText] = React.useState("");
   const [freeUnit, setFreeUnit] = React.useState<Unit>("g");
   const [amount, setAmount] = React.useState("");
+  /** Группа своего продукта: пока не выбрана вручную, подбирается по названию. */
+  const [group, setGroup] = React.useState<PantryGroup | null>(null);
+  /** «Похоже на продукт из каталога» — ждём ответа, а ответ «нет» запоминаем. */
+  const [confirmLink, setConfirmLink] = React.useState<Product | null>(null);
+  const [declined, setDeclined] = React.useState(false);
   // Срок годности: none — без срока, число — через N дней, custom — выбранная дата.
   const [exp, setExp] = React.useState<"none" | number | "custom">("none");
   const [custom, setCustom] = React.useState("");
   const products = React.useMemo(() => [...index.products.values()].sort((a, b) => a.name.localeCompare(b.name, "ru")), [index]);
-  const product = pid ? index.products.get(pid) : undefined;
+  const allProducts = React.useMemo(() => [...index.products.values()], [index]);
+  // Название точно совпало с продуктом каталога — он будет сохранён как продукт каталога
+  const exact = React.useMemo(() => (!pid && text.trim().length >= 2 ? exactMatch(text, allProducts) : null), [pid, text, allProducts]);
+  const product = pid ? index.products.get(pid) : exact ?? undefined;
+  const effectiveGroup: PantryGroup = group ?? guessGroup(text, allProducts);
   const unit: Unit | undefined = product ? product.unit : text.trim() ? freeUnit : undefined;
   const query = text.trim().toLowerCase().replace(/ё/g, "е");
   // Подсказки из каталога: начало любого слова названия.
@@ -68,11 +78,21 @@ export function PantryEditor({ index, compact }: { index: CatalogIndex; compact?
     if (!Number.isFinite(v) || v <= 0 || v > 1e6) return toast.error("Введите количество больше нуля");
     if (exp === "custom" && !custom) return toast.error("Выберите дату или другой срок");
     const name = product?.name ?? text.trim().replace(/\s+/g, " ").slice(0, 80);
-    if (product) upsertPantry({ productId: pid, amount: v, expiresAt });
-    else upsertPantry({ productId: freeId(name, freeUnit), amount: v, expiresAt, name, unit: freeUnit });
-    toast.success(`«${name}» добавлен в «Что дома»`);
+    if (!product && !declined) {
+      // Не точное, но похожее название: спрашиваем, не продукт ли это из каталога (тогда его увидят рецепты)
+      const s = suggestLink(name, allProducts);
+      if (s) return setConfirmLink(s.product);
+    }
+    if (product) {
+      const have = pantry.find((p) => p.productId === product.id);
+      upsertPantry({ productId: product.id, amount: Math.round(((have?.amount ?? 0) + v) * 100) / 100, expiresAt: have?.expiresAt && !expiresAt ? have.expiresAt : expiresAt });
+    } else upsertPantry({ productId: freeId(name, freeUnit), amount: v, expiresAt, name, unit: freeUnit, category: effectiveGroup });
+    toast.success(exact ? `«${name}» добавлен из каталога: рецепты его учтут` : `«${name}» добавлен в «Что дома»`);
     setPid("");
     setText("");
+    setGroup(null);
+    setConfirmLink(null);
+    setDeclined(false);
     setAmount("");
     setExp("none");
     setCustom("");
@@ -85,7 +105,7 @@ export function PantryEditor({ index, compact }: { index: CatalogIndex; compact?
       <form onSubmit={add} className="space-y-4">
         <div>
           <Label htmlFor="pantry-name">Продукт</Label>
-          {product ? (
+          {pid && product ? (
             <div className="mt-1.5 flex h-12 items-center justify-between gap-2 rounded-xl border border-primary bg-primary-soft px-4">
               <span className="truncate text-base font-medium">{product.name}</span>
               <button type="button" onClick={() => setPid("")} className="press cursor-pointer text-sm font-medium text-brand">
@@ -97,13 +117,42 @@ export function PantryEditor({ index, compact }: { index: CatalogIndex; compact?
               <Input
                 id="pantry-name"
                 value={text}
-                onChange={(e) => setText(e.target.value)}
+                onChange={(e) => (setText(e.target.value), setDeclined(false), setConfirmLink(null))}
                 placeholder="Напишите, что это, например «творог»"
                 maxLength={80}
                 autoComplete="off"
                 className="mt-1.5 h-12 text-base"
               />
-              {suggestions.length > 0 && (
+              {exact && (
+                <p className="fade-in mt-2 rounded-xl bg-success-soft px-3 py-2 text-sm text-success">
+                  Это продукт из каталога: «{exact.name}». Он будет сохранён как продукт каталога, и рецепты его учтут.
+                </p>
+              )}
+              {confirmLink && (
+                <div role="alertdialog" aria-label="Это продукт из каталога?" className="fade-in mt-2 space-y-2 rounded-xl border border-primary bg-primary-soft p-3 text-sm">
+                  <p>
+                    Похоже на «{confirmLink.name}» из каталога. Выбрать его, чтобы рецепты учитывали этот продукт?
+                  </p>
+                  <div className="flex flex-wrap gap-2">
+                    <Button
+                      type="button"
+                      size="sm"
+                      onClick={() => {
+                        setPid(confirmLink.id);
+                        setText("");
+                        setConfirmLink(null);
+                        toast("Выбрано из каталога. Проверьте количество и нажмите «Добавить».");
+                      }}
+                    >
+                      Да, из каталога
+                    </Button>
+                    <Button type="button" size="sm" variant="outline" onClick={() => (setConfirmLink(null), setDeclined(true))}>
+                      Нет, оставить своим
+                    </Button>
+                  </div>
+                </div>
+              )}
+              {suggestions.length > 0 && !exact && !confirmLink && (
                 <div className="fade-in mt-2" role="listbox" aria-label="Подсказки из каталога">
                   <div className="mb-1.5 text-xs text-muted-foreground">Выберите из каталога — тогда учтётся в рецептах:</div>
                   <div className="flex flex-wrap gap-2">
@@ -115,7 +164,7 @@ export function PantryEditor({ index, compact }: { index: CatalogIndex; compact?
                   </div>
                 </div>
               )}
-              {text.trim() && (
+              {text.trim() && !exact && (
                 <div className="mt-3">
                   <div className="mb-1.5 text-xs text-muted-foreground">В чём считаем свой продукт:</div>
                   <div className="flex gap-2">
@@ -125,6 +174,18 @@ export function PantryEditor({ index, compact }: { index: CatalogIndex; compact?
                       </Chip>
                     ))}
                   </div>
+                </div>
+              )}
+              {text.trim() && !exact && (
+                <div className="mt-3">
+                  <Label htmlFor="pantry-group">Группа</Label>
+                  <Select id="pantry-group" value={effectiveGroup} onChange={(e) => setGroup(e.target.value as PantryGroup)} className="mt-1.5 h-12 text-base">
+                    {PANTRY_GROUPS.map((g) => (
+                      <option key={g} value={g}>
+                        {PANTRY_GROUP_LABELS[g]}
+                      </option>
+                    ))}
+                  </Select>
                 </div>
               )}
               <details className="mt-2 text-sm">

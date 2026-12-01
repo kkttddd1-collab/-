@@ -3,10 +3,12 @@
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
 import { INITIAL_SETTINGS } from "@/domain/defaults";
+import { linkFree } from "@/domain/pantry-link";
 import type {
   MenuPlan,
   PantryItem,
   PlannerSettings,
+  Product,
   Recipe,
   ShopCategory,
   Store,
@@ -118,6 +120,8 @@ interface AppState {
   setPantry: (items: PantryItem[]) => void;
   upsertPantry: (item: PantryItem) => void;
   removePantry: (productId: string) => void;
+  /** Привязать свои продукты к продуктам каталога; возвращает, сколько привязано. */
+  linkPantry: (links: { freeId: string; product: Product }[]) => number;
   setStoreLogo: (storeId: string, dataUrl: string | null) => void;
   addRecipeToBuy: (
     recipeId: string,
@@ -232,6 +236,21 @@ export const useApp = create<AppState>()(
             ...touch(),
           };
         }),
+      linkPantry: (links) => {
+        let linked = 0;
+        set((s) => {
+          let next = s.pantry;
+          for (const l of links) {
+            const r = linkFree(next, l.freeId, l.product);
+            if (r) {
+              next = r;
+              linked++;
+            }
+          }
+          return linked ? { ...commitPantry(s.pantry, next, s.pantryDeleted), ...touch() } : {};
+        });
+        return linked;
+      },
       removePantry: (productId) =>
         set((s) => ({
           ...commitPantry(

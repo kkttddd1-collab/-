@@ -22,6 +22,9 @@ export type PrefCategory =
 /** Разделы списка покупок. */
 export type ShopCategory = "meat" | "fish" | "produce" | "dairy" | "grocery" | "bakery" | "other";
 
+/** Группы в «Что дома»: категории каталога плюс две для готовой еды и заморозки. */
+export type PantryGroup = PrefCategory | "ready" | "frozen";
+
 export type Allergen =
   | "milk"
   | "gluten"
@@ -222,6 +225,8 @@ export interface PantryItem {
   /** Свой продукт (не из каталога): productId начинается с «free_». */
   name?: string;
   unit?: Unit;
+  /** Группа своего продукта (у продуктов каталога группа берётся из каталога). */
+  category?: PantryGroup;
   /** Когда запись менялась (мс) — для слияния общего списка семьи. */
   updatedAt?: number;
 }
