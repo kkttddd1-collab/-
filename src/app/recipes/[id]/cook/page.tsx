@@ -124,7 +124,8 @@ function CookView({ index, id }: { index: CatalogIndex; id: string }) {
 
   const startTimer = (label: string, seconds: number) => {
     beepPrime();
-    setTimers((l) => [...l, { id: `${Date.now()}_${l.length}`, label, step, total: seconds, remaining: seconds, endsAt: Date.now() + seconds * 1000, done: false }]);
+    // На один шаг достаточно одного таймера: повторное нажатие (в том числе двойной тап) второй не создаёт
+    setTimers((l) => (l.some((tm) => tm.step === step) ? l : [...l, { id: `${Date.now()}_${l.length}`, label, step, total: seconds, remaining: seconds, endsAt: Date.now() + seconds * 1000, done: false }]));
   };
   const toggleTimer = (tid: string) =>
     setTimers((l) =>
@@ -206,7 +207,8 @@ function CookView({ index, id }: { index: CatalogIndex; id: string }) {
             </ul>
           )}
 
-          {found.length > 0 && (
+          {found.length > 0 && timers.some((tm) => tm.step === step) && <p className="mt-6 text-sm text-muted-foreground">Таймер для этого шага запущен: он внизу. Его можно поставить на паузу, сбросить или убрать.</p>}
+          {found.length > 0 && !timers.some((tm) => tm.step === step) && (
             <div className="mt-6 flex flex-wrap gap-2">
               {found.map((t) => (
                 <Button key={t.seconds} variant="outline" size="lg" onClick={() => startTimer(t.label, t.seconds)}>
