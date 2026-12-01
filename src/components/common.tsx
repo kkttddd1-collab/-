@@ -56,7 +56,7 @@ export function WithCatalog({ children }: { children: (index: CatalogIndex) => R
   if (error)
     return (
       <div className="flex flex-col items-start gap-3 rounded-2xl border border-danger/30 bg-danger-soft p-5 text-danger">
-        <div className="flex items-center gap-2 font-semibold">
+        <div className="flex items-center gap-2 font-medium">
           <AlertTriangle className="size-5" /> Не удалось загрузить каталог продуктов
         </div>
         <p className="text-sm">{error}. Проверьте подключение к интернету и попробуйте ещё раз.</p>
@@ -84,7 +84,7 @@ export function Stat({ label, value, hint, tone }: { label: string; value: React
   return (
     <div className="min-w-0">
       <div className="text-xs text-muted-foreground">{label}</div>
-      <div className={cn("text-lg font-semibold tabular sm:text-xl", tone === "primary" && "text-primary", tone === "danger" && "text-danger")}>{value}</div>
+      <div className={cn("text-lg font-medium tabular sm:text-xl", tone === "primary" && "text-brand", tone === "danger" && "text-danger")}>{value}</div>
       {hint && <div className="text-xs text-muted-foreground">{hint}</div>}
     </div>
   );

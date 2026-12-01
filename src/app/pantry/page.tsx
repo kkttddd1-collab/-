@@ -70,7 +70,7 @@ function PantryView({ index }: { index: CatalogIndex }) {
       {soon.length > 0 && (
         <div className="mb-4 rounded-2xl bg-warning-soft p-3 text-sm text-warning">
           <b>Скоро испортится:</b> {soon.map((p) => nameOf(p).toLowerCase()).join(", ")}.{" "}
-          <Link href="/cook?mode=leftovers" className="font-semibold underline">
+          <Link href="/cook?mode=leftovers" className="font-medium underline">
             Приготовить из них
           </Link>
         </div>
@@ -106,7 +106,7 @@ function PantryView({ index }: { index: CatalogIndex }) {
                         )}
                       </span>
                       <span className="flex shrink-0 items-center gap-1">
-                        <span className="font-semibold tabular">{formatQty(p.amount, prod.unit)}</span>
+                        <span className="font-medium tabular">{formatQty(p.amount, prod.unit)}</span>
                         <Button size="icon-sm" variant="ghost" aria-label={`Убрать ${prod.name}`} onClick={() => removePantry(p.productId)}>
                           <Trash2 />
                         </Button>

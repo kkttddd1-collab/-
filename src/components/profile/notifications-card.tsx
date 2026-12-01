@@ -98,7 +98,7 @@ export function NotificationsCard() {
   if (status !== "authenticated")
     return (
       <p className="text-sm text-muted-foreground">
-        Чтобы получать напоминания, <Link href="/login" className="font-medium text-primary underline">войдите в аккаунт</Link>.
+        Чтобы получать напоминания, <Link href="/login" className="font-medium text-brand underline">войдите в аккаунт</Link>.
       </p>
     );
   if (supported === false)
@@ -216,7 +216,7 @@ export function NotificationsCard() {
           Сбросить службу уведомлений
         </Button>
       )}
-      <Link href="/push-test" className="inline-block text-xs font-medium text-primary underline">
+      <Link href="/push-test" className="inline-block text-xs font-medium text-brand underline">
         Подробная диагностика уведомлений
       </Link>
       <details className="text-xs text-muted-foreground">

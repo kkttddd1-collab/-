@@ -54,7 +54,7 @@ export function ItemDialog({ item, plan, index, open, onOpenChange }: { item: Ba
               <Button onClick={saveQty}>Сохранить</Button>
             </div>
             {override.qty !== undefined && (
-              <button type="button" className="mt-1.5 inline-flex items-center gap-1 text-xs text-primary hover:underline cursor-pointer" onClick={() => patch({ qty: undefined })}>
+              <button type="button" className="mt-1.5 inline-flex items-center gap-1 text-xs text-brand hover:underline cursor-pointer" onClick={() => patch({ qty: undefined })}>
                 <RotateCcw className="size-3" /> Вернуть расчёт по меню
               </button>
             )}
@@ -83,7 +83,7 @@ export function ItemDialog({ item, plan, index, open, onOpenChange }: { item: Ba
                       {q ? (
                         <>
                           <span className="text-xs text-muted-foreground">{q.picks.map((p) => (p.loose ? formatQty(p.size * p.count, product.unit) : `${p.count} × ${p.label}`)).join(" + ")}</span>
-                          <span className="font-semibold tabular">{formatMoney(q.cost)}</span>
+                          <span className="font-medium tabular">{formatMoney(q.cost)}</span>
                         </>
                       ) : (
                         <span className="text-xs text-muted-foreground">нет в продаже</span>
@@ -94,7 +94,7 @@ export function ItemDialog({ item, plan, index, open, onOpenChange }: { item: Ba
               })}
             </ul>
             {override.storeId && (
-              <button type="button" className="mt-1.5 inline-flex items-center gap-1 text-xs text-primary hover:underline cursor-pointer" onClick={() => patch({ storeId: undefined })}>
+              <button type="button" className="mt-1.5 inline-flex items-center gap-1 text-xs text-brand hover:underline cursor-pointer" onClick={() => patch({ storeId: undefined })}>
                 <RotateCcw className="size-3" /> Выбирать магазин автоматически
               </button>
             )}
@@ -123,7 +123,7 @@ export function ItemDialog({ item, plan, index, open, onOpenChange }: { item: Ba
                       >
                         <span className="flex-1">
                           {o.product.name}
-                          {o.recommended && <span className="ml-1.5 text-xs text-primary">рекомендуем</span>}
+                          {o.recommended && <span className="ml-1.5 text-xs text-brand">рекомендуем</span>}
                           {o.unitPrice !== null && (
                             <span className="block text-xs text-muted-foreground">
                               ≈ {formatMoney(o.unitPrice * (product.unit === "pcs" ? 1 : 1000))}/{priceUnitLabel(product.unit)}
@@ -131,7 +131,7 @@ export function ItemDialog({ item, plan, index, open, onOpenChange }: { item: Ba
                           )}
                         </span>
                         {diff !== null && (
-                          <span className={cn("text-xs font-medium tabular", diff > 0 ? "text-danger" : "text-primary")}>
+                          <span className={cn("text-xs font-medium tabular", diff > 0 ? "text-danger" : "text-success")}>
                             {diff > 0 ? "+" : "−"}
                             {formatMoney(Math.abs(diff))}
                           </span>

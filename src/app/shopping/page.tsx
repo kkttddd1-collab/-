@@ -1,6 +1,6 @@
 "use client";
 
-import { Archive, FileSpreadsheet, ListChecks, Printer, Lightbulb, Pencil, Plus, RotateCcw, Sparkles, Trash2, Undo2 } from "lucide-react";
+import { Archive, ChefHat, FileSpreadsheet, ListChecks, Printer, Lightbulb, Pencil, Plus, RotateCcw, SlidersHorizontal, Trash2, Undo2 } from "lucide-react";
 import Link from "next/link";
 import * as React from "react";
 import { toast } from "sonner";
@@ -99,7 +99,7 @@ function ShoppingView({ index, plan }: { index: CatalogIndex; plan: MenuPlan }) 
               {m.quantity} · добавлено вручную {st && <>· {st.name}</>}
             </div>
           </div>
-          <span className="text-sm font-semibold tabular">{m.price ? formatMoney(m.price) : "—"}</span>
+          <span className="text-sm font-medium tabular">{m.price ? formatMoney(m.price) : "—"}</span>
           <Button size="icon-sm" variant="ghost" aria-label={`Удалить ${m.name}`} onClick={() => removeManual(m.id)}>
             <Trash2 />
           </Button>
@@ -137,7 +137,7 @@ function ShoppingView({ index, plan }: { index: CatalogIndex; plan: MenuPlan }) 
           </div>
         </button>
         <div className="text-right">
-          <div className="text-sm font-semibold tabular">{formatMoney(i.purchaseCost)}</div>
+          <div className="text-sm font-medium tabular">{formatMoney(i.purchaseCost)}</div>
           {i.usedCost < i.purchaseCost - 1 && <div className="text-[11px] text-muted-foreground tabular">в блюда {formatMoney(i.usedCost)}</div>}
           <div className="mt-1 flex justify-end">
             <Button size="icon-sm" variant="ghost" aria-label={`Изменить ${p.name}`} onClick={() => setEditing(i)}>
@@ -191,7 +191,7 @@ function ShoppingView({ index, plan }: { index: CatalogIndex; plan: MenuPlan }) 
             const sum = rows.reduce((s, r) => s + (r.kind === "item" ? r.item.purchaseCost : r.item.price || 0), 0);
             return (
               <section key={cat} className="overflow-hidden rounded-2xl border bg-card">
-                <h2 className="flex items-center justify-between bg-muted/60 px-4 py-2.5 text-sm font-semibold">
+                <h2 className="flex items-center justify-between bg-muted/60 px-4 py-2.5 text-sm font-medium">
                   {SHOP_CATEGORY_LABELS[cat]}
                   <span className="font-medium text-muted-foreground tabular">{formatMoney(sum)}</span>
                 </h2>
@@ -201,12 +201,12 @@ function ShoppingView({ index, plan }: { index: CatalogIndex; plan: MenuPlan }) 
           })}
 
           {groups.size === 0 && bought.length > 0 && (
-            <EmptyState icon={<ListChecks />} title="Всё куплено!" text="Остатки от фасовки уже лежат в «Что дома» — они учтутся в следующем меню." />
+            <EmptyState icon={<ListChecks />} title="Всё куплено" text="Остатки от фасовки уже лежат в «Что дома» — они учтутся в следующем меню." />
           )}
 
           {bought.length > 0 && (
             <section className="overflow-hidden rounded-2xl border bg-card opacity-90">
-              <h2 className="flex items-center justify-between px-4 py-2.5 text-sm font-semibold text-primary">
+              <h2 className="flex items-center justify-between px-4 py-2.5 text-sm font-medium text-success">
                 Куплено · {bought.length}
                 <span className="tabular">{formatMoney(view.totals.boughtCost)}</span>
               </h2>
@@ -216,7 +216,7 @@ function ShoppingView({ index, plan }: { index: CatalogIndex; plan: MenuPlan }) 
 
           {fromHome.length > 0 && (
             <section className="rounded-2xl border bg-card p-4">
-              <h2 className="text-sm font-semibold">Уже есть дома — покупать не нужно</h2>
+              <h2 className="text-sm font-medium">Уже есть дома — покупать не нужно</h2>
               <ul className="mt-2 flex flex-wrap gap-2">
                 {fromHome.map((i) => {
                   const p = index.products.get(i.productId)!;
@@ -234,7 +234,7 @@ function ShoppingView({ index, plan }: { index: CatalogIndex; plan: MenuPlan }) 
 
           {removed.length > 0 && (
             <section className="rounded-2xl border border-dashed p-4">
-              <h2 className="text-sm font-semibold text-muted-foreground">Удалено из списка</h2>
+              <h2 className="text-sm font-medium text-muted-foreground">Удалено из списка</h2>
               <ul className="mt-2 flex flex-wrap gap-2">
                 {removed.map((pid) => (
                   <li key={pid}>
@@ -250,7 +250,7 @@ function ShoppingView({ index, plan }: { index: CatalogIndex; plan: MenuPlan }) 
 
         <aside className="space-y-4 lg:sticky lg:top-8">
           <div className="rounded-2xl border bg-card p-4">
-            <h2 className="text-sm font-semibold">По магазинам</h2>
+            <h2 className="text-sm font-medium">По магазинам</h2>
             <ul className="mt-2 space-y-2">
               {Object.entries(view.totals.byStore).map(([sid, sum]) => {
                 const st = storeById.get(sid);
@@ -259,7 +259,7 @@ function ShoppingView({ index, plan }: { index: CatalogIndex; plan: MenuPlan }) 
                     <span className="flex items-center gap-2">
                       <StoreDot color={st?.color ?? "#999"} /> {st?.name ?? sid}
                     </span>
-                    <span className="font-semibold tabular">{formatMoney(sum)}</span>
+                    <span className="font-medium tabular">{formatMoney(sum)}</span>
                   </li>
                 );
               })}
@@ -278,7 +278,7 @@ function ShoppingView({ index, plan }: { index: CatalogIndex; plan: MenuPlan }) 
 
           {analogs.length > 0 && (
             <div className="rounded-2xl border bg-card p-4">
-              <h2 className="flex items-center gap-2 text-sm font-semibold">
+              <h2 className="flex items-center gap-2 text-sm font-medium">
                 <Lightbulb className="size-4 text-accent" /> Можно сэкономить
               </h2>
               <ul className="mt-2 space-y-2">
@@ -288,7 +288,7 @@ function ShoppingView({ index, plan }: { index: CatalogIndex; plan: MenuPlan }) 
                       «{index.products.get(a.alternativeId)?.name}» вместо «{index.products.get(a.productId)?.name}»
                     </p>
                     <div className="mt-2 flex items-center justify-between">
-                      <span className="font-semibold text-primary">−{formatMoney(a.savings)}</span>
+                      <span className="font-medium text-success">−{formatMoney(a.savings)}</span>
                       <Button
                         size="sm"
                         variant="soft"
@@ -308,7 +308,7 @@ function ShoppingView({ index, plan }: { index: CatalogIndex; plan: MenuPlan }) 
 
           {plan.productOverrides && Object.keys(plan.productOverrides).length > 0 && (
             <div className="rounded-2xl border bg-card p-4">
-              <h2 className="text-sm font-semibold">Замены продуктов</h2>
+              <h2 className="text-sm font-medium">Замены продуктов</h2>
               <ul className="mt-2 space-y-1.5 text-sm">
                 {Object.entries(plan.productOverrides).map(([from, to]) => (
                   <li key={from} className="flex items-center justify-between gap-2">
@@ -325,7 +325,7 @@ function ShoppingView({ index, plan }: { index: CatalogIndex; plan: MenuPlan }) 
           )}
 
           <div className="rounded-2xl border bg-card p-4">
-            <h2 className="flex items-center gap-2 text-sm font-semibold">
+            <h2 className="flex items-center gap-2 text-sm font-medium">
               <Archive className="size-4" /> Остатки после готовки
             </h2>
             <p className="mt-1 text-xs text-muted-foreground">
@@ -342,7 +342,7 @@ function ShoppingView({ index, plan }: { index: CatalogIndex; plan: MenuPlan }) 
                     <li key={i.productId} className="flex justify-between gap-2">
                       <span className="truncate">
                         {p.name}
-                        {shopping.leftoverAdded?.[i.productId] ? <span className="text-primary"> · дома</span> : null}
+                        {shopping.leftoverAdded?.[i.productId] ? <span className="text-brand"> · дома</span> : null}
                       </span>
                       <span className="shrink-0 text-muted-foreground tabular">
                         {formatQty(i.leftover, p.unit)}
@@ -355,7 +355,7 @@ function ShoppingView({ index, plan }: { index: CatalogIndex; plan: MenuPlan }) 
             <div className="mt-3 flex flex-col gap-2">
               <Button size="sm" variant="soft" asChild>
                 <Link href="/cook?mode=leftovers">
-                  <Sparkles /> Что приготовить из остатков
+                  <ChefHat /> Что приготовить из остатков
                 </Link>
               </Button>
             </div>
@@ -386,7 +386,7 @@ export default function ShoppingPage() {
               action={
                 <Button asChild>
                   <Link href="/planner">
-                    <Sparkles /> Составить меню
+                    <SlidersHorizontal /> Составить меню
                   </Link>
                 </Button>
               }

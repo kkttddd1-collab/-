@@ -95,7 +95,7 @@ function CookView({ index, id }: { index: CatalogIndex; id: string }) {
     return (
       <div className="fixed inset-0 z-50 grid place-items-center bg-background p-6 text-center">
         <div>
-          <p className="font-semibold">Рецепт не найден</p>
+          <p className="font-medium">Рецепт не найден</p>
           <Button asChild className="mt-3">
             <Link href="/recipes">К рецептам</Link>
           </Button>
@@ -141,17 +141,17 @@ function CookView({ index, id }: { index: CatalogIndex; id: string }) {
     const { pantry: next, deducted } = deductFromPantry(pantry, scaled);
     if (deducted.length) setPantry(next);
     setFinished(true);
-    toast.success(deducted.length ? `Приятного аппетита! Из «Есть дома» списано продуктов: ${deducted.length}` : "Приятного аппетита!");
+    toast.success(deducted.length ? `Приятного аппетита Из «Есть дома» списано продуктов: ${deducted.length}` : "Приятного аппетита");
   };
 
   if (finished) {
     return (
       <div className="fixed inset-0 z-50 grid place-items-center bg-background p-6 text-center">
         <div className="max-w-sm">
-          <span className="mx-auto grid size-16 place-items-center rounded-full bg-primary-soft text-primary">
+          <span className="mx-auto grid size-16 place-items-center rounded-full bg-success-soft text-success">
             <Check className="size-8" />
           </span>
-          <h1 className="mt-4 text-2xl font-bold">Готово!</h1>
+          <h1 className="mt-4 text-2xl font-medium">Готово</h1>
           <p className="mt-1 text-muted-foreground">«{recipe.name}» приготовлено. Использованные продукты списаны из «Есть дома».</p>
           <div className="mt-5 flex flex-col gap-2">
             <Button asChild>
@@ -174,7 +174,7 @@ function CookView({ index, id }: { index: CatalogIndex; id: string }) {
           <X />
         </Button>
         <div className="min-w-0 flex-1">
-          <div className="truncate text-sm font-semibold">{recipe.name}</div>
+          <div className="truncate text-sm font-medium">{recipe.name}</div>
           <div className="text-xs text-muted-foreground">
             Шаг {step + 1} из {steps.length} · {servings.toLocaleString("ru-RU")} порц.
           </div>
@@ -189,16 +189,16 @@ function CookView({ index, id }: { index: CatalogIndex; id: string }) {
 
       <main className="flex-1 overflow-y-auto px-5 py-6">
         <div className="mx-auto max-w-xl">
-          <span className="grid size-10 place-items-center rounded-full bg-primary text-lg font-bold text-primary-foreground">{step + 1}</span>
+          <span className="grid size-10 place-items-center rounded-full bg-primary text-lg font-medium text-primary-foreground">{step + 1}</span>
           <div key={step} className="fade-in mt-4">
             <StepVisual actions={actions} colors={stepColors} temp={temp} dish={recipe} />
           </div>
-          <p className="mt-4 text-2xl font-medium leading-snug sm:text-3xl">{steps[step]}</p>
+          <p className="font-display mt-4 text-2xl leading-snug sm:text-3xl">{steps[step]}</p>
 
           {stepIngredients.length > 0 && (
             <ul className="mt-4 flex flex-wrap gap-2" aria-label="Продукты на этом шаге">
               {stepIngredients.map((i) => (
-                <li key={i.productId} className="inline-flex items-center gap-2 rounded-full border bg-card px-3 py-1.5 text-sm">
+                <li key={i.productId} className="inline-flex items-center gap-2 rounded-[10px] border bg-card px-3 py-1.5 text-sm">
                   <span className="size-3 rounded-full" style={{ background: COLORS[i.productId]?.[0] ?? "#bbb" }} aria-hidden />
                   {i.name} <b className="tabular">{i.qty}</b>
                 </li>
@@ -229,7 +229,7 @@ function CookView({ index, id }: { index: CatalogIndex; id: string }) {
                   <div className="truncate text-xs text-muted-foreground">
                     Шаг {tm.step + 1} · {tm.label}
                   </div>
-                  <div className={cn("text-xl font-bold tabular", tm.done && "text-primary")}>{tm.done ? "Готово!" : formatClock(left)}</div>
+                  <div className={cn("text-xl font-medium tabular", tm.done && "text-success")}>{tm.done ? "Готово" : formatClock(left)}</div>
                 </div>
                 {!tm.done && (
                   <Button size="icon" variant="outline" aria-label={tm.endsAt ? "Пауза" : "Продолжить"} onClick={() => toggleTimer(tm.id)}>

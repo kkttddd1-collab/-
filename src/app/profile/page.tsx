@@ -29,7 +29,7 @@ function AccountCard() {
     return (
       <div className="flex flex-col gap-3 rounded-2xl border bg-primary-soft p-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <div className="font-semibold">Вы пользуетесь сервисом без аккаунта</div>
+          <div className="font-medium">Вы пользуетесь сервисом без аккаунта</div>
           <p className="text-sm text-muted-foreground">Данные хранятся только в этом браузере. Войдите, чтобы сохранить их в профиле и открыть на других устройствах.</p>
         </div>
         <div className="flex gap-2">
@@ -46,11 +46,11 @@ function AccountCard() {
     );
   return (
     <div className="flex items-center gap-3 rounded-2xl border bg-card p-4">
-      <span className="grid size-11 place-items-center rounded-full bg-primary-soft text-primary">
+      <span className="grid size-11 place-items-center rounded-full bg-primary-soft text-brand">
         <UserRound className="size-5" />
       </span>
       <div className="min-w-0 flex-1">
-        <div className="truncate font-semibold">{data.user?.name || data.user?.email}</div>
+        <div className="truncate font-medium">{data.user?.name || data.user?.email}</div>
         <div className="truncate text-sm text-muted-foreground">{data.user?.email} · данные сохраняются автоматически</div>
       </div>
       <Button
@@ -133,7 +133,7 @@ function RestrictionsSummary() {
   const s = useApp((st) => st.settings);
   const diets = (Object.keys(DIET_LABELS) as (keyof typeof DIET_LABELS)[]).filter((k) => s.diet[k]);
   return (
-    <Card icon={<ShieldAlert />} title="Ограничения и аллергии" action={<Link href="/planner#restrictions" className="text-sm font-medium text-primary">Изменить</Link>}>
+    <Card icon={<ShieldAlert />} title="Ограничения и аллергии" action={<Link href="/planner#restrictions" className="text-sm font-medium text-brand">Изменить</Link>}>
       <div className="flex flex-wrap gap-1.5">
         {diets.map((d) => (
           <Badge key={d} tone="primary">

@@ -20,8 +20,8 @@ export function Card({
   return (
     <section id={id} aria-labelledby={id ? `${id}-title` : undefined} className={cn("scroll-mt-20 rounded-2xl border bg-card p-4 sm:p-5", className)}>
       <div className="mb-4 flex items-center gap-3">
-        {icon && <span className="grid size-9 place-items-center rounded-xl bg-primary-soft text-primary [&_svg]:size-5">{icon}</span>}
-        <h2 id={id ? `${id}-title` : undefined} className="flex-1 text-base font-semibold">
+        {icon && <span className="text-muted-foreground [&_svg]:size-5">{icon}</span>}
+        <h2 id={id ? `${id}-title` : undefined} className="font-display flex-1 text-lg">
           {title}
         </h2>
         {action}

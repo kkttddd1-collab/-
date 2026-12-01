@@ -24,22 +24,6 @@ export const PREF_CATEGORY_LABELS: Record<PrefCategory, string> = {
   other: "Другое",
 };
 
-export const PREF_CATEGORY_EMOJI: Record<PrefCategory, string> = {
-  meat: "🥩",
-  poultry: "🍗",
-  fish: "🐟",
-  seafood: "🦐",
-  vegetables: "🥕",
-  fruits: "🍎",
-  grains: "🌾",
-  pasta: "🍝",
-  dairy: "🥛",
-  eggs: "🥚",
-  bread: "🍞",
-  cheese: "🧀",
-  nuts: "🥜",
-  other: "🫙",
-};
 
 export const SHOP_CATEGORY_LABELS: Record<ShopCategory, string> = {
   meat: "Мясо и птица",

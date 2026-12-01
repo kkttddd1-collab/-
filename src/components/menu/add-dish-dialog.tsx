@@ -54,7 +54,7 @@ export function AddDishDialog({ plan, dayIndex, index, open, onOpenChange }: { p
               ♥ Избранное
             </Button>
           </div>
-          <Link href="/recipes/new" className="inline-flex items-center gap-1.5 text-sm font-medium text-primary hover:underline">
+          <Link href="/recipes/new" className="inline-flex items-center gap-1.5 text-sm font-medium text-brand hover:underline">
             <Plus className="size-4" /> Создать собственное блюдо
           </Link>
           <ul className="space-y-2">

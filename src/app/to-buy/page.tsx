@@ -140,7 +140,7 @@ function ToBuyView({ index }: { index: CatalogIndex }) {
           </div>
         </div>
         <div className="text-right">
-          <div className="text-sm font-semibold tabular">{quote ? formatMoney(quote.cost) : "—"}</div>
+          <div className="text-sm font-medium tabular">{quote ? formatMoney(quote.cost) : "—"}</div>
           <div className="mt-1 flex justify-end gap-0.5">
             <Button
               size="sm"
@@ -199,13 +199,13 @@ function ToBuyView({ index }: { index: CatalogIndex }) {
           <div className="space-y-4">
             {SHOP_CATEGORY_ORDER.filter((c) => groups.has(c)).map((cat) => (
               <section key={cat} className="overflow-hidden rounded-2xl border bg-card">
-                <h2 className="bg-muted/60 px-4 py-2.5 text-sm font-semibold">{SHOP_CATEGORY_LABELS[cat]}</h2>
+                <h2 className="bg-muted/60 px-4 py-2.5 text-sm font-medium">{SHOP_CATEGORY_LABELS[cat]}</h2>
                 <ul className="divide-y">{groups.get(cat)!.map(renderRow)}</ul>
               </section>
             ))}
             {done.length > 0 && (
               <section className="overflow-hidden rounded-2xl border bg-card opacity-90">
-                <h2 className="px-4 py-2.5 text-sm font-semibold text-primary">Куплено · {done.length}</h2>
+                <h2 className="px-4 py-2.5 text-sm font-medium text-success">Куплено · {done.length}</h2>
                 <ul className="divide-y">{done.map(renderRow)}</ul>
               </section>
             )}

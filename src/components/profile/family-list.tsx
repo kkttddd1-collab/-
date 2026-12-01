@@ -35,7 +35,7 @@ export function FamilyListCard() {
       <p className="text-sm text-muted-foreground">
         Чтобы вести один список на всех и видеть отметки «куплено» на разных
         телефонах,{" "}
-        <Link href="/login" className="font-medium text-primary underline">
+        <Link href="/login" className="font-medium text-brand underline">
           войдите в аккаунт
         </Link>
         .
@@ -71,7 +71,7 @@ export function FamilyListCard() {
                 key={i}
                 className="flex items-center gap-3 px-3 py-2.5 text-sm"
               >
-                <span className="grid size-8 shrink-0 place-items-center rounded-full bg-primary-soft text-xs font-bold text-primary">
+                <span className="grid size-8 shrink-0 place-items-center rounded-full bg-primary-soft text-xs font-medium text-brand">
                   {p.name[0]?.toUpperCase()}
                 </span>
                 <span className="min-w-0 flex-1 truncate">{p.name}</span>
@@ -87,7 +87,7 @@ export function FamilyListCard() {
         <div className="flex items-center gap-2 rounded-xl bg-primary-soft p-3">
           <div className="flex-1">
             <div className="text-xs text-muted-foreground">Код приглашения</div>
-            <div className="font-mono text-xl font-semibold tracking-widest">
+            <div className="font-mono text-xl font-medium tracking-widest">
               {household.code}
             </div>
           </div>

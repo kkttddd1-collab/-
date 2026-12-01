@@ -1,6 +1,6 @@
 "use client";
 
-import { Heart, Loader2, RotateCcw, Sparkles } from "lucide-react";
+import { Heart, Loader2, RotateCcw, SlidersHorizontal } from "lucide-react";
 import { useRouter } from "next/navigation";
 import * as React from "react";
 import { toast } from "sonner";
@@ -86,7 +86,7 @@ function PlannerForm({ index }: { index: CatalogIndex }) {
           return;
         }
         setPlan(plan);
-        toast.success("Меню готово!");
+        toast.success("Меню готово");
         router.push("/menu");
       } catch (e) {
         console.error(e);
@@ -129,7 +129,7 @@ function PlannerForm({ index }: { index: CatalogIndex }) {
         {/* Итог и кнопка: на компьютере — липкая колонка, на смартфоне — панель над навигацией */}
         <aside className="hidden lg:block lg:sticky lg:top-8">
           <div className="rounded-2xl border bg-card p-5">
-            <h2 className="font-semibold">Ваши условия</h2>
+            <h2 className="font-medium">Ваши условия</h2>
             <dl className="mt-3 space-y-2 text-sm">
               <Row k="Бюджет" v={formatMoney(effectiveBudget(settings))} />
               <Row k="Период" v={`${settings.days} ${plural(settings.days, "день", "дня", "дней")}`} />
@@ -139,19 +139,19 @@ function PlannerForm({ index }: { index: CatalogIndex }) {
               <Row k="Аллергенов" v={String(settings.allergens.length + settings.customAllergies.length)} />
             </dl>
             <Button size="lg" className="mt-5 w-full" onClick={submit} disabled={busy}>
-              {busy ? <Loader2 className="animate-spin" /> : <Sparkles />} Составить меню
+              {busy ? <Loader2 className="animate-spin" /> : <SlidersHorizontal />} Составить меню
             </Button>
           </div>
         </aside>
       </div>
-      <div className="fixed inset-x-0 bottom-[calc(5.75rem+env(safe-area-inset-bottom))] z-30 border-y bg-card/95 px-4 py-3 backdrop-blur lg:hidden">
+      <div className="fixed inset-x-0 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-30 border-y bg-card/95 px-4 py-3 backdrop-blur lg:hidden">
         <div className="mx-auto flex max-w-lg items-center gap-3">
           <div className="min-w-0 flex-1 text-xs text-muted-foreground">
-            <div className="text-base font-semibold text-foreground tabular">{formatMoney(effectiveBudget(settings))}</div>
+            <div className="text-base font-medium text-foreground tabular">{formatMoney(effectiveBudget(settings))}</div>
             {settings.days} {plural(settings.days, "день", "дня", "дней")} · {people} {plural(people, "человек", "человека", "человек")}
           </div>
           <Button size="lg" onClick={submit} disabled={busy}>
-            {busy ? <Loader2 className="animate-spin" /> : <Sparkles />} Составить меню
+            {busy ? <Loader2 className="animate-spin" /> : <SlidersHorizontal />} Составить меню
           </Button>
         </div>
       </div>

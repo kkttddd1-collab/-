@@ -18,7 +18,7 @@ export function StoreMark({ store, size = "md", className }: { store: Pick<Store
     // eslint-disable-next-line @next/next/no-img-element
     return <img src={logo} alt={store.name} className={cn("shrink-0 bg-white object-contain ring-1 ring-black/10", SIZES[size], className)} />;
   return (
-    <span className={cn("grid shrink-0 place-items-center font-bold text-white", SIZES[size], className)} style={{ background: store.color }} aria-hidden>
+    <span className={cn("grid shrink-0 place-items-center font-medium text-white", SIZES[size], className)} style={{ background: store.color }} aria-hidden>
       {store.name[0]}
     </span>
   );

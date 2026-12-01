@@ -5,7 +5,7 @@ import * as React from "react";
 import { Input } from "@/components/ui/primitives";
 import type { CatalogIndex } from "@/domain/pricing";
 import type { FoodPreference, PlannerSettings, PrefCategory, Product } from "@/domain/types";
-import { PREF_CATEGORY_EMOJI, PREF_CATEGORY_LABELS } from "@/lib/labels";
+import { PREF_CATEGORY_LABELS } from "@/lib/labels";
 import { cn } from "@/lib/utils";
 import { TagInput } from "./tag-input";
 
@@ -116,19 +116,16 @@ export function PreferencesEditor({
                   aria-expanded={isOpen}
                   onClick={() => setOpen(isOpen ? null : cat)}
                 >
-                  <span className="text-xl" aria-hidden>
-                    {PREF_CATEGORY_EMOJI[cat]}
-                  </span>
                   <span className="flex-1 text-sm font-medium">{PREF_CATEGORY_LABELS[cat]}</span>
-                  {likes > 0 && <span className="rounded-full bg-primary-soft px-2 py-0.5 text-xs text-primary">♥ {likes}</span>}
-                  {excl > 0 && <span className="rounded-full bg-danger-soft px-2 py-0.5 text-xs text-danger">✕ {excl}</span>}
+                  {likes > 0 && <span className="tabular rounded-md bg-primary-soft px-2 py-0.5 text-xs text-brand">любимых {likes}</span>}
+                  {excl > 0 && <span className="tabular rounded-md bg-danger-soft px-2 py-0.5 text-xs text-danger">исключено {excl}</span>}
                   <ChevronDown className={cn("size-4 text-muted-foreground transition-transform", isOpen && "rotate-180")} />
                 </button>
                 {isOpen && (
                   <div className="px-3 pb-3">
                     <div className="mb-1 flex flex-wrap gap-2 text-xs">
                       <span className="text-muted-foreground">Вся категория:</span>
-                      <button type="button" className="text-primary hover:underline cursor-pointer" onClick={() => setCategory(cat, "like")}>
+                      <button type="button" className="text-brand hover:underline cursor-pointer" onClick={() => setCategory(cat, "like")}>
                         люблю
                       </button>
                       <button type="button" className="hover:underline cursor-pointer" onClick={() => setCategory(cat, "neutral")}>

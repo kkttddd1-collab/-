@@ -8,7 +8,7 @@ import { RecipeImage } from "@/components/common";
 import { RecipeDetails } from "@/components/recipes/recipe-details";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
-import { Badge, Label, Select } from "@/components/ui/primitives";
+import { Label, Select } from "@/components/ui/primitives";
 import { rankCandidates, replaceEntry, stateFromPlan } from "@/domain/generator";
 import { moveEntry, removeEntry, setServings } from "@/domain/plan-ops";
 import { dishCost, type CatalogIndex } from "@/domain/pricing";
@@ -63,7 +63,7 @@ export function DishCard({ entry, plan, index, dayIndex }: { entry: PlanEntry; p
       </button>
       <div className="flex min-w-0 flex-1 flex-col gap-1.5 sm:p-4 sm:pt-1">
         <div className="flex items-center justify-between gap-2">
-          <Badge tone="primary">{MEAL_LABELS[entry.mealType]}</Badge>
+          <span className="text-xs text-brand">{MEAL_LABELS[entry.mealType]}</span>
           <div className="flex items-center">
             <button
               type="button"
@@ -85,7 +85,7 @@ export function DishCard({ entry, plan, index, dayIndex }: { entry: PlanEntry; p
             />
           </div>
         </div>
-        <button type="button" onClick={() => setDialog("recipe")} className="text-left font-semibold leading-snug hover:text-primary cursor-pointer">
+        <button type="button" onClick={() => setDialog("recipe")} className="font-display text-left text-lg leading-6 hover:text-brand cursor-pointer">
           {recipe.name}
         </button>
         <div className="flex flex-wrap gap-x-3 gap-y-1 text-xs text-muted-foreground">
@@ -103,8 +103,8 @@ export function DishCard({ entry, plan, index, dayIndex }: { entry: PlanEntry; p
           Б {recipe.protein} · Ж {recipe.fat} · У {recipe.carbs} г
         </div>
         <div className="mt-auto flex items-center justify-between pt-1">
-          <span className="text-sm font-semibold tabular">≈ {formatMoney(cost)}</span>
-          <Button size="sm" variant="ghost" onClick={quickReplace} className="text-primary">
+          <span className="text-sm tabular">≈ {formatMoney(cost)}</span>
+          <Button size="sm" variant="ghost" onClick={quickReplace} className="text-brand">
             <RefreshCw /> Заменить
           </Button>
         </div>
@@ -223,8 +223,8 @@ function ReplaceDialog({
                       </span>
                     </span>
                     <span className="text-right text-sm">
-                      <span className="block font-semibold tabular">{formatMoney(cost)}</span>
-                      <span className={cn("text-xs tabular", delta > 0 ? "text-danger" : "text-primary")}>
+                      <span className="block font-medium tabular">{formatMoney(cost)}</span>
+                      <span className={cn("text-xs tabular", delta > 0 ? "text-danger" : "text-success")}>
                         {delta > 0 ? "+" : delta < 0 ? "−" : ""}
                         {formatMoney(Math.abs(delta))}
                       </span>

@@ -35,7 +35,7 @@ export function StepsEditor({ steps, onChange }: { steps: string[]; onChange: (s
         {steps.map((text, i) => (
           <li key={i} className="rounded-xl border bg-card p-2">
             <div className="flex gap-2">
-            <span className="mt-1 grid size-7 shrink-0 place-items-center rounded-full bg-primary-soft text-sm font-semibold text-primary" aria-hidden>
+            <span className="mt-1 grid size-7 shrink-0 place-items-center rounded-full bg-primary-soft text-sm font-medium text-brand" aria-hidden>
               {i + 1}
             </span>
             <Textarea

@@ -177,7 +177,7 @@ export function MenuHistory() {
                 <div className="text-sm font-medium">
                   {r.title}{" "}
                   {planId === currentPlanId && (
-                    <span className="text-xs text-primary">· текущее</span>
+                    <span className="text-xs text-brand">· текущее</span>
                   )}
                 </div>
                 <div className="text-xs text-muted-foreground">

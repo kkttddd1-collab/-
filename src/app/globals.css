@@ -3,45 +3,56 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {
-  --background: #f7f8f6;
-  --foreground: #16211b;
+  /* Нейтральные ступени с тёплым оттенком: фон, поверхности, линии, три роли текста */
+  --background: #f5f5f2;
+  --foreground: #181816;
   --card: #ffffff;
-  --card-foreground: #16211b;
-  --muted: #eef1ed;
-  --muted-foreground: #5f6b64;
-  --border: #e2e7e2;
-  --input: #d7ddd8;
-  --primary: #1f8a4c;
+  --card-foreground: #181816;
+  --muted: #ecece7;
+  --muted-foreground: #6b6a62;
+  --border: #e3e3dd;
+  --input: #d6d6ce;
+  /* Один акцент — свекольный: заливка (белый текст ≥ 4.5:1) и текст/значки */
+  --primary: #a3234b;
   --primary-foreground: #ffffff;
-  --primary-soft: #e3f3e9;
-  --accent: #f4a340;
-  --accent-soft: #fdf0de;
-  --danger: #d93f3f;
-  --danger-soft: #fbe6e6;
-  --warning: #b7791f;
-  --warning-soft: #fdf3dc;
-  --ring: #1f8a4c55;
+  --brand: #a3234b;
+  --primary-soft: #f1e5e7;
+  --dish-bg: #f1e5e7;
+  /* Вторичные смысловые цвета: только для статусов */
+  --accent: #b5530d;
+  --accent-soft: #f3e8da;
+  --success: #1f7a45;
+  --success-soft: #e3f0e7;
+  --danger: #c4361a;
+  --danger-soft: #f8e6e1;
+  --warning: #8a5a0a;
+  --warning-soft: #f6ecd6;
+  --ring: #a3234b55;
 }
 
 .dark {
-  --background: #0f1512;
-  --foreground: #e7ece9;
-  --card: #161e1a;
-  --card-foreground: #e7ece9;
-  --muted: #1e2823;
-  --muted-foreground: #98a59e;
-  --border: #26322c;
-  --input: #34433b;
-  --primary: #3dbb6f;
-  --primary-foreground: #06140c;
-  --primary-soft: #173525;
-  --accent: #f4a340;
-  --accent-soft: #3a2a14;
-  --danger: #f06565;
-  --danger-soft: #3b1a1a;
+  --background: #151513;
+  --foreground: #eeeeea;
+  --card: #1b1b19;
+  --card-foreground: #eeeeea;
+  --muted: #252522;
+  --muted-foreground: #9a998f;
+  --border: #2a2a27;
+  --input: #3a3a36;
+  --primary: #a3234b;
+  --primary-foreground: #ffffff;
+  --brand: #ee8aa5;
+  --primary-soft: #271f21;
+  --dish-bg: #271f21;
+  --accent: #f0a15a;
+  --accent-soft: #28231b;
+  --success: #4cc38a;
+  --success-soft: #1c2a22;
+  --danger: #f0846a;
+  --danger-soft: #2e1f1b;
   --warning: #e0a948;
-  --warning-soft: #3a2d12;
-  --ring: #3dbb6f66;
+  --warning-soft: #2a2417;
+  --ring: #ee8aa566;
 }
 
 @theme inline {
@@ -55,15 +66,19 @@
   --color-input: var(--input);
   --color-primary: var(--primary);
   --color-primary-foreground: var(--primary-foreground);
+  --color-brand: var(--brand);
   --color-primary-soft: var(--primary-soft);
   --color-accent: var(--accent);
   --color-accent-soft: var(--accent-soft);
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
   --color-danger: var(--danger);
   --color-danger-soft: var(--danger-soft);
   --color-warning: var(--warning);
   --color-warning-soft: var(--warning-soft);
   --color-ring: var(--ring);
-  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-onest), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-literata), Georgia, ui-serif, serif;
 }
 
 html {
@@ -75,6 +90,13 @@ body {
   color: var(--foreground);
   font-family: var(--font-sans);
   font-feature-settings: "tnum" 0;
+}
+
+/* Заголовки страниц, названия блюд и разделов набраны антиквой, остальное — гротеском */
+.font-display {
+  font-family: var(--font-serif);
+  font-weight: 500;
+  letter-spacing: -0.005em;
 }
 
 * {
@@ -201,7 +223,7 @@ body {
   transition: transform 0.16s var(--ease-out), background-color 0.2s, color 0.2s, box-shadow 0.2s, filter 0.2s;
 }
 .press:active {
-  transform: scale(0.95);
+  transform: scale(0.97);
 }
 
 @media (prefers-reduced-motion: reduce) {

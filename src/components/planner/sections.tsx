@@ -42,7 +42,7 @@ export function BudgetSection({ s, set, errors }: SectionProps) {
                 setText(v);
                 set({ budget: v ? Number(v) : 0 });
               }}
-              className="pr-10 text-lg font-semibold"
+              className="pr-10 text-lg font-medium"
             />
             <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground">₽</span>
           </div>
@@ -104,7 +104,7 @@ export function PeopleSection({ s, set, errors }: SectionProps) {
       </div>
       <FieldError>{errors.adults}</FieldError>
       <details className="mt-4 group">
-        <summary className="cursor-pointer text-sm font-medium text-primary">Настроить размер порций</summary>
+        <summary className="cursor-pointer text-sm font-medium text-brand">Настроить размер порций</summary>
         <div className="mt-3 grid gap-4 sm:grid-cols-2">
           <div className="flex items-center justify-between gap-3">
             <span className="text-sm">Порция взрослого</span>
@@ -133,7 +133,7 @@ export function StoresSection({ s, set, errors, index }: SectionProps & { index:
       title="Магазины"
       id="stores"
       action={
-        <Link href="/stores" className="text-sm font-medium text-primary hover:underline">
+        <Link href="/stores" className="text-sm font-medium text-brand hover:underline">
           Каталог и цены
         </Link>
       }
@@ -202,9 +202,9 @@ export function ModeSection({ s, set }: SectionProps) {
               s.mode === m ? "border-primary bg-primary-soft" : "hover:bg-muted",
             )}
           >
-            <span className={cn("mt-0.5 [&_svg]:size-5", s.mode === m ? "text-primary" : "text-muted-foreground")}>{icons[m]}</span>
+            <span className={cn("mt-0.5 [&_svg]:size-5", s.mode === m ? "text-brand" : "text-muted-foreground")}>{icons[m]}</span>
             <span>
-              <span className="block text-sm font-semibold">{MODE_LABELS[m].title}</span>
+              <span className="block text-sm font-medium">{MODE_LABELS[m].title}</span>
               <span className="block text-xs text-muted-foreground">{MODE_LABELS[m].text}</span>
             </span>
           </button>
@@ -247,7 +247,7 @@ export function RestrictionsSection({ s, set }: SectionProps) {
         ))}
       </div>
       <div className="mt-4 rounded-xl border border-danger/30 bg-danger-soft/50 p-3">
-        <div className="text-sm font-semibold text-danger">Аллергии и непереносимость</div>
+        <div className="text-sm font-medium text-danger">Аллергии и непереносимость</div>
         <p className="mb-2 text-xs text-muted-foreground">
           Самый высокий приоритет: блюда с этими продуктами не попадут в меню, даже если продукт отмечен как любимый.
         </p>

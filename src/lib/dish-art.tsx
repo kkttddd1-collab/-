@@ -1,13 +1,8 @@
 import * as React from "react";
-import type { MealType } from "@/domain/types";
 import { COLORS, dishColors, dishKind, hash, rngFrom, soupBase, type DishKind, type DishLike } from "./dish-logic";
 
 export { dishColors, dishKind };
 export type { DishKind, DishLike };
-
-const BG: Record<MealType, [string, string]> = {
-  breakfast: ["#fff1d6", "#ffd9a0"], lunch: ["#e4f3df", "#bfe0b4"], dinner: ["#e3e9f7", "#c3cff0"], snack: ["#fbe3ec", "#f4bfd1"],
-};
 
 type P = { c: [string, string][]; r: () => number; kind: DishKind; soup: [string, string] };
 
@@ -209,21 +204,10 @@ function scene({ c, r, kind, soup }: P): React.ReactNode {
 export function DishArt({ dish, className }: { dish: DishLike; className?: string }) {
   const kind = dishKind(dish);
   const colors = dishColors(dish);
-  const meal = dish.mealTypes?.[0] ?? "lunch";
-  const [bg1, bg2] = BG[meal];
   const rnd = rngFrom(hash(dish.id));
-  const gid = `bg-${hash(dish.id).toString(36)}`;
   return (
     <svg viewBox="0 0 200 150" preserveAspectRatio="xMidYMid slice" role="img" aria-label={dish.name} className={className}>
-      <defs>
-        <linearGradient id={gid} x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor={bg1} />
-          <stop offset="1" stopColor={bg2} />
-        </linearGradient>
-      </defs>
-      <rect width="200" height="150" fill={`url(#${gid})`} />
-      <circle cx="176" cy="20" r="34" fill="#fff" opacity="0.28" />
-      <circle cx="24" cy="132" r="26" fill="#fff" opacity="0.22" />
+      <rect width="200" height="150" fill="var(--dish-bg)" />
       {scene({ c: colors, r: rnd, kind, soup: soupBase(dish) })}
     </svg>
   );

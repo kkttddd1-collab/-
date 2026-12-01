@@ -98,7 +98,7 @@ function StoresView({ index }: { index: CatalogIndex }) {
               <div className="flex items-start gap-3">
                 <StoreMark store={s} size="md" />
                 <div className="min-w-0 flex-1">
-                  <div className="flex items-center gap-2 font-semibold">
+                  <div className="flex items-center gap-2 font-medium">
                     {s.name} {priority && <Star className="size-4 fill-accent text-accent" aria-label="приоритетный" />}
                   </div>
                   <div className="text-xs text-muted-foreground">{s.note}</div>
@@ -161,7 +161,7 @@ function StoresView({ index }: { index: CatalogIndex }) {
         (!comparison ? (
           <div className="mt-4 rounded-2xl border border-dashed bg-card p-6 text-center text-sm text-muted-foreground">
             Сравнение строится по списку покупок из вашего меню.{" "}
-            <Link href="/planner" className="font-medium text-primary">
+            <Link href="/planner" className="font-medium text-brand">
               Составьте меню
             </Link>
             , чтобы увидеть, где корзина выйдет дешевле.
@@ -180,7 +180,7 @@ function StoresView({ index }: { index: CatalogIndex }) {
                   return (
                     <div key={q.storeId} className={cn("rounded-2xl border bg-card p-4", isBest && "border-primary ring-2 ring-primary/20")}>
                       <div className="flex items-center justify-between">
-                        <span className="flex items-center gap-2 font-semibold">
+                        <span className="flex items-center gap-2 font-medium">
                           <StoreMark store={s} size="sm" /> {s.name}
                         </span>
                         {isBest && (
@@ -189,7 +189,7 @@ function StoresView({ index }: { index: CatalogIndex }) {
                           </Badge>
                         )}
                       </div>
-                      <div className="mt-2 text-2xl font-bold tabular">{formatMoney(q.fullTotal)}</div>
+                      <div className="mt-2 font-display text-2xl tabular">{formatMoney(q.fullTotal)}</div>
                       <div className="text-xs text-muted-foreground">
                         {q.missing.length ? `нет ${q.missing.length} товаров — докупить в другом магазине` : "вся корзина в одном магазине"}
                       </div>
@@ -200,17 +200,17 @@ function StoresView({ index }: { index: CatalogIndex }) {
                     </div>
                   );
                 })}
-              <div className="rounded-2xl border bg-primary-soft p-4">
-                <div className="flex items-center gap-2 font-semibold text-primary">
+              <div className="rounded-2xl border bg-success-soft p-4">
+                <div className="flex items-center gap-2 font-medium text-success">
                   <TrendingDown className="size-4" /> В разных магазинах
                 </div>
-                <div className="mt-2 text-2xl font-bold tabular">{formatMoney(comparison.splitTotal)}</div>
+                <div className="mt-2 font-display text-2xl tabular">{formatMoney(comparison.splitTotal)}</div>
                 <div className="text-xs text-muted-foreground">
                   {Object.entries(comparison.splitByStore)
                     .map(([sid, v]) => `${stores.find((x) => x.id === sid)?.name}: ${formatMoney(v)}`)
                     .join(" · ")}
                 </div>
-                <div className="mt-1 text-sm font-medium text-primary">
+                <div className="mt-1 text-sm font-medium text-success">
                   {comparison.splitSavings > 0 ? `Экономия ${formatMoney(comparison.splitSavings)}` : "Выгоды нет — проще в одном магазине"}
                 </div>
                 <Button size="sm" className="mt-3 w-full" onClick={() => applyChoice({ strategy: "split" })}>
@@ -251,7 +251,7 @@ function StoresView({ index }: { index: CatalogIndex }) {
                             const v = r.costs[q.storeId];
                             const cheapest = r.cheapestStoreId === q.storeId;
                             return (
-                              <td key={q.storeId} className={cn("px-3 py-2 text-right tabular", cheapest && "font-semibold text-primary")}>
+                              <td key={q.storeId} className={cn("px-3 py-2 text-right tabular", cheapest && "font-medium text-success")}>
                                 {v === null ? <span className="text-muted-foreground">нет</span> : formatMoney(v)}
                               </td>
                             );

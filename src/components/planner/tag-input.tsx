@@ -29,7 +29,7 @@ export function TagInput({
     onChange(Array.from(new Set([...values, ...parts])).slice(0, 50));
     setText("");
   };
-  const toneCls = tone === "danger" ? "bg-danger-soft text-danger" : tone === "primary" ? "bg-primary-soft text-primary" : "bg-muted";
+  const toneCls = tone === "danger" ? "bg-danger-soft text-danger" : tone === "primary" ? "bg-primary-soft text-brand" : "bg-muted";
   return (
     <div>
       <div className="flex gap-2">
@@ -53,7 +53,7 @@ export function TagInput({
       {values.length > 0 && (
         <div className="mt-2 flex flex-wrap gap-1.5">
           {values.map((v) => (
-            <span key={v} className={`inline-flex items-center gap-1 rounded-full py-1 pl-3 pr-1 text-sm ${toneCls}`}>
+            <span key={v} className={`inline-flex items-center gap-1 rounded-[10px] py-1 pl-3 pr-1 text-sm ${toneCls}`}>
               {v}
               <button
                 type="button"

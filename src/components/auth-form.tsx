@@ -90,14 +90,14 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
         {mode === "register" ? (
           <>
             Уже есть аккаунт?{" "}
-            <Link href="/login" className="font-medium text-primary">
+            <Link href="/login" className="font-medium text-brand">
               Войти
             </Link>
           </>
         ) : (
           <>
             Нет аккаунта?{" "}
-            <Link href="/register" className="font-medium text-primary">
+            <Link href="/register" className="font-medium text-brand">
               Зарегистрироваться
             </Link>
           </>

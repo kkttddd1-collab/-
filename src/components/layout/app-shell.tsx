@@ -1,6 +1,6 @@
 "use client";
 
-import { BookOpen, CalendarDays, ChefHat, Home, ListChecks, Refrigerator, ShoppingBasket, ShoppingCart, SlidersHorizontal, Store, User } from "lucide-react";
+import { CalendarDays, Home, ListChecks, Refrigerator, SlidersHorizontal, User } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useSession } from "next-auth/react";
@@ -10,37 +10,41 @@ import { useSyncStatus } from "@/components/providers/sync-provider";
 import { cn } from "@/lib/utils";
 import { useApp } from "@/store/app-store";
 
-/** Главные разделы — боковая панель на компьютере и нижняя навигация на телефоне. */
+/** Разделы боковой панели на компьютере. */
 const MAIN = [
-  { href: "/", label: "Главная", short: "Главная", icon: Home },
-  { href: "/planner", label: "Составить меню", short: "Составить", icon: SlidersHorizontal },
-  { href: "/menu", label: "Моё меню", short: "Моё меню", icon: CalendarDays },
-  { href: "/shopping", label: "Список покупок", short: "Покупки", icon: ListChecks },
+  { href: "/", label: "Главная", icon: Home },
+  { href: "/planner", label: "Составить меню", icon: SlidersHorizontal },
+  { href: "/menu", label: "Моё меню", icon: CalendarDays },
+  { href: "/shopping", label: "Список покупок", icon: ListChecks },
+  { href: "/pantry", label: "Что дома", icon: Refrigerator },
 ];
 
-/** Быстрые ссылки — отдельная строка под шапкой. */
+/** Нижняя панель на телефоне: пять равных пунктов. «Составить меню» открывается с главной и из меню. */
+const BOTTOM = [
+  { href: "/", label: "Главная", icon: Home },
+  { href: "/menu", label: "Меню", icon: CalendarDays },
+  { href: "/pantry", label: "Дома", icon: Refrigerator },
+  { href: "/shopping", label: "Покупки", icon: ListChecks },
+  { href: "/profile", label: "Профиль", icon: User },
+];
+
+/** Остальные разделы — строка ссылок под шапкой. */
 const QUICK = [
-  { href: "/recipes", label: "Рецепты", icon: BookOpen },
-  { href: "/pantry", label: "Что дома", icon: Refrigerator },
-  { href: "/cook", label: "Что приготовить", icon: ChefHat },
-  { href: "/to-buy", label: "Докупить", icon: ShoppingCart },
-  { href: "/stores", label: "Магазины", icon: Store },
+  { href: "/planner", label: "Составить меню" },
+  { href: "/recipes", label: "Рецепты" },
+  { href: "/cook", label: "Что приготовить" },
+  { href: "/to-buy", label: "Докупить" },
+  { href: "/stores", label: "Магазины" },
 ];
 
 function isActive(path: string, href: string) {
   return href === "/" ? path === "/" : path === href || path.startsWith(href + "/");
 }
 
-function Logo({ compact }: { compact?: boolean }) {
+function Logo() {
   return (
-    <Link href="/" className="flex items-center gap-2.5 font-semibold">
-      <span className="grid size-9 place-items-center rounded-xl bg-primary text-primary-foreground">
-        <ShoppingBasket className="size-5" />
-      </span>
-      <span className="leading-tight">
-        Умная корзина
-        {!compact && <span className="block text-xs font-normal text-muted-foreground">меню и покупки</span>}
-      </span>
+    <Link href="/" className="font-display text-xl leading-none">
+      Корзина
     </Link>
   );
 }
@@ -58,7 +62,7 @@ function SyncBadge() {
   return (
     <div className="rounded-xl bg-muted px-3 py-2 text-xs text-muted-foreground">
       <div className="flex items-center gap-2">
-        <span className={cn("size-2 rounded-full", status === "synced" ? "bg-primary" : status === "error" ? "bg-danger" : status === "guest" ? "bg-input" : "bg-accent animate-pulse")} />
+        <span className={cn("size-2 rounded-full", status === "synced" ? "bg-success" : status === "error" ? "bg-danger" : status === "guest" ? "bg-input" : "bg-accent animate-pulse")} />
         {text}
       </div>
       {data?.user?.email && <div className="mt-1 truncate font-medium text-foreground">{data.user.email}</div>}
@@ -76,31 +80,24 @@ function useBuyCount() {
   return useApp((s) => s.buyList.filter((i) => i.qty > 0 && !i.checked).length);
 }
 
-/** Круглый значок профиля в шапке. */
+/** Значок профиля в шапке. */
 function Avatar({ active, withName }: { active: boolean; withName?: boolean }) {
   const { data } = useSession();
   const label = data?.user?.name || data?.user?.email || "";
   const letter = label ? label[0].toUpperCase() : null;
   return (
-    <Link
-      href="/profile"
-      aria-label="Профиль"
-      aria-current={active ? "page" : undefined}
-      className={cn("press flex items-center gap-2 rounded-full p-0.5 hover:bg-muted", withName && "pr-3")}
-    >
-      <span className={cn("grid size-9 place-items-center rounded-full border bg-muted text-sm font-bold", active && "border-primary bg-primary-soft text-primary")}>
-        {letter ?? <User className="size-4" />}
-      </span>
-      {withName && <span className="max-w-40 truncate text-sm font-medium">{label || "Войти"}</span>}
+    <Link href="/profile" aria-label="Профиль" aria-current={active ? "page" : undefined} className={cn("press flex items-center gap-2 rounded-xl p-0.5 hover:bg-muted", withName && "pr-3")}>
+      <span className={cn("grid size-8 place-items-center rounded-[10px] bg-muted text-sm text-muted-foreground", active && "bg-primary-soft text-brand")}>{letter ?? <User className="size-4" />}</span>
+      {withName && <span className="max-w-40 truncate text-sm">{label || "Войти"}</span>}
     </Link>
   );
 }
 
-/** Строка быстрых ссылок: Рецепты · Докупить · Магазины. */
+/** Строка ссылок: активная подчёркнута акцентом. */
 function QuickLinks({ path, className }: { path: string; className?: string }) {
   const buy = useBuyCount();
   return (
-    <nav aria-label="Быстрые ссылки" className={cn("flex gap-2 overflow-x-auto scrollbar-none", className)}>
+    <nav aria-label="Разделы" className={cn("flex gap-5 overflow-x-auto scrollbar-none", className)}>
       {QUICK.map((q) => {
         const active = isActive(path, q.href);
         return (
@@ -109,15 +106,12 @@ function QuickLinks({ path, className }: { path: string; className?: string }) {
             href={q.href}
             aria-current={active ? "page" : undefined}
             className={cn(
-              "press inline-flex shrink-0 items-center gap-1.5 rounded-full px-3.5 py-1.5 text-sm font-medium [&_svg]:size-4",
-              active ? "bg-primary text-primary-foreground" : "bg-muted text-foreground hover:bg-border",
+              "press relative inline-flex shrink-0 items-center gap-1.5 py-2 text-sm transition-colors",
+              active ? "font-medium text-foreground after:absolute after:inset-x-0 after:-bottom-px after:h-0.5 after:rounded-full after:bg-primary" : "text-muted-foreground hover:text-foreground",
             )}
           >
-            <q.icon />
             {q.label}
-            {q.href === "/to-buy" && buy > 0 && (
-              <span className={cn("grid min-w-5 place-items-center rounded-full px-1.5 text-xs font-semibold", active ? "bg-white/25" : "bg-primary text-primary-foreground")}>{buy}</span>
-            )}
+            {q.href === "/to-buy" && buy > 0 && <span className="tabular text-xs text-muted-foreground">{buy}</span>}
           </Link>
         );
       })}
@@ -128,17 +122,15 @@ function QuickLinks({ path, className }: { path: string; className?: string }) {
 export function AppShell({ children }: { children: React.ReactNode }) {
   const path = usePathname();
   const profileActive = isActive(path, "/profile");
-  // порядок внизу: Главная, Моё меню, Составить (по центру), Покупки, Ещё
-  const bottom = [MAIN[0], MAIN[2], MAIN[1], MAIN[3]];
 
   return (
     <div className="min-h-dvh lg:flex">
-      {/* Боковая панель (компьютер): только главные разделы */}
+      {/* Боковая панель (компьютер) */}
       <aside className="hidden print:!hidden lg:sticky lg:top-0 lg:flex lg:h-dvh lg:w-64 lg:shrink-0 lg:flex-col lg:gap-6 lg:border-r lg:bg-card lg:px-4 lg:py-6">
-        <div className="px-2">
+        <div className="px-3">
           <Logo />
         </div>
-        <nav className="flex flex-col gap-1" aria-label="Основная навигация">
+        <nav className="flex flex-col gap-0.5" aria-label="Основная навигация">
           {MAIN.map((n) => {
             const active = isActive(path, n.href);
             return (
@@ -146,12 +138,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 key={n.href}
                 href={n.href}
                 aria-current={active ? "page" : undefined}
-                className={cn(
-                  "press flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium",
-                  active ? "bg-primary-soft text-primary" : "text-muted-foreground hover:bg-muted hover:text-foreground",
-                )}
+                className={cn("press flex h-10 items-center gap-3 rounded-[10px] px-3 text-sm", active ? "bg-muted font-medium text-foreground" : "text-muted-foreground hover:bg-muted hover:text-foreground")}
               >
-                <n.icon className="size-5" />
+                <n.icon className="size-[18px]" strokeWidth={1.5} />
                 {n.label}
                 {n.href === "/shopping" && <ShoppingCount />}
               </Link>
@@ -164,8 +153,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       </aside>
 
       <div className="flex min-w-0 flex-1 flex-col">
-        {/* Шапка (компьютер): быстрые ссылки слева, тема и профиль справа */}
-        <header className="sticky top-0 z-30 hidden items-center justify-between gap-4 border-b bg-background/90 px-10 py-3 backdrop-blur print:hidden lg:flex">
+        {/* Шапка (компьютер): ссылки слева, тема и профиль справа */}
+        <header className="sticky top-0 z-30 hidden items-center justify-between gap-4 border-b bg-background/95 px-10 backdrop-blur print:hidden lg:flex">
           <QuickLinks path={path} />
           <div className="flex items-center gap-1">
             <ThemeToggle className="px-2" />
@@ -173,53 +162,38 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           </div>
         </header>
 
-        {/* Шапка (смартфон/планшет): логотип и профиль, ниже строка быстрых ссылок */}
-        <header className="sticky top-0 z-30 border-b bg-card/90 backdrop-blur print:hidden lg:hidden">
-          <div className="flex items-center justify-between px-4 pt-2.5 pb-2">
-            <Logo compact />
+        {/* Шапка (телефон): название и профиль, ниже ссылки */}
+        <header className="sticky top-0 z-30 border-b bg-background/95 backdrop-blur print:hidden lg:hidden">
+          <div className="flex h-12 items-center justify-between px-4">
+            <Logo />
             <div className="flex items-center gap-0.5">
               <ThemeToggle className="px-2" />
               <Avatar active={profileActive} />
             </div>
           </div>
-          <QuickLinks path={path} className="px-4 pb-2.5" />
+          <QuickLinks path={path} className="px-4" />
         </header>
 
-        <main key={path} className="page-enter mx-auto w-full max-w-6xl flex-1 px-4 pt-4 pb-32 print:max-w-none print:p-0 sm:px-6 lg:px-10 lg:pt-8 lg:pb-12">{children}</main>
+        <main key={path} className="page-enter mx-auto w-full max-w-6xl flex-1 px-4 pt-6 pb-28 print:max-w-none print:p-0 sm:px-6 lg:px-10 lg:pt-8 lg:pb-12">{children}</main>
       </div>
 
-      {/* Нижняя навигация (смартфон/планшет): плавающая панель с выпуклой кнопкой «Составить» */}
-      <nav className="fixed inset-x-3 bottom-[calc(0.5rem+env(safe-area-inset-bottom))] z-40 mx-auto max-w-md rounded-3xl border bg-card/95 shadow-[0_8px_24px_rgba(0,0,0,0.12)] backdrop-blur print:hidden lg:hidden" aria-label="Основная навигация">
-        <div className="grid grid-cols-5">
-          {bottom.map((n) => {
+      {/* Нижняя панель (телефон и планшет) */}
+      <nav className="fixed inset-x-0 bottom-0 z-40 border-t bg-background print:hidden lg:hidden" aria-label="Основная навигация" style={{ paddingBottom: "env(safe-area-inset-bottom)" }}>
+        <div className="mx-auto grid max-w-md grid-cols-5 gap-1 px-2 pt-2 pb-2">
+          {BOTTOM.map((n) => {
             const active = isActive(path, n.href);
-            const central = n.href === "/planner";
             return (
               <Link
                 key={n.href}
                 href={n.href}
                 aria-current={active ? "page" : undefined}
-                className={cn("press flex flex-col items-center gap-0.5 pt-2 pb-1.5 text-[11px] font-medium", active ? "text-primary" : "text-muted-foreground")}
+                className={cn("press grid justify-items-center gap-1 rounded-[10px] py-2 text-[11px] leading-3", active ? "bg-muted text-foreground" : "text-muted-foreground")}
               >
-                {central ? (
-                  <span className="-mt-6 grid size-[52px] place-items-center rounded-2xl bg-primary text-primary-foreground shadow-[0_6px_14px_rgba(31,138,76,0.4)] transition-transform duration-200 ease-out">
-                    <n.icon className="size-6" />
-                  </span>
-                ) : (
-                  <n.icon className={cn("size-6 transition-transform duration-300 ease-out", active && "-translate-y-0.5 scale-110")} />
-                )}
-                <span className="truncate">{n.short}</span>
+                <n.icon className="size-5" strokeWidth={1.5} />
+                {n.label}
               </Link>
             );
           })}
-          <Link
-            href="/profile"
-            aria-current={profileActive ? "page" : undefined}
-            className={cn("press flex flex-col items-center gap-0.5 pt-2 pb-1.5 text-[11px] font-medium", profileActive ? "text-primary" : "text-muted-foreground")}
-          >
-            <User className={cn("size-6 transition-transform duration-300 ease-out", profileActive && "-translate-y-0.5 scale-110")} />
-            Профиль
-          </Link>
         </div>
       </nav>
     </div>
@@ -230,7 +204,7 @@ export function PageHeader({ title, description, actions }: { title: string; des
   return (
     <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between lg:mb-7">
       <div>
-        <h1 className="text-2xl font-bold tracking-tight lg:text-3xl">{title}</h1>
+        <h1 className="font-display text-[28px] leading-8 lg:text-3xl lg:leading-9">{title}</h1>
         {description && <div className="mt-1 text-sm text-muted-foreground lg:text-base">{description}</div>}
       </div>
       {actions && <div className="flex flex-wrap gap-2">{actions}</div>}

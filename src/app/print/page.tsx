@@ -34,12 +34,12 @@ function PrintView({ index }: { index: CatalogIndex }) {
           <Printer /> Печать / PDF
         </Button>
       </div>
-      <h1 className="text-2xl font-bold">Меню и список покупок</h1>
+      <h1 className="text-2xl font-medium">Меню и список покупок</h1>
       <p className="mb-4 text-sm text-gray-600">
         {plan.days.length} дн. · к оплате {formatMoney(data.totals.grandTotal)} · {new Date().toLocaleDateString("ru-RU")}. Цены ориентировочные.
       </p>
 
-      <h2 className="mb-2 text-lg font-semibold">Список покупок</h2>
+      <h2 className="font-display mb-2 text-lg">Список покупок</h2>
       <table className="mb-6 w-full border-collapse text-sm">
         <thead>
           <tr className="bg-gray-100 text-left">
@@ -54,7 +54,7 @@ function PrintView({ index }: { index: CatalogIndex }) {
         <tbody>
           {cats.map((c) => (
             <React.Fragment key={c}>
-              <tr className="bg-gray-50 font-semibold">
+              <tr className="bg-gray-50 font-medium">
                 <td colSpan={6} className="border p-1.5">
                   {c}
                 </td>
@@ -73,7 +73,7 @@ function PrintView({ index }: { index: CatalogIndex }) {
                 ))}
             </React.Fragment>
           ))}
-          <tr className="font-bold">
+          <tr className="font-medium">
             <td colSpan={5} className="border p-1.5 text-right">
               Итого
             </td>
@@ -82,13 +82,13 @@ function PrintView({ index }: { index: CatalogIndex }) {
         </tbody>
       </table>
 
-      <h2 className="mb-2 text-lg font-semibold" style={{ breakBefore: "page" }}>
+      <h2 className="font-display mb-2 text-lg" style={{ breakBefore: "page" }}>
         Меню
       </h2>
       <div className="space-y-4">
         {plan.days.map((d) => (
           <section key={d.index} style={{ breakInside: "avoid" }}>
-            <h3 className="mb-1.5 font-semibold capitalize">
+            <h3 className="mb-1.5 font-medium capitalize">
               День {d.index + 1} — {dayTitle(d.index).long}
             </h3>
             <ul className="grid grid-cols-3 gap-2">

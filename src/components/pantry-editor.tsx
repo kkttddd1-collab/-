@@ -25,7 +25,7 @@ function Chip({ active, onClick, children }: { active: boolean; onClick: () => v
       onClick={onClick}
       aria-pressed={active}
       className={cn(
-        "press cursor-pointer rounded-full border px-3.5 py-2 text-sm font-medium",
+        "press cursor-pointer rounded-[10px] border px-3.5 py-2 text-sm",
         active ? "border-primary bg-primary text-primary-foreground" : "bg-card hover:bg-muted",
       )}
     >
@@ -88,7 +88,7 @@ export function PantryEditor({ index, compact }: { index: CatalogIndex; compact?
           {product ? (
             <div className="mt-1.5 flex h-12 items-center justify-between gap-2 rounded-xl border border-primary bg-primary-soft px-4">
               <span className="truncate text-base font-medium">{product.name}</span>
-              <button type="button" onClick={() => setPid("")} className="press cursor-pointer text-sm font-medium text-primary">
+              <button type="button" onClick={() => setPid("")} className="press cursor-pointer text-sm font-medium text-brand">
                 Изменить
               </button>
             </div>

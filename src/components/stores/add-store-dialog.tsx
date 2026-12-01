@@ -59,7 +59,7 @@ export function AddStoreDialog({ open, onOpenChange, index }: { open: boolean; o
             <Label htmlFor="s-logo">Логотип (по желанию)</Label>
             <div className="mt-1.5 flex items-center gap-3">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              {logo ? <img src={logo} alt="" className="size-11 rounded-xl bg-white object-contain ring-1 ring-black/10" /> : <span className="grid size-11 place-items-center rounded-xl text-lg font-bold text-white" style={{ background: color }}>{name.trim()[0]?.toUpperCase() ?? "?"}</span>}
+              {logo ? <img src={logo} alt="" className="size-11 rounded-xl bg-white object-contain ring-1 ring-black/10" /> : <span className="grid size-11 place-items-center rounded-xl text-lg font-medium text-white" style={{ background: color }}>{name.trim()[0]?.toUpperCase() ?? "?"}</span>}
               <input
                 id="s-logo"
                 type="file"

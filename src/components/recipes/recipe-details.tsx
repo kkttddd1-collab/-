@@ -48,7 +48,7 @@ export function RecipeDetails({
           onClick={() => toggleFavorite(recipe.id)}
           aria-pressed={fav}
           aria-label={fav ? "Убрать из избранного" : "В избранное"}
-          className="absolute right-3 top-3 grid size-10 place-items-center rounded-full bg-card/90 shadow cursor-pointer"
+          className="absolute right-3 top-3 grid size-10 place-items-center rounded-lg bg-card/90 cursor-pointer"
         >
           <Heart className={cn("size-5", fav ? "fill-danger text-danger" : "text-muted-foreground")} />
         </button>
@@ -74,7 +74,7 @@ export function RecipeDetails({
           ["Углев.", `${recipe.carbs} г`],
         ].map(([k, v]) => (
           <div key={k}>
-            <div className="text-base font-semibold tabular">{v}</div>
+            <div className="text-base font-medium tabular">{v}</div>
             <div className="text-xs text-muted-foreground">{k}</div>
           </div>
         ))}
@@ -98,7 +98,7 @@ export function RecipeDetails({
 
       <div>
         <div className="mb-2 flex items-baseline justify-between">
-          <h3 className="font-semibold">Ингредиенты</h3>
+          <h3 className="font-medium">Ингредиенты</h3>
           <span className="text-sm text-muted-foreground">
             ≈ <b className="text-foreground tabular">{formatMoney(cost)}</b> · {formatMoney(cost / Math.max(servings, 0.5))}/порция
           </span>
@@ -132,11 +132,11 @@ export function RecipeDetails({
 
       {recipe.steps.length > 0 && (
         <div>
-          <h3 className="mb-2 font-semibold">Пошаговый рецепт</h3>
+          <h3 className="mb-2 font-medium">Пошаговый рецепт</h3>
           <ol className="space-y-3">
             {recipe.steps.map((step, i) => (
               <li key={i} className="flex gap-3 text-sm">
-                <span className="grid size-6 shrink-0 place-items-center rounded-full bg-primary-soft text-xs font-semibold text-primary">{i + 1}</span>
+                <span className="grid size-6 shrink-0 place-items-center rounded-full bg-primary-soft text-xs font-medium text-brand">{i + 1}</span>
                 <span className="pt-0.5 leading-relaxed">{step}</span>
               </li>
             ))}

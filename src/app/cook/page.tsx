@@ -95,7 +95,7 @@ function CookView({ index }: { index: CatalogIndex }) {
                 <li key={s.recipe.id} className="flex gap-3 rounded-2xl border bg-card p-3">
                   <RecipeImage recipe={s.recipe} size="sm" className="size-20 shrink-0 rounded-xl" />
                   <div className="min-w-0 flex-1">
-                    <Link href={`/recipes/${s.recipe.id}`} className="font-semibold leading-snug hover:text-primary">
+                    <Link href={`/recipes/${s.recipe.id}`} className="font-medium leading-snug hover:text-brand">
                       {s.recipe.name}
                     </Link>
                     <div className="mt-1 flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">

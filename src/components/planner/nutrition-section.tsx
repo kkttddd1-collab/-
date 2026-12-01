@@ -123,7 +123,7 @@ export function NutritionSection({ s, set }: { s: PlannerSettings; set: (patch: 
           </div>
           {result && (
             <div className="rounded-xl bg-primary-soft p-3 text-sm" aria-live="polite">
-              <div className="font-semibold text-primary">
+              <div className="font-medium text-brand">
                 Ваша норма: ≈ {goal.kcal} ккал и ≥ {goal.proteinG} г белка в день
               </div>
               <p className="mt-1 text-xs text-muted-foreground">

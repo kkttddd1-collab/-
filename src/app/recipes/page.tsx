@@ -1,6 +1,6 @@
 "use client";
 
-import { ChefHat, Clock, Flame, Heart, Link2, Plus, Search, ShieldCheck } from "lucide-react";
+import { ChefHat, Clock, Flame, Heart, Leaf, Link2, Plus, Search, ShieldCheck } from "lucide-react";
 import Link from "next/link";
 import * as React from "react";
 import { RecipeImage, WithCatalog } from "@/components/common";
@@ -72,7 +72,7 @@ function RecipesView({ index }: { index: CatalogIndex }) {
           <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
           <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Блюдо или продукт, например «курица»" className="pl-9" aria-label="Поиск рецептов" />
         </div>
-        <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 scrollbar-none sm:mx-0 sm:flex-wrap sm:px-0">
+        <div className="-mx-4 flex items-start gap-2 overflow-x-auto px-4 pb-1 scrollbar-none sm:mx-0 sm:flex-wrap sm:px-0">
           <Chip selected={meal === null} onClick={() => setMeal(null)}>
             Все
           </Chip>
@@ -81,9 +81,9 @@ function RecipesView({ index }: { index: CatalogIndex }) {
               {MEAL_LABELS[m]}
             </Chip>
           ))}
-          <span className="mx-1 w-px shrink-0 bg-border" />
+          <span className="mx-1 h-8 w-px shrink-0 bg-border" />
           <Chip selected={pp} onClick={() => setPp((v) => !v)}>
-            🥦 Правильное питание
+            <Leaf /> Правильное питание
           </Chip>
           <Chip selected={onlySafe} onClick={() => setOnlySafe((v) => !v)}>
             <ShieldCheck /> Под мои ограничения
@@ -114,7 +114,7 @@ function RecipesView({ index }: { index: CatalogIndex }) {
                 <Link href={`/recipes/${r.id}`} className="block">
                   <RecipeImage recipe={r} className="aspect-[4/3] w-full" />
                   <div className="p-3">
-                    <h2 className="line-clamp-2 text-sm font-semibold leading-snug group-hover:text-primary">{r.name}</h2>
+                    <h2 className="font-display line-clamp-2 text-[15px] leading-5 group-hover:text-brand">{r.name}</h2>
                     <div className="mt-1.5 flex flex-wrap gap-x-2.5 gap-y-1 text-xs text-muted-foreground">
                       <span className="flex items-center gap-1">
                         <Clock className="size-3" /> {r.timeMin} мин
@@ -140,7 +140,7 @@ function RecipesView({ index }: { index: CatalogIndex }) {
                   onClick={() => toggleFavorite(r.id)}
                   aria-pressed={fav}
                   aria-label={fav ? `Убрать «${r.name}» из избранного` : `Добавить «${r.name}» в избранное`}
-                  className="absolute right-2 top-2 grid size-9 place-items-center rounded-full bg-card/90 shadow-sm cursor-pointer"
+                  className="absolute right-2 top-2 grid size-9 place-items-center rounded-lg bg-card/90 cursor-pointer"
                 >
                   <Heart className={cn("size-4", fav ? "fill-danger text-danger" : "text-muted-foreground")} />
                 </button>

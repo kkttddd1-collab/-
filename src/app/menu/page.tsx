@@ -1,6 +1,6 @@
 "use client";
 
-import { AlertTriangle, CalendarDays, ListChecks, Plus, RefreshCw, Sparkles, Trash2 } from "lucide-react";
+import { AlertTriangle, CalendarDays, ListChecks, Plus, RefreshCw, SlidersHorizontal, Trash2 } from "lucide-react";
 import Link from "next/link";
 import * as React from "react";
 import { toast } from "sonner";
@@ -77,7 +77,7 @@ function MenuView({ index, plan }: { index: CatalogIndex; plan: MenuPlan }) {
             </Button>
             <Button variant="outline" asChild>
               <Link href="/planner">
-                <Sparkles /> Новое меню
+                <SlidersHorizontal /> Новое меню
               </Link>
             </Button>
             <Button asChild>
@@ -102,8 +102,8 @@ function MenuView({ index, plan }: { index: CatalogIndex; plan: MenuPlan }) {
 
       <BudgetSummary plan={plan} view={view} />
 
-      <div className="sticky top-[101px] z-20 -mx-4 mt-5 bg-background/95 px-4 py-2 backdrop-blur lg:top-[65px] lg:mx-0 lg:px-0">
-        <div className="flex gap-2 overflow-x-auto scrollbar-none" role="tablist" aria-label="Дни">
+      <div className="sticky top-[85px] z-20 -mx-4 mt-6 border-b bg-background/95 px-4 backdrop-blur lg:top-[38px] lg:mx-0 lg:px-0">
+        <div className="flex gap-1 overflow-x-auto scrollbar-none" role="tablist" aria-label="Дни">
           {plan.days.map((d) => {
             const t = dayTitle(d.index);
             const active = d.index === current.index;
@@ -115,12 +115,12 @@ function MenuView({ index, plan }: { index: CatalogIndex; plan: MenuPlan }) {
                 aria-selected={active}
                 onClick={() => setDay(d.index)}
                 className={cn(
-                  "flex shrink-0 flex-col items-center rounded-xl border px-3.5 py-2 text-xs transition-colors cursor-pointer",
-                  active ? "border-primary bg-primary text-primary-foreground" : "bg-card hover:bg-muted",
+                  "relative flex shrink-0 cursor-pointer flex-col items-center px-3 py-2 text-xs transition-colors",
+                  active ? "text-foreground after:absolute after:inset-x-2 after:-bottom-px after:h-0.5 after:rounded-full after:bg-primary" : "text-muted-foreground hover:text-foreground",
                 )}
               >
-                <span className="font-semibold">День {d.index + 1}</span>
-                <span className={active ? "opacity-90" : "text-muted-foreground"}>{t.short}</span>
+                <span className={cn("text-sm", active && "font-medium")}>День {d.index + 1}</span>
+                <span className="text-muted-foreground">{t.short}</span>
               </button>
             );
           })}
@@ -130,7 +130,7 @@ function MenuView({ index, plan }: { index: CatalogIndex; plan: MenuPlan }) {
       <section role="tabpanel" aria-label={`День ${current.index + 1}`} className="mt-3">
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h2 className="text-lg font-semibold capitalize">{dayTitle(current.index).long}</h2>
+            <h2 className="font-display text-2xl leading-8 first-letter:uppercase">{dayTitle(current.index).long}</h2>
             <p className="text-sm text-muted-foreground">
               ≈ {formatMoney(stats.cost)} · {stats.kcal} ккал на человека
             </p>
@@ -212,7 +212,7 @@ export default function MenuPage() {
               action={
                 <Button asChild>
                   <Link href="/planner">
-                    <Sparkles /> Составить меню
+                    <SlidersHorizontal /> Составить меню
                   </Link>
                 </Button>
               }

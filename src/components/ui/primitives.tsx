@@ -6,7 +6,7 @@ import * as React from "react";
 import { cn } from "@/lib/utils";
 
 export function Card({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) {
-  return <div className={cn("rounded-2xl border bg-card text-card-foreground shadow-[0_1px_2px_rgba(16,24,20,0.04)]", className)} {...props} />;
+  return <div className={cn("rounded-2xl border bg-card text-card-foreground", className)} {...props} />;
 }
 
 export function CardHeader({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) {
@@ -14,7 +14,7 @@ export function CardHeader({ className, ...props }: React.HTMLAttributes<HTMLDiv
 }
 
 export function CardTitle({ className, ...props }: React.HTMLAttributes<HTMLHeadingElement>) {
-  return <h3 className={cn("text-base font-semibold leading-tight", className)} {...props} />;
+  return <h3 className={cn("text-base font-medium leading-tight", className)} {...props} />;
 }
 
 export function CardDescription({ className, ...props }: React.HTMLAttributes<HTMLParagraphElement>) {
@@ -76,7 +76,7 @@ export function FieldError({ children }: { children?: React.ReactNode }) {
 
 const badgeTones = {
   default: "bg-muted text-muted-foreground",
-  primary: "bg-primary-soft text-primary",
+  primary: "bg-primary-soft text-brand",
   accent: "bg-accent-soft text-warning",
   danger: "bg-danger-soft text-danger",
   warning: "bg-warning-soft text-warning",
@@ -86,7 +86,7 @@ const badgeTones = {
 export function Badge({ className, tone = "default", ...props }: React.HTMLAttributes<HTMLSpanElement> & { tone?: keyof typeof badgeTones }) {
   return (
     <span
-      className={cn("inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium whitespace-nowrap [&_svg]:size-3", badgeTones[tone], className)}
+      className={cn("inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-xs whitespace-nowrap [&_svg]:size-3", badgeTones[tone], className)}
       {...props}
     />
   );
@@ -158,7 +158,7 @@ export function Segmented<T extends string | number | null>({
             onClick={() => onChange(o.value)}
             className={cn(
               "flex-1 whitespace-nowrap rounded-lg px-3 py-1.5 text-sm font-medium transition-colors cursor-pointer",
-              active ? "bg-card text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground",
+              active ? "bg-card text-foreground" : "text-muted-foreground hover:text-foreground",
             )}
           >
             {o.label}
@@ -185,7 +185,7 @@ export function Chip({
   className?: string;
 } & Omit<React.ButtonHTMLAttributes<HTMLButtonElement>, "onClick">) {
   const tones = {
-    primary: "border-primary bg-primary-soft text-primary",
+    primary: "border-primary bg-primary-soft text-brand",
     danger: "border-danger bg-danger-soft text-danger",
     accent: "border-accent bg-accent-soft text-warning",
   };
@@ -195,7 +195,7 @@ export function Chip({
       aria-pressed={selected}
       onClick={onClick}
       className={cn(
-        "inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-sm transition-colors cursor-pointer [&_svg]:size-3.5",
+        "inline-flex items-center gap-1.5 rounded-[10px] border px-3 py-1.5 text-sm transition-colors cursor-pointer [&_svg]:size-3.5",
         selected ? tones[tone] : "border-border bg-card text-foreground hover:bg-muted",
         className,
       )}
@@ -230,7 +230,7 @@ export function Stepper({
       <button type="button" aria-label={`Уменьшить: ${label}`} className="grid size-10 place-items-center rounded-l-xl hover:bg-muted disabled:opacity-40 cursor-pointer" onClick={() => set(value - step)} disabled={value <= min}>
         <Minus className="size-4" />
       </button>
-      <span className="min-w-12 text-center text-sm font-semibold tabular" aria-live="polite">
+      <span className="min-w-12 text-center text-sm font-medium tabular" aria-live="polite">
         {format ? format(value) : value}
       </span>
       <button type="button" aria-label={`Увеличить: ${label}`} className="grid size-10 place-items-center rounded-r-xl hover:bg-muted disabled:opacity-40 cursor-pointer" onClick={() => set(value + step)} disabled={value >= max}>
@@ -270,9 +270,9 @@ export function Skeleton({ className }: { className?: string }) {
 export function EmptyState({ icon, title, text, action }: { icon: React.ReactNode; title: string; text?: string; action?: React.ReactNode }) {
   return (
     <div className="flex flex-col items-center justify-center gap-3 rounded-2xl border border-dashed bg-card px-6 py-12 text-center">
-      <div className="grid size-14 place-items-center rounded-2xl bg-primary-soft text-primary [&_svg]:size-7">{icon}</div>
+      <div className="grid size-12 place-items-center rounded-xl bg-muted text-muted-foreground [&_svg]:size-6">{icon}</div>
       <div>
-        <p className="font-semibold">{title}</p>
+        <p className="font-display text-lg">{title}</p>
         {text && <p className="mt-1 max-w-sm text-sm text-muted-foreground">{text}</p>}
       </div>
       {action}

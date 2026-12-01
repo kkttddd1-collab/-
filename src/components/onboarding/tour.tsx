@@ -19,7 +19,7 @@ export const useTour = create<{ replay: boolean; start: () => void; end: () => v
 const SLIDES: { icon: React.ReactNode; title: string; text: string; art?: React.ReactNode }[] = [
   {
     icon: <ShoppingBasket className="size-10" />,
-    title: "Добро пожаловать!",
+    title: "Добро пожаловать",
     text: "«Умная корзина» составит меню на неделю под ваш бюджет и соберёт список покупок. Покажем за минуту, как всё устроено.",
   },
   {
@@ -81,21 +81,21 @@ export function Tour() {
 
   return (
     <div className="fade-in fixed inset-0 z-[60] flex items-end justify-center bg-black/50 p-3 backdrop-blur-[2px] sm:items-center" role="dialog" aria-modal="true" aria-label="Обучение">
-      <div className="pop-in relative flex w-full max-w-md flex-col overflow-hidden rounded-3xl bg-card shadow-2xl" style={{ transformOrigin: "bottom center" }}>
-        <button type="button" onClick={close} className="press absolute right-3 top-3 z-10 inline-flex cursor-pointer items-center gap-1 rounded-full bg-card/90 px-3 py-1.5 text-sm font-medium text-muted-foreground shadow-sm hover:text-foreground">
+      <div className="pop-in relative flex w-full max-w-md flex-col overflow-hidden rounded-2xl bg-card shadow-2xl" style={{ transformOrigin: "bottom center" }}>
+        <button type="button" onClick={close} className="press absolute right-3 top-3 z-10 inline-flex cursor-pointer items-center gap-1 rounded-lg bg-card/90 px-3 py-1.5 text-sm font-medium text-muted-foreground shadow-sm hover:text-foreground">
           Пропустить <X className="size-4" />
         </button>
 
         <div key={i} className="rise-in-slide">
-          <div className="grid h-52 place-items-center bg-gradient-to-br from-primary to-emerald-700 text-white">
+          <div className="grid h-52 place-items-center bg-primary-soft text-brand">
             {s.art ? (
               <div className="w-full max-w-xs px-4 pt-8">{s.art}</div>
             ) : (
-              <span className="grid size-24 place-items-center rounded-3xl bg-white/15 shadow-inner">{s.icon}</span>
+              <span className="grid size-24 place-items-center rounded-2xl bg-card">{s.icon}</span>
             )}
           </div>
           <div className="px-6 pt-5">
-            <h2 className="text-xl font-bold leading-tight">{s.title}</h2>
+            <h2 className="font-display text-xl leading-tight">{s.title}</h2>
             <p className="mt-2 min-h-[6.5rem] text-[15px] leading-relaxed text-muted-foreground">{s.text}</p>
           </div>
         </div>

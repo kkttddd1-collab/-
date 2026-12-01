@@ -153,7 +153,7 @@ function ImportForm({ index }: { index: CatalogIndex }) {
             <div className="flex gap-3">
               <RecipeImage recipe={{ id: "draft", name: draft.name, ingredients: rows.filter((r) => r.productId && Number(r.total) > 0).map((r) => ({ productId: r.productId, amount: Number(r.total) })), mealTypes: meals }} size="sm" className="size-24 shrink-0 overflow-hidden rounded-xl" />
               <div className="min-w-0">
-                <div className="font-semibold">{draft.name}</div>
+                <div className="font-medium">{draft.name}</div>
                 <div className="text-sm text-muted-foreground">
                   {draft.timeMin} мин ·{" "}
                   {stepList.filter((x) => x.trim()).length} шагов
@@ -200,7 +200,7 @@ function ImportForm({ index }: { index: CatalogIndex }) {
                 return (
                   <li key={i} className="rounded-xl border p-2.5">
                     <div className="mb-1.5 flex items-center gap-1.5 text-xs text-muted-foreground">
-                      {row.productId ? <CheckCircle2 className="size-3.5 text-primary" /> : <AlertTriangle className="size-3.5 text-warning" />} {row.raw}
+                      {row.productId ? <CheckCircle2 className="size-3.5 text-success" /> : <AlertTriangle className="size-3.5 text-warning" />} {row.raw}
                     </div>
                     <div className="flex gap-2">
                       <Select aria-label={`Продукт для «${row.raw}»`} value={row.productId} onChange={(e) => setRows(rows.map((r, j) => (j === i ? { ...r, productId: e.target.value } : r)))} className="flex-1">

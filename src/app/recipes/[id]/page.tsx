@@ -116,7 +116,7 @@ function RecipePageView({ index, id }: { index: CatalogIndex; id: string }) {
           <AddToMenu recipe={recipe} index={index} />
         </div>
       </div>
-      <h1 className="mb-4 text-2xl font-bold tracking-tight lg:text-3xl">{recipe.name}</h1>
+      <h1 className="mb-4 text-2xl font-medium tracking-tight lg:text-3xl">{recipe.name}</h1>
       {!check.allowed && (
         <p className="mb-4 rounded-xl bg-danger-soft px-3 py-2 text-sm text-danger">
           Не подходит под ваши ограничения: {check.reasons.map((r) => reasonText(r, index.products)).join(", ")}

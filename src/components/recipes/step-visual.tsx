@@ -261,11 +261,11 @@ export function StepVisual({ actions, colors: input, temp, dish }: { actions: St
   }
 
   return (
-    <div key={action} className="fade-in relative overflow-hidden rounded-3xl bg-gradient-to-b from-primary-soft to-card">
+    <div key={action} className="fade-in relative overflow-hidden rounded-2xl bg-primary-soft">
       <svg viewBox="0 0 320 200" className="mx-auto block h-auto max-h-56 w-full" role="img" aria-label={ACTION_LABELS[action]}>
         {scene}
       </svg>
-      <div className="absolute left-3 top-3 rounded-full bg-card/90 px-3 py-1 text-xs font-semibold text-primary shadow-sm">{ACTION_LABELS[action]}</div>
+      <div className="absolute left-3 top-3 rounded-lg bg-card/90 px-2.5 py-1 text-xs text-brand">{ACTION_LABELS[action]}</div>
       {actions.length > 1 && (
         <div className="absolute inset-x-0 bottom-2 flex justify-center gap-1.5">
           {actions.map((a, k) => (
@@ -273,7 +273,7 @@ export function StepVisual({ actions, colors: input, temp, dish }: { actions: St
           ))}
         </div>
       )}
-      {temp && action === "bake" ? <div className="absolute right-3 top-3 rounded-full bg-accent-soft px-3 py-1 text-xs font-bold text-warning shadow-sm">{temp} °C</div> : null}
+      {temp && action === "bake" ? <div className="absolute right-3 top-3 rounded-full bg-accent-soft px-3 py-1 text-xs font-medium text-warning shadow-sm">{temp} °C</div> : null}
     </div>
   );
 }

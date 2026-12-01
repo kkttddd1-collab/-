@@ -28,13 +28,13 @@ export function PantryCheck({ recipe, index, servings, overrides }: { recipe: Re
 
   return (
     <div className="rounded-2xl border bg-card p-4">
-      <div className="mb-3 flex items-center gap-2 font-semibold">
-        <Refrigerator className="size-5 text-primary" /> Что есть дома
+      <div className="mb-3 flex items-center gap-2 font-medium">
+        <Refrigerator className="size-5 text-brand" /> Что есть дома
       </div>
       {pantry.length === 0 && (
         <p className="mb-3 rounded-xl bg-muted px-3 py-2 text-xs text-muted-foreground">
           Вы ещё не указали, что лежит дома — поэтому докупать придётся всё.{" "}
-          <Link href="/profile" className="font-medium text-primary">
+          <Link href="/profile" className="font-medium text-brand">
             Добавить запасы
           </Link>
         </p>
@@ -56,14 +56,14 @@ export function PantryCheck({ recipe, index, servings, overrides }: { recipe: Re
                   {r.have > 0 && !ok ? `, дома ${formatQty(r.have, p.unit)}` : ""}
                 </span>
               </span>
-              <span className={cn("shrink-0 text-xs font-medium", ok ? "text-primary" : "text-warning")}>{ok ? "есть" : `докупить ${formatQty(r.missing, p.unit)}`}</span>
+              <span className={cn("shrink-0 text-xs font-medium", ok ? "text-success" : "text-warning")}>{ok ? "есть" : `докупить ${formatQty(r.missing, p.unit)}`}</span>
             </li>
           );
         })}
       </ul>
       <div className="mt-3 flex flex-wrap items-center gap-2">
         {missing.length === 0 ? (
-          <p className="flex items-center gap-1.5 text-sm font-medium text-primary">
+          <p className="flex items-center gap-1.5 text-sm font-medium text-success">
             <Check className="size-4" /> Дома есть всё для этого рецепта
           </p>
         ) : (

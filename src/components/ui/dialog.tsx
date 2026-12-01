@@ -36,7 +36,7 @@ export function DialogContent({
         <div className="mx-auto mt-2 h-1.5 w-10 rounded-full bg-border sm:hidden" aria-hidden />
         <div className="flex items-start justify-between gap-4 px-5 pt-4 pb-2">
           <div>
-            <DialogPrimitive.Title className="text-lg font-semibold leading-tight">{title}</DialogPrimitive.Title>
+            <DialogPrimitive.Title className="text-lg font-medium leading-tight">{title}</DialogPrimitive.Title>
             {description ? (
               <DialogPrimitive.Description className="mt-1 text-sm text-muted-foreground">{description}</DialogPrimitive.Description>
             ) : (
