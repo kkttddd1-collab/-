@@ -2,6 +2,17 @@ import "server-only";
 import * as webpush from "web-push";
 import { prisma } from "./db";
 
+/** Адреса служб, через которые браузеры доставляют push. Любой другой адрес подписки отклоняем (защита от SSRF). */
+const PUSH_HOSTS = [/^fcm\.googleapis\.com$/, /^web\.push\.apple\.com$/, /(^|\.)push\.apple\.com$/, /(^|\.)push\.services\.mozilla\.com$/, /(^|\.)notify\.windows\.com$/];
+export function isAllowedPushEndpoint(endpoint: string): boolean {
+  try {
+    const u = new URL(endpoint);
+    return u.protocol === "https:" && !u.port && PUSH_HOSTS.some((re) => re.test(u.hostname));
+  } catch {
+    return false;
+  }
+}
+
 type Topic = "expiring" | "menu" | "test";
 
 let configured: boolean | null = null;
@@ -37,6 +48,7 @@ export async function sendPushDetailed(userIds: string[], topic: Topic, payload:
     subs.map(async (s) => {
       const topics = (s.topics ?? {}) as Partial<Record<Topic, boolean>>;
       if (topics[topic] === false) return;
+      if (!isAllowedPushEndpoint(s.endpoint)) return;
       try {
         await webpush.sendNotification({ endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } }, JSON.stringify({ ...payload, tag: topic }), { TTL: 60 * 60 * 12 });
         sent.n++;

@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { auth } from "@/auth";
 import { prisma } from "@/server/db";
 import { jsonError } from "@/server/http";
+import { crossSite } from "@/server/origin";
 
 export const dynamic = "force-dynamic";
 
@@ -16,7 +17,8 @@ export async function GET(_req: Request, { params }: Ctx) {
   return NextResponse.json(plan);
 }
 
-export async function DELETE(_req: Request, { params }: Ctx) {
+export async function DELETE(req: Request, { params }: Ctx) {
+  if (crossSite(req)) return jsonError(403, "Запрещено");
   const userId = (await auth())?.user?.id;
   if (!userId) return jsonError(401, "Нужно войти в аккаунт");
   const { id } = await params;

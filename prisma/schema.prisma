@@ -258,3 +258,14 @@ model PushSubscription {
 
   @@index([userId])
 }
+
+// ───────── Защита ─────────
+
+/// Счётчики запросов для ограничения частоты (вход, регистрация, импорт и др.).
+model RateLimit {
+  key     String   @id
+  count   Int
+  resetAt DateTime
+
+  @@index([resetAt])
+}

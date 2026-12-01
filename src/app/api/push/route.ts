@@ -3,7 +3,8 @@ import { z } from "zod";
 import { auth } from "@/auth";
 import { prisma } from "@/server/db";
 import { jsonError, readJson, zodError } from "@/server/http";
-import { pushConfigured } from "@/server/push";
+import { crossSite } from "@/server/origin";
+import { isAllowedPushEndpoint, pushConfigured } from "@/server/push";
 
 export const dynamic = "force-dynamic";
 
@@ -21,11 +22,13 @@ const subBody = z.object({
 });
 
 export async function POST(req: Request) {
+  if (crossSite(req)) return jsonError(403, "Запрещено");
   const userId = (await auth())?.user?.id;
   if (!userId) return jsonError(401, "Войдите в аккаунт, чтобы получать уведомления");
   const p = subBody.safeParse(await readJson(req));
   if (!p.success) return zodError(p.error);
   const { subscription: s, topics: t } = p.data;
+  if (!isAllowedPushEndpoint(s.endpoint)) return jsonError(400, "Неподдерживаемая служба уведомлений");
   if ((await prisma.pushSubscription.count({ where: { userId } })) >= 10 && !(await prisma.pushSubscription.findUnique({ where: { endpoint: s.endpoint } }))) return jsonError(409, "Слишком много устройств");
   await prisma.pushSubscription.upsert({
     where: { endpoint: s.endpoint },
@@ -36,6 +39,7 @@ export async function POST(req: Request) {
 }
 
 export async function DELETE(req: Request) {
+  if (crossSite(req)) return jsonError(403, "Запрещено");
   const userId = (await auth())?.user?.id;
   if (!userId) return jsonError(401, "Нужно войти в аккаунт");
   const b = z.object({ endpoint: z.string().max(1000) }).safeParse(await readJson(req));

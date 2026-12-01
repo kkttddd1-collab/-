@@ -1,23 +1,21 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
+import { auth } from "@/auth";
 import { extractRecipe } from "@/lib/recipe-jsonld";
 import { jsonError, readJson, zodError } from "@/server/http";
+import { crossSite } from "@/server/origin";
+import { clientIp, rateLimit } from "@/server/rate-limit";
 import { safeFetchHtml } from "@/server/safe-fetch";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 20;
 
-const hits = new Map<string, number[]>();
-const LIMIT = 20; // запросов в час с одного адреса
-
 export async function POST(req: Request) {
-  // Только со своей страницы: не даём использовать маршрут как открытый прокси.
-  if (req.headers.get("sec-fetch-site") && req.headers.get("sec-fetch-site") !== "same-origin") return jsonError(403, "Запрещено");
-  const ip = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "local";
-  const now = Date.now();
-  const recent = (hits.get(ip) ?? []).filter((t) => now - t < 3_600_000);
-  if (recent.length >= LIMIT) return jsonError(429, "Слишком много импортов. Попробуйте позже.");
-  hits.set(ip, [...recent, now]);
+  // Только со своей страницы и только для вошедших: не даём использовать маршрут как открытый прокси.
+  if (crossSite(req) || (req.headers.get("sec-fetch-site") && req.headers.get("sec-fetch-site") !== "same-origin")) return jsonError(403, "Запрещено");
+  const userId = (await auth())?.user?.id;
+  if (!userId) return jsonError(401, "Чтобы импортировать рецепт, войдите в аккаунт");
+  if (!(await rateLimit(`import:${userId}`, 30, 3600)) || !(await rateLimit(`import-ip:${clientIp(req.headers)}`, 60, 3600))) return jsonError(429, "Слишком много импортов. Попробуйте позже.");
 
   const parsed = z.object({ url: z.string().trim().url().max(2000) }).safeParse(await readJson(req));
   if (!parsed.success) return zodError(parsed.error);

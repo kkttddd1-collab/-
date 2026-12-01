@@ -5,6 +5,8 @@ import { mergeShared, type SharedState } from "@/domain/household-merge";
 import { prisma } from "@/server/db";
 import { jsonError, readJson, zodError } from "@/server/http";
 import { newCode, sharedStateSchema } from "@/server/household";
+import { crossSite } from "@/server/origin";
+import { rateLimit } from "@/server/rate-limit";
 import { sendPush } from "@/server/push";
 
 export const dynamic = "force-dynamic";
@@ -46,9 +48,14 @@ const body = z.discriminatedUnion("action", [
 ]);
 
 export async function POST(req: Request) {
+  if (crossSite(req)) return jsonError(403, "Запрещено");
   const userId = await uid();
   if (!userId) return jsonError(401, "Войдите в аккаунт, чтобы вести общий список");
-  const parsed = body.safeParse(await readJson(req));
+  const raw = await readJson(req);
+  if (JSON.stringify(raw ?? "").length > 1_000_000) return jsonError(413, "Слишком много данных");
+  // Защита от подбора кода приглашения.
+  if (!(await rateLimit(`household:${userId}`, 15, 600))) return jsonError(429, "Слишком много попыток. Подождите несколько минут.");
+  const parsed = body.safeParse(raw);
   if (!parsed.success) return zodError(parsed.error);
   if (await prisma.householdMember.findUnique({ where: { userId } })) return jsonError(409, "Вы уже состоите в семье. Сначала выйдите из неё.");
   const b = parsed.data;
@@ -68,9 +75,12 @@ export async function POST(req: Request) {
 const putBody = z.object({ baseVersion: z.number().int().min(0), state: sharedStateSchema });
 
 export async function PUT(req: Request) {
+  if (crossSite(req)) return jsonError(403, "Запрещено");
   const userId = await uid();
   if (!userId) return jsonError(401, "Нужно войти в аккаунт");
-  const parsed = putBody.safeParse(await readJson(req));
+  const raw = await readJson(req);
+  if (JSON.stringify(raw ?? "").length > 1_000_000) return jsonError(413, "Слишком много данных");
+  const parsed = putBody.safeParse(raw);
   if (!parsed.success) return zodError(parsed.error);
   const m = await prisma.householdMember.findUnique({ where: { userId }, include: { household: true } });
   if (!m) return jsonError(404, "Вы не состоите в семье");
@@ -87,7 +97,8 @@ export async function PUT(req: Request) {
   return NextResponse.json({ version: upd.version, state: merged });
 }
 
-export async function DELETE() {
+export async function DELETE(req: Request) {
+  if (crossSite(req)) return jsonError(403, "Запрещено");
   const userId = await uid();
   if (!userId) return jsonError(401, "Нужно войти в аккаунт");
   const m = await prisma.householdMember.findUnique({ where: { userId } });

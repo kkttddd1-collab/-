@@ -5,6 +5,7 @@ import { auth } from "@/auth";
 import { storedSettingsSchema } from "@/lib/schemas";
 import { prisma } from "@/server/db";
 import { jsonError, readJson, zodError } from "@/server/http";
+import { crossSite } from "@/server/origin";
 
 export const dynamic = "force-dynamic";
 
@@ -43,7 +44,10 @@ export async function GET() {
   return NextResponse.json({ plans });
 }
 
+const MAX_PLANS = 100;
+
 export async function POST(req: Request) {
+  if (crossSite(req)) return jsonError(403, "Запрещено");
   const userId = (await auth())?.user?.id;
   if (!userId) return jsonError(401, "Нужно войти в аккаунт");
   const raw = await readJson(req);
@@ -62,6 +66,12 @@ export async function POST(req: Request) {
     usedCost,
     purchaseCost,
   };
+  // Не даём одному аккаунту копить неограниченно меню: при превышении убираем самые старые.
+  const total = await prisma.menuPlan.count({ where: { userId } });
+  if (total >= MAX_PLANS) {
+    const old = await prisma.menuPlan.findMany({ where: { userId, NOT: { id } }, orderBy: { createdAt: "asc" }, take: total - MAX_PLANS + 1, select: { id: true } });
+    if (old.length) await prisma.menuPlan.deleteMany({ where: { userId, id: { in: old.map((o) => o.id) } } });
+  }
   const saved = await prisma.menuPlan.upsert({
     where: { id },
     create: { id, userId, ...data },

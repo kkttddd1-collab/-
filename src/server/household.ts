@@ -2,6 +2,9 @@ import "server-only";
 import { z } from "zod";
 import { storedSettingsSchema } from "@/lib/schemas";
 
+/** Запись-словарь с ограничением числа ключей (чтобы участник не раздувал общие данные). */
+const capped = <T extends z.ZodType>(value: T, max: number) => z.record(z.string().max(120), value).refine((o) => Object.keys(o).length <= max, "Слишком много записей");
+
 const planSchema = z.object({
   id: z.string().max(80),
   createdAt: z.string().max(40),
@@ -48,14 +51,14 @@ const pantryItemSchema = z.object({
 
 export const sharedStateSchema = z.object({
   pantry: z.array(pantryItemSchema).max(300).optional(),
-  pantryDeleted: z.record(z.string().max(80), z.number()).optional(),
+  pantryDeleted: capped(z.number(), 600).optional(),
   plan: planSchema.nullable(),
   shopping: z.object({
-    overrides: z.record(z.string().max(80), z.object({ qty: z.number().min(0).max(1e6).optional(), storeId: z.string().max(120).optional(), removed: z.boolean().optional() })),
-    checked: z.record(z.string().max(120), z.boolean()),
-    checkedAt: z.record(z.string().max(120), z.number()).optional(),
-    leftoverAdded: z.record(z.string().max(120), z.number().min(0).max(1e6)).optional(),
-    leftoverApplied: z.record(z.string().max(120), z.number().min(0).max(1e6)).optional(),
+    overrides: capped(z.object({ qty: z.number().min(0).max(1e6).optional(), storeId: z.string().max(120).optional(), removed: z.boolean().optional() }), 600),
+    checked: capped(z.boolean(), 600),
+    checkedAt: capped(z.number(), 600).optional(),
+    leftoverAdded: capped(z.number().min(0).max(1e6), 600).optional(),
+    leftoverApplied: capped(z.number().min(0).max(1e6), 600).optional(),
     manual: z.array(manualSchema).max(200),
   }),
 });

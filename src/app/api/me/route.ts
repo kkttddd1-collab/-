@@ -3,6 +3,7 @@ import { auth } from "@/auth";
 import { userDataSchema } from "@/lib/schemas";
 import { prisma } from "@/server/db";
 import { jsonError, readJson, zodError } from "@/server/http";
+import { crossSite } from "@/server/origin";
 import { loadUserData, saveUserData } from "@/server/user-repo";
 
 export const dynamic = "force-dynamic";
@@ -18,9 +19,12 @@ export async function GET() {
 }
 
 export async function PUT(req: Request) {
+  if (crossSite(req)) return jsonError(403, "Запрещено");
   const userId = (await auth())?.user?.id;
   if (!userId) return jsonError(401, "Нужно войти в аккаунт");
-  const parsed = userDataSchema.safeParse(await readJson(req));
+  const raw = await readJson(req);
+  if (JSON.stringify(raw ?? "").length > 2_500_000) return jsonError(413, "Слишком много данных");
+  const parsed = userDataSchema.safeParse(raw);
   if (!parsed.success) return zodError(parsed.error);
   try {
     await saveUserData(userId, parsed.data);

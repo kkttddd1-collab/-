@@ -3,8 +3,12 @@ import { NextResponse } from "next/server";
 import { registerSchema } from "@/lib/schemas";
 import { prisma } from "@/server/db";
 import { jsonError, readJson, zodError } from "@/server/http";
+import { crossSite } from "@/server/origin";
+import { clientIp, rateLimit } from "@/server/rate-limit";
 
 export async function POST(req: Request) {
+  if (crossSite(req)) return jsonError(403, "Запрещено");
+  if (!(await rateLimit(`register:${clientIp(req.headers)}`, 10, 3600))) return jsonError(429, "Слишком много регистраций с вашего адреса. Попробуйте позже.");
   const parsed = registerSchema.safeParse(await readJson(req));
   if (!parsed.success) return zodError(parsed.error);
   const { email, password, name } = parsed.data;
