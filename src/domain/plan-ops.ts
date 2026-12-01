@@ -1,5 +1,5 @@
 import { MEAL_ORDER, newId } from "./generator";
-import type { MealType, MenuPlan, PlanEntry } from "./types";
+import type { EntryCustom, MealType, MenuPlan, PlanEntry } from "./types";
 
 const sortEntries = (entries: PlanEntry[]) =>
   [...entries].sort((a, b) => MEAL_ORDER.indexOf(a.mealType) - MEAL_ORDER.indexOf(b.mealType));
@@ -48,4 +48,9 @@ export function addEntry(
     ...plan,
     days: plan.days.map((d) => (d.index === dayIndex ? { ...d, entries: sortEntries([...d.entries, entry]) } : d)),
   };
+}
+
+/** Сохраняет правки блюда в меню (пустые правки убирают их). */
+export function setEntryCustom(plan: MenuPlan, entryId: string, custom: EntryCustom | undefined): MenuPlan {
+  return { ...plan, days: plan.days.map((d) => ({ ...d, entries: d.entries.map((e) => (e.id === entryId ? { ...e, custom } : e)) })) };
 }

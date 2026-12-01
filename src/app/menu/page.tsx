@@ -12,6 +12,7 @@ import { DishCard, dayTitle } from "@/components/menu/dish-card";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/primitives";
 import { regenerateDay } from "@/domain/generator";
+import { entryView, recipeWithCustom } from "@/domain/entry-custom";
 import { dayTotals } from "@/domain/nutrition-goal";
 import { dishCost, type CatalogIndex } from "@/domain/pricing";
 import type { MenuPlan } from "@/domain/types";
@@ -36,15 +37,19 @@ function MenuView({ index, plan }: { index: CatalogIndex; plan: MenuPlan }) {
     for (const e of d.entries) {
       const r = index.recipes.get(e.recipeId);
       if (!r) continue;
-      cost += dishCost(index, r, e.servings, plan.settings.storeIds, { ...plan.productOverrides, ...e.overrides });
-      kcal += r.kcal;
+      const v = entryView(r, e, dishCost(index, r, e.servings, plan.settings.storeIds, { ...plan.productOverrides, ...e.overrides }));
+      cost += v.cost;
+      kcal += v.kcal;
     }
     return { cost, kcal };
   };
   const stats = dayStats(current);
   const goal = plan.settings.nutrition;
   const totals = dayTotals(
-    current.entries.map((e) => index.recipes.get(e.recipeId)).filter((r): r is NonNullable<typeof r> => !!r),
+    current.entries.flatMap((e) => {
+      const r = index.recipes.get(e.recipeId);
+      return r ? [recipeWithCustom(r, e)] : [];
+    }),
     plan.settings.adultPortion,
   );
 

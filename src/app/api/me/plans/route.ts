@@ -15,6 +15,17 @@ const entry = z.object({
   mealType: z.enum(["breakfast", "lunch", "dinner", "snack"]),
   servings: z.number().min(0).max(100),
   overrides: z.record(z.string(), z.string()).optional(),
+  custom: z
+    .object({
+      name: z.string().max(80).optional(),
+      timeMin: z.number().min(0).max(1000).optional(),
+      kcal: z.number().min(0).max(10000).optional(),
+      protein: z.number().min(0).max(1000).optional(),
+      fat: z.number().min(0).max(1000).optional(),
+      carbs: z.number().min(0).max(1000).optional(),
+      price: z.number().min(0).max(1_000_000).optional(),
+    })
+    .optional(),
 });
 
 const bodySchema = z.object({
@@ -22,7 +33,15 @@ const bodySchema = z.object({
   plan: z.object({
     id: z.string().max(120),
     createdAt: z.string().max(40),
-    days: z.array(z.object({ index: z.number().int().min(0).max(30), entries: z.array(entry).max(20) })).min(1).max(31),
+    days: z
+      .array(
+        z.object({
+          index: z.number().int().min(0).max(30),
+          entries: z.array(entry).max(20),
+        }),
+      )
+      .min(1)
+      .max(31),
     settings: storedSettingsSchema,
     productOverrides: z.record(z.string(), z.string()).optional(),
     warnings: z.array(z.string().max(500)).max(20),
@@ -39,7 +58,14 @@ export async function GET() {
     where: { userId },
     orderBy: { createdAt: "desc" },
     take: 50,
-    select: { id: true, title: true, createdAt: true, days: true, usedCost: true, purchaseCost: true },
+    select: {
+      id: true,
+      title: true,
+      createdAt: true,
+      days: true,
+      usedCost: true,
+      purchaseCost: true,
+    },
   });
   return NextResponse.json({ plans });
 }
@@ -51,7 +77,8 @@ export async function POST(req: Request) {
   const userId = (await auth())?.user?.id;
   if (!userId) return jsonError(401, "Нужно войти в аккаунт");
   const raw = await readJson(req);
-  if (JSON.stringify(raw ?? "").length > 500_000) return jsonError(413, "Слишком большой план");
+  if (JSON.stringify(raw ?? "").length > 500_000)
+    return jsonError(413, "Слишком большой план");
   const parsed = bodySchema.safeParse(raw);
   if (!parsed.success) return zodError(parsed.error);
   const { title, plan, shopping, usedCost, purchaseCost } = parsed.data;
@@ -69,8 +96,16 @@ export async function POST(req: Request) {
   // Не даём одному аккаунту копить неограниченно меню: при превышении убираем самые старые.
   const total = await prisma.menuPlan.count({ where: { userId } });
   if (total >= MAX_PLANS) {
-    const old = await prisma.menuPlan.findMany({ where: { userId, NOT: { id } }, orderBy: { createdAt: "asc" }, take: total - MAX_PLANS + 1, select: { id: true } });
-    if (old.length) await prisma.menuPlan.deleteMany({ where: { userId, id: { in: old.map((o) => o.id) } } });
+    const old = await prisma.menuPlan.findMany({
+      where: { userId, NOT: { id } },
+      orderBy: { createdAt: "asc" },
+      take: total - MAX_PLANS + 1,
+      select: { id: true },
+    });
+    if (old.length)
+      await prisma.menuPlan.deleteMany({
+        where: { userId, id: { in: old.map((o) => o.id) } },
+      });
   }
   const saved = await prisma.menuPlan.upsert({
     where: { id },

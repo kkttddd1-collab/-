@@ -4,7 +4,10 @@ import { PANTRY_GROUPS } from "@/lib/labels";
 import { storedSettingsSchema } from "@/lib/schemas";
 
 /** Запись-словарь с ограничением числа ключей (чтобы участник не раздувал общие данные). */
-const capped = <T extends z.ZodType>(value: T, max: number) => z.record(z.string().max(120), value).refine((o) => Object.keys(o).length <= max, "Слишком много записей");
+const capped = <T extends z.ZodType>(value: T, max: number) =>
+  z
+    .record(z.string().max(120), value)
+    .refine((o) => Object.keys(o).length <= max, "Слишком много записей");
 
 const planSchema = z.object({
   id: z.string().max(80),
@@ -20,7 +23,20 @@ const planSchema = z.object({
               recipeId: z.string().max(120),
               mealType: z.enum(["breakfast", "lunch", "dinner", "snack"]),
               servings: z.number().min(0).max(100),
-              overrides: z.record(z.string().max(80), z.string().max(80)).optional(),
+              overrides: z
+                .record(z.string().max(80), z.string().max(80))
+                .optional(),
+              custom: z
+                .object({
+                  name: z.string().max(80).optional(),
+                  timeMin: z.number().min(0).max(1000).optional(),
+                  kcal: z.number().min(0).max(10000).optional(),
+                  protein: z.number().min(0).max(1000).optional(),
+                  fat: z.number().min(0).max(1000).optional(),
+                  carbs: z.number().min(0).max(1000).optional(),
+                  price: z.number().min(0).max(1_000_000).optional(),
+                })
+                .optional(),
             }),
           )
           .max(12),
@@ -38,7 +54,15 @@ const manualSchema = z.object({
   quantity: z.string().max(60),
   price: z.number().min(0).max(1e6),
   storeId: z.string().max(120).nullable(),
-  category: z.enum(["meat", "fish", "produce", "dairy", "grocery", "bakery", "other"]),
+  category: z.enum([
+    "meat",
+    "fish",
+    "produce",
+    "dairy",
+    "grocery",
+    "bakery",
+    "other",
+  ]),
 });
 
 const pantryItemSchema = z.object({
@@ -56,7 +80,14 @@ export const sharedStateSchema = z.object({
   pantryDeleted: capped(z.number(), 600).optional(),
   plan: planSchema.nullable(),
   shopping: z.object({
-    overrides: capped(z.object({ qty: z.number().min(0).max(1e6).optional(), storeId: z.string().max(120).optional(), removed: z.boolean().optional() }), 600),
+    overrides: capped(
+      z.object({
+        qty: z.number().min(0).max(1e6).optional(),
+        storeId: z.string().max(120).optional(),
+        removed: z.boolean().optional(),
+      }),
+      600,
+    ),
     checked: capped(z.boolean(), 600),
     checkedAt: capped(z.number(), 600).optional(),
     leftoverAdded: capped(z.number().min(0).max(1e6), 600).optional(),

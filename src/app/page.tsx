@@ -6,6 +6,7 @@ import * as React from "react";
 import { RecipeImage, StoreDot, WithCatalog } from "@/components/common";
 import { BudgetSummary } from "@/components/menu/budget-summary";
 import { Button } from "@/components/ui/button";
+import { entryView } from "@/domain/entry-custom";
 import { dishCost, type CatalogIndex } from "@/domain/pricing";
 import { effectiveBudget } from "@/domain/scaling";
 import { formatMoney } from "@/domain/units";
@@ -61,9 +62,10 @@ function Today({ index }: { index: CatalogIndex }) {
   const people = plan.settings.adults + plan.settings.children;
   const featured = pickEntry(day.entries);
   const fr = featured ? index.recipes.get(featured.recipeId) : undefined;
+  const fv = fr && featured ? entryView(fr, featured, 0) : undefined;
   const cost = (e: (typeof day.entries)[number]) => {
     const r = index.recipes.get(e.recipeId);
-    return r ? dishCost(index, r, e.servings, plan.settings.storeIds, { ...plan.productOverrides, ...e.overrides }) : 0;
+    return r ? entryView(r, e, dishCost(index, r, e.servings, plan.settings.storeIds, { ...plan.productOverrides, ...e.overrides })).cost : 0;
   };
   return (
     <div className="space-y-6">
@@ -78,10 +80,10 @@ function Today({ index }: { index: CatalogIndex }) {
             </Link>
             <div className="px-5 pb-5 text-center sm:py-6 sm:text-left">
               <Link href={`/recipes/${fr.id}`} className="font-display text-[26px] leading-8 sm:text-3xl sm:leading-9">
-                {fr.name}
+                {fv?.name ?? fr.name}
               </Link>
               <p className="mt-2 text-sm text-muted-foreground tabular">
-                {fr.timeMin} мин · {fr.kcal} ккал · {formatMoney(cost(featured))}
+                {fv?.timeMin} мин · {fv?.kcal} ккал · {formatMoney(cost(featured))}
               </p>
               <div className="mt-5 flex flex-wrap justify-center gap-2 sm:justify-start">
                 <Button size="lg" asChild>
@@ -123,7 +125,7 @@ function Today({ index }: { index: CatalogIndex }) {
                       <RecipeImage recipe={r} className="size-16 shrink-0 rounded-xl" />
                       <div className="min-w-0 flex-1">
                         <div className="text-xs text-muted-foreground">{MEAL_LABELS[e.mealType]}</div>
-                        <div className="font-display line-clamp-2 text-[17px] leading-6">{r.name}</div>
+                        <div className="font-display line-clamp-2 text-[17px] leading-6">{entryView(r, e, 0).name}</div>
                       </div>
                       <div className="text-sm tabular">{formatMoney(cost(e))}</div>
                     </Link>

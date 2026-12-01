@@ -194,6 +194,19 @@ export interface PlannerSettings {
   nutrition?: NutritionGoal | null;
 }
 
+/** Правки блюда в составленном меню: заменяют показатели рецепта только для этой записи. */
+export interface EntryCustom {
+  name?: string;
+  timeMin?: number;
+  /** На 1 порцию. */
+  kcal?: number;
+  protein?: number;
+  fat?: number;
+  carbs?: number;
+  /** Цена блюда целиком (все порции), ₽. Список покупок по-прежнему считается по продуктам. */
+  price?: number;
+}
+
 export interface PlanEntry {
   id: string;
   recipeId: string;
@@ -201,6 +214,8 @@ export interface PlanEntry {
   servings: number;
   /** Замены продуктов внутри блюда: исходный → замена. */
   overrides?: Record<string, string>;
+  /** Ваши правки названия, времени, КБЖУ и цены блюда в этом меню. */
+  custom?: EntryCustom;
 }
 
 export interface PlanDay {

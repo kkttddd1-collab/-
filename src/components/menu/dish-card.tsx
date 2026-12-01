@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowRightLeft, CalendarArrowUp, Clock, Flame, Heart, MoreHorizontal, RefreshCw, Trash2, Users } from "lucide-react";
+import { ArrowRightLeft, CalendarArrowUp, Clock, Flame, Heart, MoreHorizontal, Pencil, RefreshCw, Trash2, Users } from "lucide-react";
 import * as Popover from "@radix-ui/react-popover";
 import * as React from "react";
 import { toast } from "sonner";
@@ -8,11 +8,12 @@ import { RecipeImage } from "@/components/common";
 import { RecipeDetails } from "@/components/recipes/recipe-details";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
-import { Label, Select } from "@/components/ui/primitives";
+import { Input, Label, Select } from "@/components/ui/primitives";
+import { cleanCustom, entryView } from "@/domain/entry-custom";
 import { rankCandidates, replaceEntry, stateFromPlan } from "@/domain/generator";
-import { moveEntry, removeEntry, setServings } from "@/domain/plan-ops";
+import { moveEntry, removeEntry, setEntryCustom, setServings } from "@/domain/plan-ops";
 import { dishCost, type CatalogIndex } from "@/domain/pricing";
-import type { MealType, MenuPlan, PlanEntry } from "@/domain/types";
+import type { MealType, MenuPlan, PlanEntry, Recipe } from "@/domain/types";
 import { formatMoney } from "@/domain/units";
 import { MEAL_LABELS } from "@/lib/labels";
 import { cn } from "@/lib/utils";
@@ -32,7 +33,7 @@ export function DishCard({ entry, plan, index, dayIndex }: { entry: PlanEntry; p
   const updatePlan = useApp((s) => s.updatePlan);
   const favorites = useApp((s) => s.favorites);
   const toggleFavorite = useApp((s) => s.toggleFavorite);
-  const [dialog, setDialog] = React.useState<"recipe" | "replace" | "move" | null>(null);
+  const [dialog, setDialog] = React.useState<"recipe" | "replace" | "move" | "edit" | null>(null);
   const overrides = { ...plan.productOverrides, ...entry.overrides };
 
   if (!recipe)
@@ -47,6 +48,7 @@ export function DishCard({ entry, plan, index, dayIndex }: { entry: PlanEntry; p
 
   const cost = dishCost(index, recipe, entry.servings, plan.settings.storeIds, overrides);
   const fav = favorites.includes(recipe.id);
+  const v = entryView(recipe, entry, cost);
 
   const quickReplace = () => {
     const next = replaceEntry(plan, entry.id, index, { favorites, seed: Date.now() });
@@ -58,7 +60,7 @@ export function DishCard({ entry, plan, index, dayIndex }: { entry: PlanEntry; p
 
   return (
     <article className="group flex gap-3 rounded-2xl border bg-card p-3 sm:flex-col sm:p-0 sm:overflow-hidden">
-      <button type="button" onClick={() => setDialog("recipe")} className="shrink-0 cursor-pointer" aria-label={`Открыть рецепт: ${recipe.name}`}>
+      <button type="button" onClick={() => setDialog("recipe")} className="shrink-0 cursor-pointer" aria-label={`Открыть рецепт: ${v.name}`}>
         <RecipeImage recipe={recipe} size="md" className="size-24 rounded-xl sm:aspect-[4/3] sm:size-auto sm:w-full sm:rounded-none" />
       </button>
       <div className="flex min-w-0 flex-1 flex-col gap-1.5 sm:p-4 sm:pt-1">
@@ -75,6 +77,7 @@ export function DishCard({ entry, plan, index, dayIndex }: { entry: PlanEntry; p
               <Heart className={cn("size-4", fav ? "fill-danger text-danger" : "text-muted-foreground")} />
             </button>
             <DishMenu
+              onEdit={() => setDialog("edit")}
               onReplace={() => setDialog("replace")}
               onQuickReplace={quickReplace}
               onMove={() => setDialog("move")}
@@ -86,24 +89,28 @@ export function DishCard({ entry, plan, index, dayIndex }: { entry: PlanEntry; p
           </div>
         </div>
         <button type="button" onClick={() => setDialog("recipe")} className="font-display text-left text-lg leading-6 hover:text-brand cursor-pointer">
-          {recipe.name}
+          {v.name}
         </button>
         <div className="flex flex-wrap gap-x-3 gap-y-1 text-xs text-muted-foreground">
           <span className="flex items-center gap-1">
-            <Clock className="size-3.5" /> {recipe.timeMin} мин
+            <Clock className="size-3.5" /> {v.timeMin} мин
           </span>
           <span className="flex items-center gap-1">
-            <Flame className="size-3.5" /> {recipe.kcal} ккал
+            <Flame className="size-3.5" /> {v.kcal} ккал
           </span>
           <span className="flex items-center gap-1">
             <Users className="size-3.5" /> {entry.servings.toLocaleString("ru-RU")} порц.
           </span>
         </div>
         <div className="text-xs text-muted-foreground">
-          Б {recipe.protein} · Ж {recipe.fat} · У {recipe.carbs} г
+          Б {v.protein} · Ж {v.fat} · У {v.carbs} г
         </div>
         <div className="mt-auto flex items-center justify-between pt-1">
-          <span className="text-sm tabular">≈ {formatMoney(cost)}</span>
+          <span className="text-sm tabular">
+            {v.edited.price ? "" : "≈ "}
+            {formatMoney(v.cost)}
+            {(v.edited.price || v.edited.nutrition || v.edited.name || v.edited.timeMin) && <span className="ml-1.5 text-xs text-muted-foreground">изменено вами</span>}
+          </span>
           <Button size="sm" variant="ghost" onClick={quickReplace} className="text-brand">
             <RefreshCw /> Заменить
           </Button>
@@ -122,6 +129,7 @@ export function DishCard({ entry, plan, index, dayIndex }: { entry: PlanEntry; p
           />
         </DialogContent>
       </Dialog>
+      <EditEntryDialog open={dialog === "edit"} onOpenChange={(o) => setDialog(o ? "edit" : null)} entry={entry} recipe={recipe} computedCost={cost} />
       <ReplaceDialog open={dialog === "replace"} onOpenChange={(o) => setDialog(o ? "replace" : null)} entry={entry} plan={plan} index={index} dayIndex={dayIndex} />
       <MoveDialog open={dialog === "move"} onOpenChange={(o) => setDialog(o ? "move" : null)} entry={entry} plan={plan} dayIndex={dayIndex} />
     </article>
@@ -133,7 +141,7 @@ function findRecipeId(plan: MenuPlan, entryId: string) {
   return null;
 }
 
-function DishMenu({ onReplace, onQuickReplace, onMove, onDelete }: { onReplace: () => void; onQuickReplace: () => void; onMove: () => void; onDelete: () => void }) {
+function DishMenu({ onEdit, onReplace, onQuickReplace, onMove, onDelete }: { onEdit: () => void; onReplace: () => void; onQuickReplace: () => void; onMove: () => void; onDelete: () => void }) {
   const [open, setOpen] = React.useState(false);
   const item = (icon: React.ReactNode, label: string, fn: () => void, danger?: boolean) => (
     <button
@@ -158,6 +166,7 @@ function DishMenu({ onReplace, onQuickReplace, onMove, onDelete }: { onReplace: 
       </Popover.Trigger>
       <Popover.Portal>
         <Popover.Content align="end" sideOffset={4} className="z-50 w-56 rounded-xl border bg-card p-1 shadow-lg" role="menu">
+          {item(<Pencil />, "Изменить блюдо…", onEdit)}
           {item(<RefreshCw />, "Заменить автоматически", onQuickReplace)}
           {item(<ArrowRightLeft />, "Выбрать замену…", onReplace)}
           {item(<CalendarArrowUp />, "Перенести в другой день…", onMove)}
@@ -297,6 +306,75 @@ function MoveDialog({
           >
             Перенести
           </Button>
+        </div>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+
+/** Правка блюда в составленном меню: название, время, калории, Б/Ж/У и цена. Пустое поле — значение из рецепта и расчёта. */
+function EditEntryDialog({ open, onOpenChange, entry, recipe, computedCost }: { open: boolean; onOpenChange: (o: boolean) => void; entry: PlanEntry; recipe: Recipe; computedCost: number }) {
+  const updatePlan = useApp((s) => s.updatePlan);
+  const [f, setF] = React.useState({ name: "", timeMin: "", kcal: "", protein: "", fat: "", carbs: "", price: "" });
+  const str = (v: number | undefined) => (v === undefined ? "" : String(v));
+  React.useEffect(() => {
+    if (!open) return;
+    const c = entry.custom ?? {};
+    setF({ name: c.name ?? "", timeMin: str(c.timeMin), kcal: str(c.kcal), protein: str(c.protein), fat: str(c.fat), carbs: str(c.carbs), price: str(c.price) });
+  }, [open, entry.custom]);
+  const num = (t: string) => (t.trim() === "" ? undefined : Number(t.replace(",", ".")));
+  const field = (id: keyof typeof f, label: string, placeholder: string, unit: string, mode: "decimal" | "numeric" = "decimal") => (
+    <div>
+      <Label htmlFor={`e-${id}`}>{label}</Label>
+      <div className="relative mt-1.5">
+        <Input id={`e-${id}`} inputMode={mode} value={f[id]} onChange={(e) => setF((x) => ({ ...x, [id]: e.target.value }))} placeholder={placeholder} className="h-12 pr-12 text-base" />
+        <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-xs text-muted-foreground">{unit}</span>
+      </div>
+    </div>
+  );
+  const save = () => {
+    const values = { timeMin: num(f.timeMin), kcal: num(f.kcal), protein: num(f.protein), fat: num(f.fat), carbs: num(f.carbs), price: num(f.price) };
+    if (Object.values(values).some((v) => v !== undefined && (!Number.isFinite(v) || v < 0))) return toast.error("Числа не должны быть отрицательными или пустыми словами");
+    updatePlan((p) => setEntryCustom(p, entry.id, cleanCustom({ name: f.name, ...values })));
+    toast.success("Блюдо изменено");
+    onOpenChange(false);
+  };
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent title="Изменить блюдо" description="Правки только для этого блюда в этом меню. Пустое поле значит «как в рецепте»." wide>
+        <div className="space-y-4 overflow-y-auto px-5 pb-5">
+          <div>
+            <Label htmlFor="e-name">Название</Label>
+            <Input id="e-name" value={f.name} onChange={(e) => setF((x) => ({ ...x, name: e.target.value }))} placeholder={recipe.name} maxLength={80} className="mt-1.5 h-12 text-base" />
+          </div>
+          <div className="grid grid-cols-2 gap-3">
+            {field("kcal", "Калории на порцию", String(recipe.kcal), "ккал")}
+            {field("timeMin", "Время", String(recipe.timeMin), "мин", "numeric")}
+            {field("protein", "Белки на порцию", String(recipe.protein), "г")}
+            {field("fat", "Жиры на порцию", String(recipe.fat), "г")}
+            {field("carbs", "Углеводы на порцию", String(recipe.carbs), "г")}
+          </div>
+          <div>
+            {field("price", `Цена блюда целиком (${entry.servings.toLocaleString("ru-RU")} порц.)`, String(Math.round(computedCost)), "₽")}
+            <p className="mt-1.5 text-xs text-muted-foreground">По расчёту: {formatMoney(computedCost)}. Ваша цена попадёт в карточку блюда и итоги дня. Список покупок считается по продуктам: цены продуктов меняются в «Магазинах» и в карточке позиции списка.</p>
+          </div>
+          <div className="flex gap-2">
+            <Button size="lg" className="flex-1" onClick={save}>
+              Сохранить
+            </Button>
+            <Button
+              size="lg"
+              variant="outline"
+              onClick={() => {
+                updatePlan((p) => setEntryCustom(p, entry.id, undefined));
+                toast("Вернули значения из рецепта");
+                onOpenChange(false);
+              }}
+            >
+              Сбросить всё
+            </Button>
+          </div>
         </div>
       </DialogContent>
     </Dialog>
