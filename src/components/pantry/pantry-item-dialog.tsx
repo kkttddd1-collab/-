@@ -13,7 +13,7 @@ import { PANTRY_GROUPS, PANTRY_GROUP_LABELS, PREF_CATEGORY_LABELS } from "@/lib/
 import { freeId, pantryInfo } from "@/lib/pantry-label";
 import { useApp } from "@/store/app-store";
 
-/** Правка продукта «Что дома»: количество, срок, для своего ещё название, группа и привязка к каталогу. */
+/** Правка продукта «Холодильник»: количество, срок, для своего ещё название, группа и привязка к каталогу. */
 export function PantryItemDialog({ item, index, open, onOpenChange }: { item: PantryItem | null; index: CatalogIndex; open: boolean; onOpenChange: (o: boolean) => void }) {
   const upsertPantry = useApp((s) => s.upsertPantry);
   const removePantry = useApp((s) => s.removePantry);
@@ -156,7 +156,7 @@ export function PantryItemDialog({ item, index, open, onOpenChange }: { item: Pa
               variant="danger"
               onClick={() => {
                 removePantry(item.productId);
-                toast("Удалено из «Что дома»");
+                toast("Удалено из холодильника");
                 onOpenChange(false);
               }}
             >

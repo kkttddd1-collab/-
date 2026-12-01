@@ -172,7 +172,7 @@ export function NotificationsCard() {
       )}
       {enabledOnServer ? (
         <>
-          <SwitchRow id="n-exp" label="Срок годности продуктов" hint="Раз в день, если что-то из «Есть дома» скоро испортится" checked={topics.expiring} onCheckedChange={(v) => change({ expiring: v })} />
+          <SwitchRow id="n-exp" label="Срок годности продуктов" hint="Раз в день, если что-то из холодильника скоро испортится" checked={topics.expiring} onCheckedChange={(v) => change({ expiring: v })} />
           <SwitchRow id="n-menu" label="Новое меню готово" hint="Когда кто-то из семьи составил общее меню" checked={topics.menu} onCheckedChange={(v) => change({ menu: v })} />
           <div className="flex flex-wrap gap-2">
             <Button

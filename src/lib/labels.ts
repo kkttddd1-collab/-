@@ -26,7 +26,7 @@ export const PREF_CATEGORY_LABELS: Record<PrefCategory, string> = {
   other: "Другое",
 };
 
-/** Группы «Что дома»: те же категории и две новые. */
+/** Группы «Холодильник»: те же категории и две новые. */
 export const PANTRY_GROUP_LABELS: Record<(typeof PANTRY_GROUPS)[number], string> = { ...PREF_CATEGORY_LABELS, ready: "Готовая еда", frozen: "Заморозка" };
 
 

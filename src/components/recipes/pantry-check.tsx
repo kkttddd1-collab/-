@@ -29,7 +29,7 @@ export function PantryCheck({ recipe, index, servings, overrides }: { recipe: Re
   return (
     <div className="rounded-2xl border bg-card p-4">
       <div className="mb-3 flex items-center gap-2 font-medium">
-        <Refrigerator className="size-5 text-brand" /> Что есть дома
+        <Refrigerator className="size-5 text-brand" /> Холодильник
       </div>
       {pantry.length === 0 && (
         <p className="mb-3 rounded-xl bg-muted px-3 py-2 text-xs text-muted-foreground">

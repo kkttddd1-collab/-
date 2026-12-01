@@ -45,9 +45,9 @@ export interface ShoppingState {
   checked: Record<string, boolean>;
   /** Когда отметка менялась (мс) — нужно, чтобы слить отметки с разных телефонов. */
   checkedAt?: Record<string, number>;
-  /** Остатки купленного, уже отправленные в «Что дома» (productId → количество). Не считаются запасом для этого меню. */
+  /** Остатки купленного, уже отправленные в холодильник (productId → количество). Не считаются запасом для этого меню. */
   leftoverAdded?: Record<string, number>;
-  /** Какие из них уже добавлены в общий список «Что дома». */
+  /** Какие из них уже добавлены в общий список «Холодильник». */
   leftoverApplied?: Record<string, number>;
   manual: ManualItem[];
 }
@@ -91,7 +91,7 @@ interface AppState {
   settings: PlannerSettings;
   /** Общий семейный список: код приглашения и версия, с которой синхронизирован этот телефон. */
   household: HouseholdInfo | null;
-  /** Удалённые из «Что дома» продукты (для слияния общего списка семьи). */
+  /** Удалённые из холодильника продукты (для слияния общего списка семьи). */
   pantryDeleted: Record<string, number>;
   setHousehold: (h: HouseholdInfo | null) => void;
   plan: MenuPlan | null;
@@ -155,7 +155,7 @@ interface AppState {
 
 const touch = () => ({ dirtyAt: Date.now() });
 
-/** Новый список «Что дома» с отметками времени правок и «могильниками» удалённых (нужны для общего списка семьи). */
+/** Новый список «Холодильник» с отметками времени правок и «могильниками» удалённых (нужны для общего списка семьи). */
 function commitPantry(
   prev: PantryItem[],
   next: PantryItem[],
@@ -423,7 +423,7 @@ export const useApp = create<AppState>()(
         set({
           settings: { ...INITIAL_SETTINGS, ...d.settings } as PlannerSettings,
           family: d.family,
-          // В семье «Что дома» общее: источник правды — семейный список, а не копия в аккаунте.
+          // В семье «Холодильник» общее: источник правды — семейный список, а не копия в аккаунте.
           pantry: get().household ? get().pantry : d.pantry,
           buyList: d.buyList ?? [],
           storeLogos: d.storeLogos ?? {},
@@ -437,7 +437,7 @@ export const useApp = create<AppState>()(
     {
       name: "smart-cart",
       version: 3,
-      // До v3 остатки, добавленные в «Что дома», учитывались отдельно на телефоне; теперь — в общем списке покупок.
+      // До v3 остатки, добавленные в холодильник, учитывались отдельно на телефоне; теперь — в общем списке покупок.
       migrate: (persisted, version) => {
         const st = persisted as {
           shopping?: {

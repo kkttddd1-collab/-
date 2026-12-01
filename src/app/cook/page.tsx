@@ -121,7 +121,7 @@ function CookView({ index }: { index: CatalogIndex }) {
             </ul>
           )}
         </div>
-        <Card icon={<Refrigerator />} title="Есть дома">
+        <Card icon={<Refrigerator />} title="Холодильник">
           <PantryEditor index={index} compact />
         </Card>
       </div>

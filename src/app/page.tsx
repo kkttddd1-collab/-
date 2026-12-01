@@ -31,7 +31,7 @@ function EmptyHero() {
           </Button>
           <Button size="lg" variant="secondary" asChild>
             <Link href="/pantry">
-              <Refrigerator /> Что дома
+              <Refrigerator /> Холодильник
             </Link>
           </Button>
         </div>

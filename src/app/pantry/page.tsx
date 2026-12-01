@@ -121,7 +121,7 @@ function PantryView({ index }: { index: CatalogIndex }) {
   return (
     <>
       <PageHeader
-        title="Что есть дома"
+        title="Холодильник"
         description={items.length ? `${items.length} ${plural(items.length, "продукт", "продукта", "продуктов")} в запасах: их не придётся покупать.` : "Здесь будут продукты, которые уже есть у вас дома."}
         actions={
           <>
@@ -157,7 +157,7 @@ function PantryView({ index }: { index: CatalogIndex }) {
       {items.length === 0 ? (
         <EmptyState
           icon={<Refrigerator />}
-          title="Дома пока ничего не отмечено"
+          title="В холодильнике пока ничего не отмечено"
           text="Добавьте продукты, которые у вас уже есть: они учтутся в списке покупок, а «Что приготовить» подскажет блюда из них."
           action={
             <Button onClick={() => setAdding(true)}>

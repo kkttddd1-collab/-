@@ -87,7 +87,7 @@ export function PantryEditor({ index, compact }: { index: CatalogIndex; compact?
       const have = pantry.find((p) => p.productId === product.id);
       upsertPantry({ productId: product.id, amount: Math.round(((have?.amount ?? 0) + v) * 100) / 100, expiresAt: have?.expiresAt && !expiresAt ? have.expiresAt : expiresAt });
     } else upsertPantry({ productId: freeId(name, freeUnit), amount: v, expiresAt, name, unit: freeUnit, category: effectiveGroup });
-    toast.success(exact ? `«${name}» добавлен из каталога: рецепты его учтут` : `«${name}» добавлен в «Что дома»`);
+    toast.success(exact ? `«${name}» добавлен из каталога: рецепты его учтут` : `«${name}» добавлен в холодильник`);
     setPid("");
     setText("");
     setGroup(null);
@@ -255,7 +255,7 @@ export function PantryEditor({ index, compact }: { index: CatalogIndex; compact?
         )}
 
         <Button type="submit" size="lg" className="w-full">
-          <Plus /> Добавить в «Что дома»
+          <Plus /> Добавить в холодильник
         </Button>
       </form>
       {sorted.length === 0 ? (

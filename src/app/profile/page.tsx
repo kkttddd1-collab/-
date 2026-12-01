@@ -201,7 +201,7 @@ function ProfileView({ index }: { index: CatalogIndex }) {
           <MenuHistory />
         </Card>
         <div className="grid gap-4 lg:grid-cols-2">
-          <Card icon={<Refrigerator />} title="Есть дома">
+          <Card icon={<Refrigerator />} title="Холодильник">
             <PantryEditor index={index} />
           </Card>
           <div className="space-y-4">

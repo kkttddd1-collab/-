@@ -34,7 +34,7 @@ const SLIDES: { icon: React.ReactNode; title: string; text: string; art?: React.
   },
   {
     icon: <Refrigerator className="size-10" />,
-    title: "3. Что есть дома",
+    title: "3. Холодильник",
     text: "Добавьте продукты, которые уже есть: их не придётся покупать, мы подскажем блюда из них и напомним о сроке годности.",
   },
   {

@@ -6,7 +6,7 @@ export interface SharedShopping {
   checked: Record<string, boolean>;
   checkedAt?: Record<string, number>;
   leftoverAdded?: Record<string, number>;
-  /** Остатки, уже добавленные в общий список «Что дома» (чтобы не добавить дважды). */
+  /** Остатки, уже добавленные в общий список «Холодильник» (чтобы не добавить дважды). */
   leftoverApplied?: Record<string, number>;
   manual: { id: string }[];
 }
@@ -14,7 +14,7 @@ export interface SharedShopping {
 export interface SharedState {
   plan: MenuPlan | null;
   shopping: SharedShopping;
-  /** Общий список «Что дома». Не задан у семей, созданных до появления общего списка продуктов. */
+  /** Общий список «Холодильник». Не задан у семей, созданных до появления общего списка продуктов. */
   pantry?: PantryItem[];
   /** Удалённые продукты (productId → когда), чтобы удаление не «воскресало» при слиянии. */
   pantryDeleted?: Record<string, number>;
@@ -22,7 +22,7 @@ export interface SharedState {
 
 const TOMBSTONE_TTL = 30 * 864e5;
 
-/** Слияние «Что дома»: у каждого продукта побеждает более поздняя правка; удаление новее правки убирает продукт. */
+/** Слияние «Холодильник»: у каждого продукта побеждает более поздняя правка; удаление новее правки убирает продукт. */
 export function mergePantry(
   a: { pantry?: PantryItem[]; pantryDeleted?: Record<string, number> },
   b: { pantry?: PantryItem[]; pantryDeleted?: Record<string, number> },
@@ -71,7 +71,7 @@ function mergeCore(server: SharedState, incoming: SharedState, fresh: boolean): 
     if (t) checkedAt[k] = t;
   }
   const manual = fresh ? b.manual : [...a.manual, ...b.manual.filter((m) => !a.manual.some((x) => x.id === m.id))];
-  // Остатки, ушедшие в «Что дома», сохраняем только для товаров, которые остаются отмеченными купленными.
+  // Остатки, ушедшие в холодильник, сохраняем только для товаров, которые остаются отмеченными купленными.
   const leftoverAdded: Record<string, number> = {};
   for (const k of Object.keys(checked)) {
     const v = b.leftoverAdded?.[k] ?? a.leftoverAdded?.[k];
@@ -87,7 +87,7 @@ function mergeCore(server: SharedState, incoming: SharedState, fresh: boolean): 
 
 export function mergeShared(server: SharedState, incoming: SharedState, fresh: boolean): SharedState {
   const core = mergeCore(server, incoming, fresh);
-  // «Что дома»: у семей, созданных раньше, списка на сервере ещё нет — принимаем присланный.
+  // «Холодильник»: у семей, созданных раньше, списка на сервере ещё нет — принимаем присланный.
   let pantryPart: Pick<SharedState, "pantry" | "pantryDeleted"> = {};
   if (server.pantry === undefined) pantryPart = { pantry: incoming.pantry, pantryDeleted: incoming.pantryDeleted };
   else if (incoming.pantry === undefined) pantryPart = { pantry: server.pantry, pantryDeleted: server.pantryDeleted };

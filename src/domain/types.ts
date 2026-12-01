@@ -22,7 +22,7 @@ export type PrefCategory =
 /** Разделы списка покупок. */
 export type ShopCategory = "meat" | "fish" | "produce" | "dairy" | "grocery" | "bakery" | "other";
 
-/** Группы в «Что дома»: категории каталога плюс две для готовой еды и заморозки. */
+/** Группы в холодильник: категории каталога плюс две для готовой еды и заморозки. */
 export type PantryGroup = PrefCategory | "ready" | "frozen";
 
 export type Allergen =

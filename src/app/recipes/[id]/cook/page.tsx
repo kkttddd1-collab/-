@@ -141,7 +141,7 @@ function CookView({ index, id }: { index: CatalogIndex; id: string }) {
     const { pantry: next, deducted } = deductFromPantry(pantry, scaled);
     if (deducted.length) setPantry(next);
     setFinished(true);
-    toast.success(deducted.length ? `Приятного аппетита Из «Есть дома» списано продуктов: ${deducted.length}` : "Приятного аппетита");
+    toast.success(deducted.length ? `Приятного аппетита. Из холодильника списано продуктов: ${deducted.length}` : "Приятного аппетита");
   };
 
   if (finished) {
@@ -152,7 +152,7 @@ function CookView({ index, id }: { index: CatalogIndex; id: string }) {
             <Check className="size-8" />
           </span>
           <h1 className="mt-4 text-2xl font-medium">Готово</h1>
-          <p className="mt-1 text-muted-foreground">«{recipe.name}» приготовлено. Использованные продукты списаны из «Есть дома».</p>
+          <p className="mt-1 text-muted-foreground">«{recipe.name}» приготовлено. Использованные продукты списаны из холодильника.</p>
           <div className="mt-5 flex flex-col gap-2">
             <Button asChild>
               <Link href="/menu">Моё меню</Link>

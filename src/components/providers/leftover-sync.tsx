@@ -10,7 +10,7 @@ const isoDate = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padS
 
 /**
  * Остатки от фасовки: когда в списке покупок отмечают продукт «куплено», остаток записывается в `shopping.leftoverAdded`.
- * Здесь он добавляется в «Что дома», а факт добавления фиксируется в `shopping.leftoverApplied` — этот список общий
+ * Здесь он добавляется в холодильник, а факт добавления фиксируется в `shopping.leftoverApplied` — этот список общий
  * для семьи, поэтому остаток добавляется один раз, а не на каждом телефоне. При снятии отметки остаток убирается.
  */
 export function LeftoverSync() {
@@ -36,7 +36,7 @@ export function LeftoverSync() {
       st.upsertPantry({ productId: pid, amount: Math.round(((cur?.amount ?? 0) + qty) * 100) / 100, expiresAt: cur?.expiresAt ?? expires });
       done[pid] = qty;
       changed = true;
-      toast(`Остаток ${formatQty(qty, prod.unit)} — «${prod.name}» убран в «Что дома»`);
+      toast(`Остаток ${formatQty(qty, prod.unit)} — «${prod.name}» убран в холодильник`);
     }
     for (const [pid, qty] of Object.entries(done)) {
       if (target[pid] !== undefined) continue;

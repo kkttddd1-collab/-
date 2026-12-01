@@ -51,7 +51,7 @@ function ShoppingView({ index, plan }: { index: CatalogIndex; plan: MenuPlan }) 
     const nowChecked = !shopping.checked[id];
     const item = view.items.find((i) => i.productId === id);
     let added = shopping.leftoverAdded ?? {};
-    // Остаток от фасовки записывается в общий список — дальше он сам попадает в «Что дома» у всех участников семьи.
+    // Остаток от фасовки записывается в общий список — дальше он сам попадает в холодильник у всех участников семьи.
     if (nowChecked && item && item.leftover > 0 && !added[id]) added = { ...added, [id]: item.leftover };
     else if (!nowChecked && added[id]) {
       const { [id]: _drop, ...rest } = added;
@@ -201,7 +201,7 @@ function ShoppingView({ index, plan }: { index: CatalogIndex; plan: MenuPlan }) 
           })}
 
           {groups.size === 0 && bought.length > 0 && (
-            <EmptyState icon={<ListChecks />} title="Всё куплено" text="Остатки от фасовки уже лежат в «Что дома» — они учтутся в следующем меню." />
+            <EmptyState icon={<ListChecks />} title="Всё куплено" text="Остатки от фасовки уже лежат в холодильник — они учтутся в следующем меню." />
           )}
 
           {bought.length > 0 && (
@@ -329,7 +329,7 @@ function ShoppingView({ index, plan }: { index: CatalogIndex; plan: MenuPlan }) 
               <Archive className="size-4" /> Остатки после готовки
             </h2>
             <p className="mt-1 text-xs text-muted-foreground">
-              Сколько останется из-за фасовки — на {formatMoney(view.totals.leftoverValue)}. Когда отметите продукт купленным, его остаток сразу уйдёт в «Что дома».
+              Сколько останется из-за фасовки — на {formatMoney(view.totals.leftoverValue)}. Когда отметите продукт купленным, его остаток сразу уйдёт в холодильник.
             </p>
             <ul className="mt-2 space-y-1 text-sm">
               {view.items

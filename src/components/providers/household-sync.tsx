@@ -23,7 +23,7 @@ export function applyShared(state: SharedState, info: HouseholdInfo): string {
     shopping: { ...EMPTY_SHOPPING, ...(state.shopping as object) } as never,
     household: info,
   };
-  // «Что дома» общее; у семей, созданных раньше, его на сервере ещё нет — тогда оставляем своё.
+  // «Холодильник» общее; у семей, созданных раньше, его на сервере ещё нет — тогда оставляем своё.
   if (state.pantry !== undefined) {
     patch.pantry = state.pantry;
     patch.pantryDeleted = state.pantryDeleted ?? {};

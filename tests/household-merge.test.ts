@@ -35,7 +35,7 @@ describe("mergeShared", () => {
   it("актуальная версия: правки клиента применяются целиком (удаление позиции)", () => {
     expect(mergeShared(st(P, {}, ["x"]), st(P, {}, []), true).shopping.manual).toEqual([]);
   });
-  it("остатки в «Что дома» сохраняются только у отмеченных товаров", () => {
+  it("остатки в холодильник сохраняются только у отмеченных товаров", () => {
     const a = st(P, { milk: 10 });
     a.shopping.leftoverAdded = { milk: 300 };
     const r = mergeShared(a, st(P, { bread: 20 }), false);
@@ -48,7 +48,7 @@ describe("mergeShared", () => {
   });
 });
 
-describe("общее «Что дома»", () => {
+describe("общее «Холодильник»", () => {
   const item = (productId: string, amount: number, updatedAt: number) => ({ productId, amount, updatedAt });
   it("добавления с двух телефонов объединяются", () => {
     const r = mergePantry({ pantry: [item("milk", 500, 10)] }, { pantry: [item("eggs", 6, 20)] });

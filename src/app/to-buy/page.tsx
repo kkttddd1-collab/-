@@ -176,7 +176,7 @@ function ToBuyView({ index }: { index: CatalogIndex }) {
             </Button>
             <Button variant="outline" asChild>
               <Link href="/profile">
-                <Refrigerator /> Есть дома
+                <Refrigerator /> Холодильник
               </Link>
             </Button>
           </>
@@ -227,10 +227,10 @@ function ToBuyView({ index }: { index: CatalogIndex }) {
               disabled={done.length === 0}
               onClick={() => {
                 const n = moveBoughtToHome();
-                toast.success(`${n} ${plural(n, "продукт", "продукта", "продуктов")} перенесено в «Есть дома»`);
+                toast.success(`${n} ${plural(n, "продукт", "продукта", "продуктов")} перенесено в холодильник`);
               }}
             >
-              <ArchiveRestore /> Купленное — в «Есть дома»
+              <ArchiveRestore /> Купленное — в холодильник
             </Button>
             <Button
               variant="outline"

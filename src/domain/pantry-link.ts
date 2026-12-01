@@ -1,4 +1,4 @@
-// «Что дома»: привязка своих продуктов к каталогу и группы. Чистая логика без React.
+// «Холодильник»: привязка своих продуктов к каталогу и группы. Чистая логика без React.
 import { normalizeText } from "./filters";
 import { matchProduct } from "./ingredient-parse";
 import type { PantryGroup, PantryItem, Product } from "./types";
@@ -89,7 +89,7 @@ export function guessGroup(name: string, products: Product[]): PantryGroup {
   return s ? s.product.category : "other";
 }
 
-/** Группа записи «Что дома»: у продукта каталога из каталога, у своего — выбранная или предполагаемая. */
+/** Группа записи «Холодильник»: у продукта каталога из каталога, у своего — выбранная или предполагаемая. */
 export function groupOf(item: PantryItem, products: Map<string, Product>, all: Product[]): PantryGroup {
   if (!isFree(item)) return products.get(item.productId)?.category ?? "other";
   return item.category ?? guessGroup(item.name ?? "", all);
