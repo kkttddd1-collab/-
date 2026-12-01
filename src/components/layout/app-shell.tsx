@@ -16,14 +16,14 @@ const MAIN = [
   { href: "/planner", label: "Составить меню", icon: SlidersHorizontal },
   { href: "/menu", label: "Моё меню", icon: CalendarDays },
   { href: "/shopping", label: "Список покупок", icon: ListChecks },
-  { href: "/pantry", label: "Что дома", icon: Refrigerator },
+  { href: "/pantry", label: "Холодильник", icon: Refrigerator },
 ];
 
 /** Нижняя панель на телефоне: пять равных пунктов. «Составить меню» открывается с главной и из меню. */
 const BOTTOM = [
   { href: "/", label: "Главная", icon: Home },
   { href: "/menu", label: "Меню", icon: CalendarDays },
-  { href: "/pantry", label: "Дома", icon: Refrigerator },
+  { href: "/pantry", label: "Холодильник", icon: Refrigerator },
   { href: "/shopping", label: "Покупки", icon: ListChecks },
   { href: "/profile", label: "Профиль", icon: User },
 ];
@@ -43,7 +43,7 @@ function isActive(path: string, href: string) {
 
 function Logo() {
   return (
-    <Link href="/" className="font-display text-xl leading-none">
+    <Link href="/" className="font-display inline-flex h-8 items-center rounded-lg border border-foreground/15 px-2.5 text-lg leading-none transition-colors hover:bg-muted">
       Корзина
     </Link>
   );
@@ -179,7 +179,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
       {/* Нижняя панель (телефон и планшет) */}
       <nav className="fixed inset-x-0 bottom-0 z-40 border-t bg-background print:hidden lg:hidden" aria-label="Основная навигация" style={{ paddingBottom: "env(safe-area-inset-bottom)" }}>
-        <div className="mx-auto grid max-w-md grid-cols-5 gap-1 px-2 pt-2 pb-2">
+        <div className="mx-auto grid max-w-md grid-cols-5 px-1.5 pt-2 pb-2">
           {BOTTOM.map((n) => {
             const active = isActive(path, n.href);
             return (
@@ -187,10 +187,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 key={n.href}
                 href={n.href}
                 aria-current={active ? "page" : undefined}
-                className={cn("press grid justify-items-center gap-1 rounded-[10px] py-2 text-[11px] leading-3", active ? "bg-muted text-foreground" : "text-muted-foreground")}
+                className={cn("press grid min-w-0 justify-items-center gap-1 rounded-[10px] px-0 py-2 text-[10px] leading-3", active ? "bg-muted text-foreground" : "text-muted-foreground")}
               >
                 <n.icon className="size-5" strokeWidth={1.5} />
-                {n.label}
+                <span className="max-w-full truncate">{n.label}</span>
               </Link>
             );
           })}
