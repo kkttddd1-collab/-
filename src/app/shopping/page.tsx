@@ -248,7 +248,7 @@ function ShoppingView({ index, plan }: { index: CatalogIndex; plan: MenuPlan }) 
           )}
         </div>
 
-        <aside className="space-y-4 lg:sticky lg:top-8">
+        <aside className="space-y-4 lg:sticky lg:top-14 lg:max-h-[calc(100dvh-4.5rem)] lg:overflow-y-auto lg:pb-2">
           <div className="rounded-2xl border bg-card p-4">
             <h2 className="text-sm font-medium">По магазинам</h2>
             <ul className="mt-2 space-y-2">

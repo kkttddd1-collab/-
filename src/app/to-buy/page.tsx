@@ -210,7 +210,7 @@ function ToBuyView({ index }: { index: CatalogIndex }) {
               </section>
             )}
           </div>
-          <aside className="space-y-3 lg:sticky lg:top-8">
+          <aside className="space-y-3 lg:sticky lg:top-14 lg:max-h-[calc(100dvh-4.5rem)] lg:overflow-y-auto lg:pb-2">
             <div className="rounded-2xl border bg-card p-4">
               <div className="flex justify-between text-sm">
                 <span className="text-muted-foreground">Всего</span>
