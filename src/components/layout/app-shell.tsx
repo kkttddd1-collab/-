@@ -28,7 +28,7 @@ const BOTTOM = [
   { href: "/profile", label: "Профиль", icon: User },
 ];
 
-/** Остальные разделы — строка ссылок под шапкой. */
+/** Остальные разделы — строка ссылок в шапке на компьютере; на телефоне они на главной странице («Что ещё можно»). */
 const QUICK = [
   { href: "/planner", label: "Составить меню" },
   { href: "/recipes", label: "Рецепты" },
@@ -171,7 +171,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               <Avatar active={profileActive} />
             </div>
           </div>
-          <QuickLinks path={path} className="px-4" />
         </header>
 
         <main key={path} className="page-enter mx-auto w-full max-w-6xl flex-1 px-4 pt-6 pb-28 print:max-w-none print:p-0 sm:px-6 lg:px-10 lg:pt-8 lg:pb-12">{children}</main>

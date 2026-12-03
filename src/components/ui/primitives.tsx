@@ -96,7 +96,7 @@ export function Switch({ className, ...props }: React.ComponentProps<typeof Swit
   return (
     <SwitchPrimitive.Root
       className={cn(
-        "peer inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full border-2 border-transparent transition-colors focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-ring data-[state=checked]:bg-primary data-[state=unchecked]:bg-input",
+        "peer relative inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full border-2 before:absolute before:-inset-x-1 before:-inset-y-2.5 before:content-[''] border-transparent transition-colors focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-ring data-[state=checked]:bg-primary data-[state=unchecked]:bg-input",
         className,
       )}
       {...props}
@@ -157,7 +157,7 @@ export function Segmented<T extends string | number | null>({
             aria-checked={active}
             onClick={() => onChange(o.value)}
             className={cn(
-              "flex-1 whitespace-nowrap rounded-lg px-3 py-1.5 text-sm font-medium transition-colors cursor-pointer",
+              "flex-1 whitespace-nowrap rounded-lg px-3 py-2.5 text-sm font-medium sm:py-1.5 transition-colors cursor-pointer",
               active ? "bg-card text-foreground" : "text-muted-foreground hover:text-foreground",
             )}
           >
@@ -195,7 +195,7 @@ export function Chip({
       aria-pressed={selected}
       onClick={onClick}
       className={cn(
-        "inline-flex items-center gap-1.5 rounded-[10px] border px-3 py-1.5 text-sm transition-colors cursor-pointer [&_svg]:size-3.5",
+        "inline-flex items-center gap-1.5 rounded-[10px] border px-3 py-2.5 text-sm transition-colors cursor-pointer sm:py-1.5 [&_svg]:size-3.5",
         selected ? tones[tone] : "border-border bg-card text-foreground hover:bg-muted",
         className,
       )}

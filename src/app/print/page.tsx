@@ -23,7 +23,13 @@ function PrintView({ index }: { index: CatalogIndex }) {
       return () => clearTimeout(t);
     }
   }, [auto, data]);
-  if (!plan || !data) return <p className="py-10 text-center text-muted-foreground">Сначала составьте меню.</p>;
+  if (!plan || !data)
+    return (
+      <div className="py-10 text-center">
+        <h1 className="font-display text-2xl">Печать списка покупок</h1>
+        <p className="mt-2 text-muted-foreground">Сначала составьте меню.</p>
+      </div>
+    );
 
   const cats = Array.from(new Set(data.rows.map((r) => r.category)));
   return (

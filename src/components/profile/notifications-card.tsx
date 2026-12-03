@@ -216,9 +216,6 @@ export function NotificationsCard() {
           Сбросить службу уведомлений
         </Button>
       )}
-      <Link href="/push-test" className="inline-block text-xs font-medium text-brand underline">
-        Подробная диагностика уведомлений
-      </Link>
       <details className="text-xs text-muted-foreground">
         <summary className="cursor-pointer">Проверка устройства</summary>
         <ul className="mt-1.5 space-y-0.5">

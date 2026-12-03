@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowRight, BookOpen, CalendarDays, ChefHat, ListChecks, Recycle, Refrigerator, SlidersHorizontal, Store, Wallet } from "lucide-react";
+import { ArrowRight, BookOpen, CalendarDays, ChefHat, ListChecks, Recycle, Refrigerator, ShoppingBasket, SlidersHorizontal, Store, Wallet } from "lucide-react";
 import Link from "next/link";
 import * as React from "react";
 import { RecipeImage, StoreDot, WithCatalog } from "@/components/common";
@@ -167,7 +167,8 @@ function Today({ index }: { index: CatalogIndex }) {
 const ACTIONS = [
   { href: "/cook", icon: ChefHat, title: "Что приготовить сегодня?", text: "Блюда из продуктов, которые уже есть дома" },
   { href: "/cook?mode=leftovers", icon: Recycle, title: "Использовать остатки", text: "Чтобы ничего не выбрасывать" },
-  { href: "/stores", icon: Store, title: "Сравнить магазины", text: "Пятёрочка, Магнит, Чижик и ваши" },
+  { href: "/to-buy", icon: ShoppingBasket, title: "Докупить", text: "Список того, что закончилось дома" },
+  { href: "/stores", icon: Store, title: "Магазины и цены", text: "Сравнить корзину, добавить цены по фото чека" },
   { href: "/recipes", icon: BookOpen, title: "Рецепты", text: "Пошаговые инструкции и КБЖУ" },
 ];
 
@@ -187,9 +188,9 @@ export default function HomePage() {
 
       <section>
         <h2 className="font-display mb-3 text-xl">Что ещё можно</h2>
-        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <div className="grid grid-cols-2 gap-3 lg:grid-cols-5">
           {ACTIONS.map((a) => (
-            <Link key={a.href} href={a.href} className="group rounded-2xl border bg-card p-4 transition-colors hover:bg-muted/50">
+            <Link key={a.href} href={a.href} className="group rounded-2xl border bg-card p-4 transition-colors last:col-span-2 hover:bg-muted/50 lg:last:col-span-1">
               <a.icon className="size-5 text-muted-foreground" strokeWidth={1.5} />
               <div className="mt-3 text-sm font-medium">{a.title}</div>
               <div className="mt-1 text-xs text-muted-foreground">{a.text}</div>

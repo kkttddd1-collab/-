@@ -231,7 +231,7 @@ function CookView({ index, id }: { index: CatalogIndex; id: string }) {
           Продукты
         </Button>
       </header>
-      <div className="h-1 bg-muted" role="progressbar" aria-valuenow={step + 1} aria-valuemin={1} aria-valuemax={steps.length}>
+      <div className="h-1 bg-muted" role="progressbar" aria-label="Шаг рецепта" aria-valuenow={step + 1} aria-valuemin={1} aria-valuemax={steps.length}>
         <div className="h-full bg-primary transition-all" style={{ width: `${((step + 1) / steps.length) * 100}%` }} />
       </div>
 

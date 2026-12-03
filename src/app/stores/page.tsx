@@ -92,7 +92,7 @@ function StoresView({ index }: { index: CatalogIndex }) {
           const priority = settings.priorityStoreId === s.id;
           const storePrices = index.catalog.prices.filter((p) => p.storeId === s.id && p.price > 0);
           const count = storePrices.length;
-          const realCount = storePrices.filter((p) => p.source === "catalog").length;
+          const realCount = storePrices.filter((p) => p.source === "catalog" || p.source === "manual").length;
           return (
             <div key={s.id} className={cn("rounded-2xl border bg-card p-4 transition-opacity", !on && "opacity-70")}>
               <div className="flex items-start gap-3">
@@ -103,9 +103,8 @@ function StoresView({ index }: { index: CatalogIndex }) {
                   </div>
                   <div className="text-xs text-muted-foreground">{s.note}</div>
                   <div className="mt-1.5 flex flex-wrap gap-1.5">
-                    <Badge tone={s.custom ? "primary" : "warning"}>{s.custom ? "свои цены" : "демо-цены"}</Badge>
-                    {realCount > 0 && <Badge tone="primary">{realCount} по каталогу 30.11</Badge>}
-                    <Badge>{count} товаров</Badge>
+                    {s.custom ? <Badge tone="primary">свои цены</Badge> : realCount > 0 ? <Badge tone="primary">реальные цены: {realCount} из {count}</Badge> : <Badge tone="warning">ориентировочные цены</Badge>}
+                    {!s.custom && realCount > 0 && realCount < count && <Badge tone="warning">остальные — ориентир</Badge>}
                   </div>
                 </div>
                 <Switch checked={on} onCheckedChange={() => toggleStore(s.id)} aria-label={`Использовать ${s.name}`} />
@@ -227,12 +226,12 @@ function StoresView({ index }: { index: CatalogIndex }) {
 
             <div className="overflow-hidden rounded-2xl border bg-card">
               <div className="overflow-x-auto">
-                <table className="w-full min-w-[560px] text-sm">
+                <table className="w-full text-sm">
                   <thead className="bg-muted/60 text-left text-xs text-muted-foreground">
                     <tr>
-                      <th className="px-4 py-2.5 font-medium">Продукт</th>
+                      <th className="px-3 py-2.5 font-medium sm:px-4">Продукт</th>
                       {comparison.stores.map((q) => (
-                        <th key={q.storeId} className="px-3 py-2.5 text-right font-medium">
+                        <th key={q.storeId} className="px-1.5 py-2.5 text-right text-[11px] font-medium sm:px-3 sm:text-xs">
                           {stores.find((x) => x.id === q.storeId)?.name}
                         </th>
                       ))}
@@ -243,7 +242,7 @@ function StoresView({ index }: { index: CatalogIndex }) {
                       const p = index.products.get(r.productId)!;
                       return (
                         <tr key={r.productId}>
-                          <td className="px-4 py-2">
+                          <td className="px-3 py-2 sm:px-4">
                             {p.name}
                             <div className="text-xs text-muted-foreground">{formatQty(r.toBuy, p.unit)}</div>
                           </td>
@@ -251,7 +250,7 @@ function StoresView({ index }: { index: CatalogIndex }) {
                             const v = r.costs[q.storeId];
                             const cheapest = r.cheapestStoreId === q.storeId;
                             return (
-                              <td key={q.storeId} className={cn("px-3 py-2 text-right tabular", cheapest && "font-medium text-success")}>
+                              <td key={q.storeId} className={cn("whitespace-nowrap px-1.5 py-2 text-right tabular sm:px-3", cheapest && "font-medium text-success")}>
                                 {v === null ? <span className="text-muted-foreground">нет</span> : formatMoney(v)}
                               </td>
                             );

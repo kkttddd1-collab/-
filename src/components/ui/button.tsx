@@ -18,10 +18,10 @@ export const buttonVariants = cva(
       },
       size: {
         default: "h-10 px-4",
-        sm: "h-8 px-3 text-xs rounded-lg",
+        sm: "h-9 px-3 text-xs rounded-lg sm:h-8",
         lg: "h-12 px-6 text-base",
         icon: "size-10",
-        "icon-sm": "size-8 rounded-lg",
+        "icon-sm": "size-9 rounded-lg sm:size-8",
       },
     },
     defaultVariants: { variant: "default", size: "default" },
