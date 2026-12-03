@@ -1,5 +1,6 @@
 import type { CookMethod, Equipment, MealType, Recipe } from "@/domain/types";
 import { PP_RECIPES } from "./recipes-pp";
+import { WEEKLY_RECIPES } from "./recipes-weekly";
 
 /**
  * Каталог рецептов. Количество ингредиентов указано НА 1 ПОРЦИЮ.
@@ -458,4 +459,4 @@ const BASE_RECIPES: Recipe[] = [
 ];
 
 /** Весь каталог: базовые рецепты + рецепты правильного питания. */
-export const RECIPES: Recipe[] = [...BASE_RECIPES, ...PP_RECIPES];
+export const RECIPES: Recipe[] = [...BASE_RECIPES, ...PP_RECIPES, ...WEEKLY_RECIPES];

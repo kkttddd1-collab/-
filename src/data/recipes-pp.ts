@@ -5,7 +5,7 @@ import { macrosOf } from "./nutrition";
  * Рецепты правильного питания. Количество ингредиентов — НА 1 ПОРЦИЮ (г / мл, яйца — штуки).
  * КБЖУ считается автоматически по составу (см. nutrition.ts), соль, перец и вода — по вкусу.
  */
-function recipeFrom(
+export function recipeFrom(
   id: string,
   name: string,
   emoji: string,

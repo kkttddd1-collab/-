@@ -41,4 +41,15 @@ describe("Целостность каталога", () => {
     for (const m of ["breakfast", "lunch", "dinner"] as const) expect(RECIPES.filter((r) => r.mealTypes.includes(m)).length, m).toBeGreaterThanOrEqual(14);
     expect(RECIPES.length).toBeGreaterThanOrEqual(120);
   });
+  it("каталог не превышает 1500 рецептов, названия не повторяются", () => {
+    expect(RECIPES.length).toBeLessThanOrEqual(1500);
+    const names = RECIPES.map((r) => r.name.trim().toLowerCase());
+    expect(new Set(names).size).toBe(names.length);
+  });
+  it("калорийность порции правдоподобна для своего приёма пищи", () => {
+    for (const r of RECIPES) {
+      expect(r.kcal, `${r.id}: ${r.kcal}`).toBeLessThanOrEqual(900);
+      if (r.mealTypes.every((m) => m === "snack")) expect(r.kcal, r.id).toBeLessThanOrEqual(450);
+    }
+  });
 });
