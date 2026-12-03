@@ -18,6 +18,7 @@ import { COLORS } from "@/lib/dish-logic";
 import { detectActions, detectTemperature, ingredientsInStep } from "@/lib/step-action";
 import { findTimers, formatClock } from "@/lib/timers";
 import { useWakeLock } from "@/lib/use-wake-lock";
+import { playAlarmViaPlayer, startKeepAlive, stopKeepAlive } from "@/lib/keep-alive-audio";
 import { askNotifyPermission, notifyPermission, notifyTimerDone } from "@/lib/timer-notify";
 import { cn } from "@/lib/utils";
 import { useApp } from "@/store/app-store";
@@ -93,6 +94,7 @@ function CookView({ index, id }: { index: CatalogIndex; id: string }) {
           beep();
           toast.success(`Таймер вышел: ${tm.label} (шаг ${tm.step + 1})`, { duration: 15000 });
           // Приложение свёрнуто — показываем системное уведомление.
+          if (document.hidden) playAlarmViaPlayer();
           if (document.hidden) void notifyTimerDone("Таймер вышел", `${tm.label}, шаг ${tm.step + 1}: ${recipe?.name ?? ""}`.trim(), `${window.location.pathname}${window.location.search}`);
           return { ...tm, done: true, endsAt: null, remaining: 0 };
         }
@@ -101,6 +103,13 @@ function CookView({ index, id }: { index: CatalogIndex; id: string }) {
       return changed ? next : list;
     });
   }, [now, recipe?.name]);
+
+  // Нет идущих таймеров — тихая дорожка больше не нужна (и при выходе со страницы тоже).
+  const anyRunning = timers.some((tm) => tm.endsAt && !tm.done);
+  React.useEffect(() => {
+    if (!anyRunning) stopKeepAlive();
+  }, [anyRunning]);
+  React.useEffect(() => stopKeepAlive, []);
 
   if (!recipe) {
     return (
@@ -135,11 +144,13 @@ function CookView({ index, id }: { index: CatalogIndex; id: string }) {
 
   const startTimer = (label: string, seconds: number) => {
     beepPrime();
+    startKeepAlive();
     void askNotifyPermission().then(() => setNotifyState(notifyPermission()));
     // На один шаг достаточно одного таймера: повторное нажатие (в том числе двойной тап) второй не создаёт
     setTimers((l) => (l.some((tm) => tm.step === step) ? l : [...l, { id: `${Date.now()}_${l.length}`, label, step, total: seconds, remaining: seconds, endsAt: Date.now() + seconds * 1000, done: false }]));
   };
-  const toggleTimer = (tid: string) =>
+  const toggleTimer = (tid: string) => {
+    startKeepAlive();
     setTimers((l) =>
       l.map((tm) => {
         if (tm.id !== tid) return tm;
@@ -147,6 +158,7 @@ function CookView({ index, id }: { index: CatalogIndex; id: string }) {
         return { ...tm, endsAt: Date.now() + tm.remaining * 1000, done: false };
       }),
     );
+  };
   const resetTimer = (tid: string) => setTimers((l) => l.map((tm) => (tm.id === tid ? { ...tm, remaining: tm.total, endsAt: null, done: false } : tm)));
   const removeTimer = (tid: string) => setTimers((l) => l.filter((tm) => tm.id !== tid));
 
