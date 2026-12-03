@@ -125,9 +125,11 @@ function PantryView({ index }: { index: CatalogIndex }) {
         description={items.length ? `${items.length} ${plural(items.length, "продукт", "продукта", "продуктов")} в запасах: их не придётся покупать.` : "Здесь будут продукты, которые уже есть у вас дома."}
         actions={
           <>
-            <Button variant="outline" onClick={() => setAdding((v) => !v)}>
-              <Plus /> Добавить продукт
-            </Button>
+            {(items.length > 0 || adding) && (
+              <Button variant="outline" onClick={() => setAdding((v) => !v)}>
+                <Plus /> Добавить продукт
+              </Button>
+            )}
             <Button asChild>
               <Link href="/cook">
                 <ChefHat /> Что приготовить

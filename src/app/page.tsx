@@ -1,5 +1,6 @@
 "use client";
 
+import { GuestNotice } from "@/components/guest-notice";
 import { ArrowRight, BookOpen, CalendarDays, ChefHat, ListChecks, Recycle, Refrigerator, ShoppingBasket, SlidersHorizontal, Store, Wallet } from "lucide-react";
 import Link from "next/link";
 import * as React from "react";
@@ -183,6 +184,7 @@ export default function HomePage() {
   const hydrated = useApp((s) => s.hydrated);
   return (
     <div className="space-y-8">
+      {hydrated && plan && <GuestNotice />}
       {hydrated && !plan && <EmptyHero />}
       {hydrated && plan && <WithCatalog>{(index) => <Today index={index} />}</WithCatalog>}
 

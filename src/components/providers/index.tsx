@@ -22,7 +22,7 @@ export function Providers({ children }: { children: React.ReactNode }) {
           <LeftoverSync />
         </SyncProvider>
       </CatalogProvider>
-      <Toaster position="top-center" richColors closeButton toastOptions={{ className: "rounded-xl" }} />
+      <Toaster position="top-center" offset={{ top: 64 }} mobileOffset={{ top: 64 }} richColors closeButton toastOptions={{ className: "rounded-xl" }} />
     </SessionProvider>
   );
 }
