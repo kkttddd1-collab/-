@@ -69,10 +69,10 @@ interface Weights {
 function weights(s: PlannerSettings): Weights {
   const w: Weights =
     s.mode === "economy"
-      ? { cost: 3, time: 0.3, like: 1, reuse: 1.6, variety: 1, protein: 0.3, pantry: 1.5, healthy: 0.4 }
+      ? { cost: 3, time: 0.3, like: 1, reuse: 6, variety: 1, protein: 0.3, pantry: 1.5, healthy: 0.4 }
       : s.mode === "quick"
         ? { cost: 0.7, time: 3, like: 1, reuse: 1, variety: 1, protein: 0.4, pantry: 1, healthy: 0.4 }
-        : { cost: 1, time: 0.4, like: 1.3, reuse: 1, variety: 2, protein: 0.8, pantry: 1, healthy: 1.4 };
+        : { cost: 1, time: 0.4, like: 1.3, reuse: 4, variety: 2, protein: 0.8, pantry: 1, healthy: 1.4 };
   if (s.minimizeTime) w.time += 2;
   return w;
 }

@@ -54,3 +54,15 @@ export function addEntry(
 export function setEntryCustom(plan: MenuPlan, entryId: string, custom: EntryCustom | undefined): MenuPlan {
   return { ...plan, days: plan.days.map((d) => ({ ...d, entries: d.entries.map((e) => (e.id === entryId ? { ...e, custom } : e)) })) };
 }
+
+/** Меняет размер порций во всём меню в `factor` раз: порции взрослого и ребёнка и число порций в каждом блюде. */
+export function scalePortions(plan: MenuPlan, factor: number): MenuPlan {
+  const clamp = (v: number) => Math.min(2, Math.max(0.5, Math.round(v * 10) / 10));
+  const settings = { ...plan.settings, adultPortion: clamp(plan.settings.adultPortion * factor), childPortion: clamp(plan.settings.childPortion * factor) };
+  const real = settings.adultPortion / plan.settings.adultPortion;
+  return {
+    ...plan,
+    settings,
+    days: plan.days.map((d) => ({ ...d, entries: d.entries.map((e) => ({ ...e, servings: Math.max(0.5, Math.ceil(e.servings * real * 2) / 2) })) })),
+  };
+}

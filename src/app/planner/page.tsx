@@ -149,6 +149,11 @@ function PlannerForm({ index }: { index: CatalogIndex }) {
           <div className="min-w-0 flex-1 text-xs text-muted-foreground">
             <div className="text-base font-medium text-foreground tabular">{formatMoney(effectiveBudget(settings))}</div>
             {settings.days} {plural(settings.days, "день", "дня", "дней")} · {people} {plural(people, "человек", "человека", "человек")}
+            {settings.methods.length === 0 && (
+              <button type="button" className="mt-0.5 block text-left text-warning underline-offset-2 hover:underline" onClick={() => document.getElementById("cooking")?.scrollIntoView({ behavior: "smooth", block: "start" })}>
+                Отметьте, чем готовите
+              </button>
+            )}
           </div>
           <Button size="lg" onClick={submit} disabled={busy}>
             {busy ? <Loader2 className="animate-spin" /> : <SlidersHorizontal />} Составить меню

@@ -31,4 +31,4 @@ export const DEFAULT_SETTINGS: PlannerSettings = {
  * Начальные настройки для человека, который впервые открыл сайт: способы готовки и техника не выбраны —
  * пользователь сам отмечает, что у него есть. (DEFAULT_SETTINGS — «полный набор», нужен логике и тестам.)
  */
-export const INITIAL_SETTINGS: PlannerSettings = { ...DEFAULT_SETTINGS, methods: [], equipment: [] };
+export const INITIAL_SETTINGS: PlannerSettings = { ...DEFAULT_SETTINGS, methods: [], equipment: [], meals: { breakfast: true, lunch: true, dinner: true, snack: true } };

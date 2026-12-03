@@ -11,7 +11,8 @@ import { BudgetSummary } from "@/components/menu/budget-summary";
 import { DishCard, dayTitle } from "@/components/menu/dish-card";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/primitives";
-import { regenerateDay } from "@/domain/generator";
+import { planPurchaseCost, regenerateDay } from "@/domain/generator";
+import { scalePortions } from "@/domain/plan-ops";
 import { entryView, recipeWithCustom } from "@/domain/entry-custom";
 import { dayTotals } from "@/domain/nutrition-goal";
 import { dishCost, type CatalogIndex } from "@/domain/pricing";
@@ -20,6 +21,9 @@ import { formatMoney } from "@/domain/units";
 import { computeBasketView } from "@/lib/basket-view";
 import { cn, plural } from "@/lib/utils";
 import { useApp } from "@/store/app-store";
+
+/** Общий ориентир суточной калорийности взрослого, если своя цель не задана. */
+const REF_KCAL = 1800;
 
 function MenuView({ index, plan }: { index: CatalogIndex; plan: MenuPlan }) {
   const shopping = useApp((s) => s.shopping);
@@ -52,6 +56,27 @@ function MenuView({ index, plan }: { index: CatalogIndex; plan: MenuPlan }) {
     }),
     plan.settings.adultPortion,
   );
+
+  // Ориентир калорий: своя цель или общий ориентир для взрослого. Среднее по дням — чтобы увидеть, хватает ли еды всему меню.
+  const target = goal?.kcal ?? REF_KCAL;
+  const avgKcal = Math.round(
+    plan.days.reduce(
+      (a, d) =>
+        a +
+        dayTotals(
+          d.entries.flatMap((e) => {
+            const r = index.recipes.get(e.recipeId);
+            return r ? [recipeWithCustom(r, e)] : [];
+          }),
+          plan.settings.adultPortion,
+        ).kcal,
+      0,
+    ) / Math.max(1, plan.days.length),
+  );
+  const lacking = avgKcal > 0 && avgKcal < target * 0.85;
+  const factor = lacking ? Math.min(2 / plan.settings.adultPortion, target / avgKcal) : 1;
+  const scaled = lacking ? scalePortions(plan, factor) : null;
+  const extraCost = scaled ? Math.max(0, Math.round(planPurchaseCost(scaled, index, pantry) - planPurchaseCost(plan, index, pantry))) : 0;
 
   return (
     <>
@@ -156,12 +181,12 @@ function MenuView({ index, plan }: { index: CatalogIndex; plan: MenuPlan }) {
             </Button>
           </div>
         </div>
-        {goal && current.entries.length > 0 && (
+        {current.entries.length > 0 && (
           <div className="mb-3 rounded-2xl border bg-card p-3" aria-label="Питание за день">
             {(
               [
-                ["Калории", totals.kcal, goal.kcal, "ккал"],
-                ["Белок", totals.protein, goal.proteinG, "г"],
+                ["Калории", totals.kcal, target, "ккал"],
+                ...(goal ? ([["Белок", totals.protein, goal.proteinG, "г"]] as const) : []),
               ] as const
             ).map(([label, value, target, unit]) => {
               const pct = Math.min(100, (value / target) * 100);
@@ -182,7 +207,26 @@ function MenuView({ index, plan }: { index: CatalogIndex; plan: MenuPlan }) {
             })}
             <p className="mt-1 text-[11px] text-muted-foreground">
               Б {totals.protein} · Ж {totals.fat} · У {totals.carbs} г за день
+              {!goal && ` · ориентир ${REF_KCAL} ккал для взрослого, свою норму можно задать в «Составить меню»`}
             </p>
+            {lacking && scaled && (
+              <div className="mt-2 flex flex-wrap items-center justify-between gap-2 rounded-xl bg-warning-soft px-3 py-2 text-xs">
+                <span>
+                  В среднем за день меню даёт {avgKcal} ккал из {target}. Можно увеличить порции до ×{scaled.settings.adultPortion.toLocaleString("ru-RU")}
+                  {extraCost > 0 ? `, покупка вырастет примерно на ${formatMoney(extraCost)}` : ""}.
+                </span>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={() => {
+                    updatePlan((p) => scalePortions(p, factor));
+                    toast.success("Порции увеличены, список покупок пересчитан");
+                  }}
+                >
+                  Подогнать порции
+                </Button>
+              </div>
+            )}
           </div>
         )}
         {current.entries.length === 0 ? (
