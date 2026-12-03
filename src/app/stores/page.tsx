@@ -1,6 +1,6 @@
 "use client";
 
-import { Crown, FileSpreadsheet, Plus, Star, Trash2, TrendingDown } from "lucide-react";
+import { Camera, Crown, Plus, Star, Trash2, TrendingDown } from "lucide-react";
 import Link from "next/link";
 import * as React from "react";
 import { toast } from "sonner";
@@ -151,7 +151,7 @@ function StoresView({ index }: { index: CatalogIndex }) {
       {tab === "prices" && base && (
         <div className="mt-4 rounded-2xl border bg-card p-4">
           <Button variant="outline" className="mb-3" onClick={() => setImporting(true)}>
-            <FileSpreadsheet /> Загрузить из файла (CSV / Excel)
+            <Camera /> Добавить цены: фото чека или файл
           </Button>
           <PriceEditor index={index} base={base} />
         </div>

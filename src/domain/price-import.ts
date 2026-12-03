@@ -82,6 +82,10 @@ export interface PriceRow {
   /** Новая цена для упаковок продукта. */
   prices: { packageId: string; price: number; label: string }[];
   note?: string;
+  /** Размер из файла/чека — нужен, чтобы пересчитать цены упаковок после правки цены. */
+  sizeText?: string;
+  /** Цена из чека распознана неуверенно — стоит проверить. */
+  uncertain?: boolean;
 }
 
 export interface ImportResult {
@@ -102,6 +106,27 @@ export function detectColumns(rows: Row[]): { name: number; price: number; size:
   return { name, price: price < 0 ? 1 : price, size: -1, start: parsePrice(head[price < 0 ? 1 : price] ?? "") === null ? 1 : 0 };
 }
 
+/** Цены упаковок продукта по одной строке прайса/чека: название, цена за указанный размер (или за упаковку/кг). */
+export function buildRow(product: Product, rawName: string, price: number, sizeText: string, packagesOf: (productId: string) => PackageOption[]): PriceRow {
+  const size = parseSize(`${sizeText} ${rawName}`);
+  const pkgs = packagesOf(product.id);
+  let note: string | undefined;
+  let perUnit: number | null = null;
+  if (size && size.unit === product.unit) perUnit = price / size.size;
+  else if (size && size.unit !== product.unit) note = "единицы не совпадают — цена считана как за упаковку";
+  const prices: PriceRow["prices"] = [];
+  for (const pkg of pkgs) {
+    let value: number;
+    if (perUnit !== null) value = pkg.loose ? (product.unit === "pcs" ? perUnit : perUnit * 1000) : perUnit * pkg.size;
+    else if (pkg.loose) value = price; // без размера: цена за кг/л/шт
+    else if (pkgs.filter((p) => !p.loose).length === 1) value = price;
+    else continue;
+    prices.push({ packageId: pkg.id, price: Math.round(value * 100) / 100, label: pkg.loose ? "на развес" : pkg.label });
+  }
+  if (!prices.length) note = "не удалось сопоставить упаковку — укажите вес/объём";
+  return { rawName, price, productId: product.id, productName: product.name, prices, note, sizeText };
+}
+
 export function matchPrices(rows: Row[], products: Product[], packagesOf: (productId: string) => PackageOption[]): ImportResult {
   const cols = detectColumns(rows);
   const out: PriceRow[] = [];
@@ -116,26 +141,10 @@ export function matchPrices(rows: Row[], products: Product[], packagesOf: (produ
     const m = matchProduct(rawName, products);
     const product = products.find((p) => p.id === m.productId);
     if (!product) {
-      out.push({ rawName, price, productId: null, prices: [] });
+      out.push({ rawName, price, productId: null, prices: [], sizeText: r[cols.size] ?? "" });
       continue;
     }
-    const size = parseSize(`${r[cols.size] ?? ""} ${rawName}`);
-    const pkgs = packagesOf(product.id);
-    let note: string | undefined;
-    let perUnit: number | null = null;
-    if (size && size.unit === product.unit) perUnit = price / size.size;
-    else if (size && size.unit !== product.unit) note = "единицы не совпадают — цена считана как за упаковку";
-    const prices: PriceRow["prices"] = [];
-    for (const pkg of pkgs) {
-      let value: number;
-      if (perUnit !== null) value = pkg.loose ? (product.unit === "pcs" ? perUnit : perUnit * 1000) : perUnit * pkg.size;
-      else if (pkg.loose) value = product.unit === "pcs" ? price : price; // без размера: цена за кг/л/шт
-      else if (pkgs.filter((p) => !p.loose).length === 1) value = price;
-      else continue;
-      prices.push({ packageId: pkg.id, price: Math.round(value * 100) / 100, label: pkg.loose ? "на развес" : pkg.label });
-    }
-    if (!prices.length) note = "не удалось сопоставить упаковку — укажите вес/объём";
-    out.push({ rawName, price, productId: product.id, productName: product.name, prices, note });
+    out.push(buildRow(product, rawName, price, r[cols.size] ?? "", packagesOf));
   }
   return { rows: out, skipped };
 }

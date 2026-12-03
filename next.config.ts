@@ -6,7 +6,7 @@ const isDev = process.env.NODE_ENV !== "production";
 const csp = [
   "default-src 'self'",
   // Next.js вставляет небольшие встроенные скрипты (гидратация, тема) — поэтому 'unsafe-inline'; в разработке нужен ещё eval
-  `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""}`,
+  `script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'${isDev ? " 'unsafe-eval'" : ""}`,
   "style-src 'self' 'unsafe-inline'",
   // фото рецептов могут быть по ссылкам https, логотипы магазинов — data:
   "img-src 'self' data: blob: https:",
