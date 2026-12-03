@@ -18,6 +18,7 @@ import { COLORS } from "@/lib/dish-logic";
 import { detectActions, detectTemperature, ingredientsInStep } from "@/lib/step-action";
 import { findTimers, formatClock } from "@/lib/timers";
 import { useWakeLock } from "@/lib/use-wake-lock";
+import { askNotifyPermission, notifyPermission, notifyTimerDone } from "@/lib/timer-notify";
 import { cn } from "@/lib/utils";
 import { useApp } from "@/store/app-store";
 
@@ -69,11 +70,19 @@ function CookView({ index, id }: { index: CatalogIndex; id: string }) {
   const [showIngredients, setShowIngredients] = React.useState(false);
   const [finished, setFinished] = React.useState(false);
   const wake = useWakeLock(!finished);
+  const [notifyState, setNotifyState] = React.useState<ReturnType<typeof notifyPermission>>("default");
+  React.useEffect(() => setNotifyState(notifyPermission()), []);
 
   // Тик раз в секунду; завершение таймера — сигнал и уведомление.
   React.useEffect(() => {
     const t = setInterval(() => setNow(Date.now()), 500);
-    return () => clearInterval(t);
+    // Вернулись в приложение — сразу проверяем таймеры, не дожидаясь следующего тика.
+    const onVisible = () => setNow(Date.now());
+    document.addEventListener("visibilitychange", onVisible);
+    return () => {
+      clearInterval(t);
+      document.removeEventListener("visibilitychange", onVisible);
+    };
   }, []);
   React.useEffect(() => {
     setTimers((list) => {
@@ -83,13 +92,15 @@ function CookView({ index, id }: { index: CatalogIndex; id: string }) {
           changed = true;
           beep();
           toast.success(`Таймер вышел: ${tm.label} (шаг ${tm.step + 1})`, { duration: 15000 });
+          // Приложение свёрнуто — показываем системное уведомление.
+          if (document.hidden) void notifyTimerDone("Таймер вышел", `${tm.label}, шаг ${tm.step + 1}: ${recipe?.name ?? ""}`.trim(), `${window.location.pathname}${window.location.search}`);
           return { ...tm, done: true, endsAt: null, remaining: 0 };
         }
         return tm;
       });
       return changed ? next : list;
     });
-  }, [now]);
+  }, [now, recipe?.name]);
 
   if (!recipe) {
     return (
@@ -124,6 +135,7 @@ function CookView({ index, id }: { index: CatalogIndex; id: string }) {
 
   const startTimer = (label: string, seconds: number) => {
     beepPrime();
+    void askNotifyPermission().then(() => setNotifyState(notifyPermission()));
     // На один шаг достаточно одного таймера: повторное нажатие (в том числе двойной тап) второй не создаёт
     setTimers((l) => (l.some((tm) => tm.step === step) ? l : [...l, { id: `${Date.now()}_${l.length}`, label, step, total: seconds, remaining: seconds, endsAt: Date.now() + seconds * 1000, done: false }]));
   };
@@ -268,6 +280,17 @@ function CookView({ index, id }: { index: CatalogIndex; id: string }) {
         {wake.supported && (
           <p className="mt-2 flex items-center justify-center gap-1 text-[11px] text-muted-foreground">
             <Smartphone className="size-3" /> {wake.on ? "Экран не погаснет" : "Экран может погаснуть"}
+          </p>
+        )}
+        {timers.length > 0 && (
+          <p className="mt-1 text-center text-[11px] text-muted-foreground">
+            {notifyState === "granted"
+              ? "Если свернёте приложение, когда таймер выйдет, придёт уведомление. Не закрывайте вкладку."
+              : notifyState === "denied"
+                ? "Уведомления запрещены в настройках браузера: вне приложения сработает только звук."
+                : notifyState === "unsupported"
+                  ? "Этот браузер не умеет показывать уведомления: оставайтесь в приложении, чтобы услышать звук."
+                  : "Разрешите уведомления, чтобы узнать о готовности, когда приложение свёрнуто."}
           </p>
         )}
       </footer>
