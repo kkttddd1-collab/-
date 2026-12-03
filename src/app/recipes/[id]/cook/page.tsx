@@ -35,10 +35,27 @@ interface RunTimer {
   done: boolean;
 }
 
-function beep() {
+let audioCtx: AudioContext | null = null;
+
+/** Один общий звуковой контекст: на iPhone он оживает только если создан и «разбужен» нажатием кнопки. */
+function sharedCtx(): AudioContext | null {
   try {
-    const AC = window.AudioContext ?? (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
-    const ctx = new AC();
+    if (!audioCtx) {
+      const AC = window.AudioContext ?? (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+      audioCtx = new AC();
+    }
+    return audioCtx;
+  } catch {
+    return null;
+  }
+}
+
+/** Запасной сигнал через Web Audio (если плеер не смог играть). */
+function beepFallback() {
+  try {
+    const ctx = sharedCtx();
+    if (!ctx) return;
+    void ctx.resume();
     [0, 0.35, 0.7].forEach((t) => {
       const o = ctx.createOscillator();
       const g = ctx.createGain();
@@ -50,10 +67,17 @@ function beep() {
       o.start(ctx.currentTime + t);
       o.stop(ctx.currentTime + t + 0.3);
     });
-    navigator.vibrate?.([300, 150, 300, 150, 300]);
   } catch {
     /* звук недоступен — остаётся уведомление на экране */
   }
+}
+
+/** Сигнал таймера: сначала через плеер (его мы запустили нажатием), если не вышло — через Web Audio; плюс вибрация. */
+function beep() {
+  navigator.vibrate?.([300, 150, 300, 150, 300]);
+  void playAlarmViaPlayer().then((ok) => {
+    if (!ok) beepFallback();
+  });
 }
 
 function CookView({ index, id }: { index: CatalogIndex; id: string }) {
@@ -94,7 +118,6 @@ function CookView({ index, id }: { index: CatalogIndex; id: string }) {
           beep();
           toast.success(`Таймер вышел: ${tm.label} (шаг ${tm.step + 1})`, { duration: 15000 });
           // Приложение свёрнуто — показываем системное уведомление.
-          if (document.hidden) playAlarmViaPlayer();
           if (document.hidden) void notifyTimerDone("Таймер вышел", `${tm.label}, шаг ${tm.step + 1}: ${recipe?.name ?? ""}`.trim(), `${window.location.pathname}${window.location.search}`);
           return { ...tm, done: true, endsAt: null, remaining: 0 };
         }
@@ -328,12 +351,8 @@ function CookView({ index, id }: { index: CatalogIndex; id: string }) {
 
 /** Первый тап по таймеру «разблокирует» звук в браузерах, где он разрешён только после касания. */
 function beepPrime() {
-  try {
-    const AC = window.AudioContext ?? (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
-    void new AC().resume();
-  } catch {
-    /* ничего */
-  }
+  const ctx = sharedCtx();
+  if (ctx) void ctx.resume().catch(() => {});
 }
 
 export default function CookModePage() {

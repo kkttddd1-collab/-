@@ -73,10 +73,11 @@ export function stopKeepAlive(): void {
 }
 
 /** Сигнал таймера через плеер (слышен и при свёрнутой странице); после сигнала снова тишина, пока нужен таймер. */
-export function playAlarmViaPlayer(): void {
+export function playAlarmViaPlayer(): Promise<boolean> {
   const a = ensure();
-  if (!a) return;
+  if (!a) return Promise.resolve(false);
   a.loop = false;
   a.src = alarmUrl;
-  void a.play().catch(() => {});
+  a.volume = 1;
+  return a.play().then(() => true, () => false);
 }
