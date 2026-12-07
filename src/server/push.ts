@@ -13,7 +13,7 @@ export function isAllowedPushEndpoint(endpoint: string): boolean {
   }
 }
 
-type Topic = "expiring" | "menu" | "test";
+type Topic = "expiring" | "menu" | "test" | "support";
 
 let configured: boolean | null = null;
 function setup(): boolean {
@@ -34,11 +34,11 @@ export interface PushResult {
   errors: string[];
 }
 
-export async function sendPush(userIds: string[], topic: Topic, payload: { title: string; body: string; url?: string }): Promise<number> {
+export async function sendPush(userIds: string[], topic: Topic, payload: { title: string; body: string; url?: string; tag?: string }): Promise<number> {
   return (await sendPushDetailed(userIds, topic, payload)).sent;
 }
 
-export async function sendPushDetailed(userIds: string[], topic: Topic, payload: { title: string; body: string; url?: string }): Promise<PushResult> {
+export async function sendPushDetailed(userIds: string[], topic: Topic, payload: { title: string; body: string; url?: string; tag?: string }): Promise<PushResult> {
   const res: PushResult = { sent: 0, devices: 0, errors: [] };
   if (!setup() || !userIds.length) return res;
   const subs = await prisma.pushSubscription.findMany({ where: { userId: { in: userIds } } });
@@ -50,7 +50,7 @@ export async function sendPushDetailed(userIds: string[], topic: Topic, payload:
       if (topics[topic] === false) return;
       if (!isAllowedPushEndpoint(s.endpoint)) return;
       try {
-        await webpush.sendNotification({ endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } }, JSON.stringify({ ...payload, tag: topic }), { TTL: 60 * 60 * 12 });
+        await webpush.sendNotification({ endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } }, JSON.stringify({ tag: topic, ...payload }), { TTL: 60 * 60 * 12 });
         sent.n++;
       } catch (e) {
         const code = (e as { statusCode?: number }).statusCode;
@@ -61,4 +61,18 @@ export async function sendPushDetailed(userIds: string[], topic: Topic, payload:
   );
   res.sent = sent.n;
   return res;
+}
+
+/** Сообщает владельцу сайта (адреса из ADMIN_EMAILS) о новом сообщении в поддержку: приходит на все его подписанные устройства. */
+export async function notifyAdminsOfSupport(message: string, from: string | null): Promise<void> {
+  if (!setup()) return;
+  const emails = (process.env.ADMIN_EMAILS ?? "").split(",").map((s) => s.trim().toLowerCase()).filter(Boolean);
+  if (!emails.length) return;
+  const admins = await prisma.user.findMany({ where: { OR: emails.map((e) => ({ email: { equals: e, mode: "insensitive" as const } })) }, select: { id: true } });
+  const text = message.replace(/\s+/g, " ").trim();
+  await sendPushDetailed(
+    admins.map((a) => a.id),
+    "support",
+    { title: from ? `Поддержка: ${from}` : "Новое сообщение в поддержку", body: text.length > 120 ? `${text.slice(0, 117)}…` : text, url: "/admin/messages", tag: `support-${Date.now()}` },
+  );
 }

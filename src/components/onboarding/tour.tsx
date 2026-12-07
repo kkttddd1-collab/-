@@ -1,9 +1,10 @@
 "use client";
 
-import { ChefHat, ListChecks, Refrigerator, ShoppingBasket, SlidersHorizontal, X } from "lucide-react";
+import { CalendarDays, ChefHat, ListChecks, Palette, Refrigerator, ShoppingBasket, X } from "lucide-react";
 import { usePathname } from "next/navigation";
 import * as React from "react";
 import { create } from "zustand";
+import { NavArt } from "@/components/nav-art";
 import { StepVisual } from "@/components/recipes/step-visual";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -20,28 +21,38 @@ const SLIDES: { icon: React.ReactNode; title: string; text: string; art?: React.
   {
     icon: <ShoppingBasket className="size-10" />,
     title: "Добро пожаловать",
-    text: "«Умная корзина» составит меню на неделю под ваш бюджет и соберёт список покупок. Покажем за минуту, как всё устроено.",
+    text: "«Корзина» составит меню под ваш бюджет и соберёт список покупок. Покажем за минуту, как всё устроено. Подробная инструкция есть в профиле: «Как пользоваться».",
   },
   {
-    icon: <SlidersHorizontal className="size-10" />,
+    icon: <NavArt name="planner" className="size-14" />,
     title: "1. Составьте меню",
-    text: "Укажите бюджет, сколько человек едят и в какие магазины ходите. Нажмите зелёную кнопку «Составить» внизу — меню появится за секунды.",
+    text: "Укажите бюджет, на сколько дней, сколько человек едят и в какие магазины ходите. Нажмите «Составить меню»: блюда подберутся за секунды.",
+  },
+  {
+    icon: <CalendarDays className="size-10" />,
+    title: "2. Меню по дням",
+    text: "В «Меню» переключайте дни. Блюдо не понравилось? «Заменить» подберёт другое, а «Добавить блюдо» добавит своё. «Поделиться» отправит меню в мессенджер.",
   },
   {
     icon: <ListChecks className="size-10" />,
-    title: "2. Покупайте по списку",
-    text: "Продукты собраны по отделам, с учётом фасовки и цен. В магазине отмечайте купленное — а семья увидит это на своих телефонах.",
+    title: "3. Покупайте по списку",
+    text: "Продукты собраны по отделам, с учётом фасовки и цен. В магазине отмечайте купленное, а «Отметить всё» закрывает отдел сразу. Семья увидит галочки на своих телефонах.",
   },
   {
     icon: <Refrigerator className="size-10" />,
-    title: "3. Холодильник",
-    text: "Добавьте продукты, которые уже есть: их не придётся покупать, мы подскажем блюда из них и напомним о сроке годности.",
+    title: "4. Холодильник",
+    text: "Добавьте продукты, которые уже есть: их не придётся покупать. По ним подскажем блюда в «Что приготовить» и напомним о сроке годности.",
   },
   {
     icon: <ChefHat className="size-10" />,
-    title: "4. Готовьте по шагам",
-    text: "В рецепте нажмите «Режим готовки»: крупные шаги, картинки, таймеры, экран не гаснет. Цены пока ориентировочные — их можно поправить в разделе «Магазины».",
+    title: "5. Готовьте по шагам",
+    text: "В рецепте нажмите «Режим готовки»: крупные шаги, картинки, таймеры, экран не гаснет. Цены пока ориентировочные, их можно поправить в разделе «Магазины».",
     art: <StepVisual actions={["fry"]} colors={["#f59a2b", "#ecd08a", "#ea4a3c"]} />,
+  },
+  {
+    icon: <Palette className="size-10" />,
+    title: "6. Оформите под себя",
+    text: "Кнопка с палитрой вверху меняет цвет, фон, рамки и тени сайта. Если что-то непонятно или сломалось, нажмите кнопку со спасательным кругом и напишите нам.",
   },
 ];
 
@@ -96,7 +107,7 @@ export function Tour() {
           </div>
           <div className="px-6 pt-5">
             <h2 className="font-display text-xl leading-tight">{s.title}</h2>
-            <p className="mt-2 min-h-[6.5rem] text-[15px] leading-relaxed text-muted-foreground">{s.text}</p>
+            <p className="mt-2 min-h-[8rem] text-[15px] leading-relaxed text-muted-foreground">{s.text}</p>
           </div>
         </div>
 

@@ -1,6 +1,6 @@
 "use client";
 
-import { Bell, GraduationCap, Coins, Heart, History, LogIn, LogOut, Refrigerator, ShieldAlert, ShieldCheck, UserRound, Users } from "lucide-react";
+import { Bell, BookOpen, GraduationCap, Coins, Heart, History, LogIn, LogOut, Refrigerator, ShieldAlert, ShieldCheck, UserRound, Users } from "lucide-react";
 import Link from "next/link";
 import { signOut, useSession } from "next-auth/react";
 import * as React from "react";
@@ -193,9 +193,16 @@ function ProfileView({ index }: { index: CatalogIndex }) {
       <PageHeader title="Профиль" description="Настройки по умолчанию, семья, запасы, история меню и избранное." />
       <div className="space-y-4">
         <AccountCard />
-        <Button variant="outline" onClick={() => useTour.getState().start()} className="w-full sm:w-auto">
-          <GraduationCap /> Показать обучение снова
-        </Button>
+        <div className="flex flex-col gap-2 sm:flex-row">
+          <Button asChild variant="outline" className="w-full sm:w-auto">
+            <Link href="/help">
+              <BookOpen /> Как пользоваться
+            </Link>
+          </Button>
+          <Button variant="outline" onClick={() => useTour.getState().start()} className="w-full sm:w-auto">
+            <GraduationCap /> Показать обучение снова
+          </Button>
+        </div>
         <div className="grid gap-4 lg:grid-cols-2">
           <DefaultsCard />
           <Card icon={<Users />} title="Состав семьи">
