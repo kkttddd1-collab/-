@@ -1,0 +1,62 @@
+import { notFound } from "next/navigation";
+import { PageHeader } from "@/components/layout/app-shell";
+import { auth } from "@/auth";
+import { isAdminEmail, loadStats } from "@/server/stats";
+
+export const dynamic = "force-dynamic";
+
+function Tile({ label, value, hint }: { label: string; value: number; hint?: string }) {
+  return (
+    <div className="rounded-2xl border bg-card p-4">
+      <div className="text-sm text-muted-foreground">{label}</div>
+      <div className="font-display mt-1 text-3xl tabular">{value.toLocaleString("ru-RU")}</div>
+      {hint && <div className="mt-1 text-xs text-muted-foreground">{hint}</div>}
+    </div>
+  );
+}
+
+/** Закрытая страница владельца: только суммарные числа, без адресов и личных данных. Для остальных её «нет». */
+export default async function AdminPage() {
+  const session = await auth();
+  if (!isAdminEmail(session?.user?.email)) notFound();
+  const s = await loadStats();
+  const max = Math.max(1, ...s.perDay.map((d) => Math.max(d.users, d.menus)));
+  const pct = s.users.total ? Math.round((s.users.withMenu / s.users.total) * 100) : 0;
+  return (
+    <>
+      <PageHeader title="Статистика" description="Только суммарные числа по зарегистрированным пользователям. Посещения сайта (в том числе без регистрации) смотрите в Vercel: проект, раздел Analytics." />
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <Tile label="Зарегистрировано всего" value={s.users.total} />
+        <Tile label="Новые за 7 дней" value={s.users.last7} hint={`за 30 дней: ${s.users.last30}`} />
+        <Tile label="Сохраняли данные за 7 дней" value={s.users.activeLast7} hint="примерная оценка активных" />
+        <Tile label="Составили меню" value={s.users.withMenu} hint={`${pct}% зарегистрированных`} />
+        <Tile label="Меню всего" value={s.menus.total} hint={`за 7 дней: ${s.menus.last7}`} />
+        <Tile label="Семей" value={s.families.households} hint={`участников: ${s.families.members}`} />
+        <Tile label="Продуктов в холодильниках" value={s.usage.pantryItems} />
+        <Tile label="Избранных рецептов" value={s.usage.favorites} hint={`своих рецептов: ${s.usage.customRecipes} · устройств с уведомлениями: ${s.usage.pushDevices}`} />
+      </div>
+
+      <section className="mt-6 rounded-2xl border bg-card p-4">
+        <h2 className="font-display text-lg">Последние 14 дней</h2>
+        <p className="text-xs text-muted-foreground">
+          <span className="mr-1 inline-block size-2 rounded-full bg-primary" /> новые пользователи · <span className="mr-1 ml-1 inline-block size-2 rounded-full bg-accent" /> составленные меню
+        </p>
+        <ul className="mt-3 space-y-1.5">
+          {s.perDay.map((d) => (
+            <li key={d.day} className="flex items-center gap-3 text-xs">
+              <span className="w-20 shrink-0 text-muted-foreground tabular">{d.day.slice(5).split("-").reverse().join(".")}</span>
+              <span className="flex-1 space-y-0.5">
+                <span className="block h-1.5 rounded-full bg-primary" style={{ width: `${(d.users / max) * 100}%`, minWidth: d.users ? 4 : 0 }} />
+                <span className="block h-1.5 rounded-full bg-accent" style={{ width: `${(d.menus / max) * 100}%`, minWidth: d.menus ? 4 : 0 }} />
+              </span>
+              <span className="w-14 shrink-0 text-right tabular">
+                {d.users} · {d.menus}
+              </span>
+            </li>
+          ))}
+        </ul>
+      </section>
+      <p className="mt-4 text-xs text-muted-foreground">Обновлено {new Date(s.generatedAt).toLocaleString("ru-RU")}</p>
+    </>
+  );
+}
