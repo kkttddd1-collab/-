@@ -1,7 +1,8 @@
 "use client";
 
 import { GuestNotice } from "@/components/guest-notice";
-import { ArrowRight, BookOpen, CalendarDays, ChefHat, ListChecks, Recycle, Refrigerator, ShoppingBasket, SlidersHorizontal, Store, Wallet } from "lucide-react";
+import { NavArt, type NavArtName } from "@/components/nav-art";
+import { ArrowRight, CalendarDays, ListChecks, Refrigerator, SlidersHorizontal, Wallet } from "lucide-react";
 import Link from "next/link";
 import * as React from "react";
 import { RecipeImage, StoreDot, WithCatalog } from "@/components/common";
@@ -166,11 +167,11 @@ function Today({ index }: { index: CatalogIndex }) {
 }
 
 const ACTIONS = [
-  { href: "/cook", icon: ChefHat, title: "Что приготовить сегодня?", text: "Блюда из продуктов, которые уже есть дома" },
-  { href: "/cook?mode=leftovers", icon: Recycle, title: "Использовать остатки", text: "Чтобы ничего не выбрасывать" },
-  { href: "/to-buy", icon: ShoppingBasket, title: "Докупить", text: "Список того, что закончилось дома" },
-  { href: "/stores", icon: Store, title: "Магазины и цены", text: "Сравнить корзину, добавить цены по фото чека" },
-  { href: "/recipes", icon: BookOpen, title: "Рецепты", text: "Пошаговые инструкции и КБЖУ" },
+  { href: "/cook", art: "cook" as NavArtName, title: "Что приготовить сегодня?", text: "Блюда из продуктов, которые уже есть дома" },
+  { href: "/cook?mode=leftovers", art: "leftovers" as NavArtName, title: "Использовать остатки", text: "Чтобы ничего не выбрасывать" },
+  { href: "/to-buy", art: "buy" as NavArtName, title: "Докупить", text: "Список того, что закончилось дома" },
+  { href: "/stores", art: "stores" as NavArtName, title: "Магазины и цены", text: "Сравнить корзину, добавить цены по фото чека" },
+  { href: "/recipes", art: "recipes" as NavArtName, title: "Рецепты", text: "Пошаговые инструкции и КБЖУ" },
 ];
 
 const STEPS = [
@@ -193,7 +194,7 @@ export default function HomePage() {
         <div className="grid grid-cols-2 gap-3 lg:grid-cols-5">
           {ACTIONS.map((a) => (
             <Link key={a.href} href={a.href} className="group rounded-2xl border bg-card p-4 transition-[transform,box-shadow,background-color] duration-200 last:col-span-2 hover:bg-muted/50 sm:hover:-translate-y-0.5 lg:last:col-span-1">
-              <a.icon className="size-5 text-muted-foreground" strokeWidth={1.5} />
+              <NavArt name={a.art} className="size-12 transition-transform duration-300 group-hover:-rotate-6 group-hover:scale-110" />
               <div className="mt-3 text-sm font-medium">{a.title}</div>
               <div className="mt-1 text-xs text-muted-foreground">{a.text}</div>
             </Link>

@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import { useSession } from "next-auth/react";
 import * as React from "react";
 import { AppearanceButton } from "@/components/appearance-editor";
+import { NavArt, type NavArtName } from "@/components/nav-art";
 import { ThemeToggle } from "@/components/providers/theme";
 import { SupportButton } from "@/components/support-dialog";
 import { useSyncStatus } from "@/components/providers/sync-provider";
@@ -31,12 +32,12 @@ const BOTTOM = [
 ];
 
 /** Остальные разделы — строка ссылок в шапке на компьютере; на телефоне они на главной странице («Что ещё можно»). */
-const QUICK = [
-  { href: "/planner", label: "Составить меню" },
-  { href: "/recipes", label: "Рецепты" },
-  { href: "/cook", label: "Что приготовить" },
-  { href: "/to-buy", label: "Докупить" },
-  { href: "/stores", label: "Магазины" },
+const QUICK: { href: string; label: string; art: NavArtName }[] = [
+  { href: "/planner", label: "Составить меню", art: "planner" },
+  { href: "/recipes", label: "Рецепты", art: "recipes" },
+  { href: "/cook", label: "Что приготовить", art: "cook" },
+  { href: "/to-buy", label: "Докупить", art: "buy" },
+  { href: "/stores", label: "Магазины", art: "stores" },
 ];
 
 function isActive(path: string, href: string) {
@@ -97,11 +98,11 @@ function Avatar({ active, withName }: { active: boolean; withName?: boolean }) {
   );
 }
 
-/** Строка ссылок: активная подчёркнута акцентом. */
+/** Строка разделов: плашки с иллюстрацией; активная залита акцентом и в рамке. */
 function QuickLinks({ path, className }: { path: string; className?: string }) {
   const buy = useBuyCount();
   return (
-    <nav aria-label="Разделы" className={cn("flex gap-5 overflow-x-auto scrollbar-none", className)}>
+    <nav aria-label="Разделы" className={cn("flex gap-2 overflow-x-auto py-2 scrollbar-none", className)}>
       {QUICK.map((q) => {
         const active = isActive(path, q.href);
         return (
@@ -109,13 +110,17 @@ function QuickLinks({ path, className }: { path: string; className?: string }) {
             key={q.href}
             href={q.href}
             aria-current={active ? "page" : undefined}
+            title={q.label}
             className={cn(
-              "press relative inline-flex shrink-0 items-center gap-1.5 py-2 text-sm transition-colors",
-              active ? "font-medium text-foreground after:absolute after:inset-x-0 after:-bottom-px after:h-0.5 after:rounded-full after:bg-primary" : "text-muted-foreground hover:text-foreground",
+              "press group inline-flex h-11 shrink-0 items-center gap-1.5 rounded-xl border-solid py-1 pr-2 pl-1.5 text-sm 2xl:gap-2 2xl:pr-3.5 2xl:pl-2 transition-[transform,background-color,border-color,box-shadow] duration-200 sm:hover:-translate-y-px",
+              active
+                ? "border border-primary/50 bg-primary-soft font-medium text-brand shadow-sm"
+                : "border border-transparent text-foreground/80 hover:border-primary/30 hover:bg-primary-soft/60 hover:text-brand",
             )}
           >
-            {q.label}
-            {q.href === "/to-buy" && buy > 0 && <span className="tabular text-xs text-muted-foreground">{buy}</span>}
+            <NavArt name={q.art} className="size-8 transition-transform duration-200 group-hover:-rotate-6 group-hover:scale-110" />
+            <span className={active ? "" : "max-2xl:sr-only"}>{q.label}</span>
+            {q.href === "/to-buy" && buy > 0 && <span className="tabular grid min-w-5 place-items-center rounded-full bg-primary px-1.5 text-xs leading-5 text-primary-foreground">{buy}</span>}
           </Link>
         );
       })}
@@ -159,7 +164,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
       <div className="flex min-w-0 flex-1 flex-col">
         {/* Шапка (компьютер): ссылки слева, тема и профиль справа */}
-        <header className="sticky top-0 z-30 hidden items-center justify-between gap-4 border-b bg-background/95 px-10 backdrop-blur print:hidden lg:flex">
+        <header className="sticky top-0 z-30 hidden items-center justify-between gap-4 border-b bg-background/95 px-6 backdrop-blur print:hidden lg:flex xl:px-10">
           <QuickLinks path={path} />
           <div className="flex items-center gap-1">
             <SupportButton />
