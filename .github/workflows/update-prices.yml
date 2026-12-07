@@ -36,7 +36,7 @@ jobs:
       - run: npm ci
       - run: npx prisma generate
       - name: Собрать цены
-        run: python3 scripts/shopoclick/update_all.py ${{ github.event.inputs.cities && format('--cities {0}', github.event.inputs.cities) || '' }}
+        run: python3 scripts/shopoclick/update_all.py --parallel 3 ${{ github.event.inputs.cities && format('--cities {0}', github.event.inputs.cities) || '' }}
       - name: Проверить, что сайт соберётся
         run: |
           npx tsc --noEmit

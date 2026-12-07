@@ -87,7 +87,7 @@ export function CityPickerDialog({ open, onOpenChange }: { open: boolean; onOpen
             <a href={PRICES_ATTRIBUTION.url} target="_blank" rel="noopener noreferrer" className="underline">
               Шопоклик
             </a>{" "}
-            на {ruDate(cityPricesDate(current))}; обновляются раз в неделю. Это ориентиры, на кассе цена может отличаться.
+            на {ruDate(cityPricesDate(current))}; обновляются регулярно. Это ориентиры, на кассе цена может отличаться.
           </p>
         </div>
       </DialogContent>
