@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { PageHeader } from "@/components/layout/app-shell";
 import { auth } from "@/auth";
-import { isAdminEmail, loadStats } from "@/server/stats";
+import { countUnreadSupport, isAdminEmail, loadStats } from "@/server/stats";
 
 export const dynamic = "force-dynamic";
 
@@ -20,16 +20,21 @@ function Tile({ label, value, hint }: { label: string; value: number; hint?: str
 export default async function AdminPage() {
   const session = await auth();
   if (!isAdminEmail(session?.user?.email)) notFound();
-  const s = await loadStats();
+  const [s, unread] = await Promise.all([loadStats(), countUnreadSupport()]);
   const max = Math.max(1, ...s.perDay.map((d) => Math.max(d.users, d.menus)));
   const todayKey = s.perDay[s.perDay.length - 1]?.day;
   const pct = s.users.total ? Math.round((s.users.withMenu / s.users.total) * 100) : 0;
   return (
     <>
       <PageHeader title="Статистика" description="Только суммарные числа по зарегистрированным пользователям. Посещения сайта (в том числе без регистрации) смотрите в Vercel: проект, раздел Analytics." />
-      <Link href="/admin/users" className="mb-3 inline-block text-sm font-medium text-brand">
-        Список зарегистрированных →
-      </Link>
+      <div className="mb-3 flex flex-wrap gap-x-5 gap-y-1">
+        <Link href="/admin/messages" className="text-sm font-medium text-brand">
+          Сообщения из поддержки{unread > 0 ? ` (новых: ${unread})` : ""} →
+        </Link>
+        <Link href="/admin/users" className="text-sm font-medium text-brand">
+          Список зарегистрированных →
+        </Link>
+      </div>
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <Tile label="Зарегистрировались сегодня" value={s.users.today} hint={`вчера: ${s.users.yesterday} · сутки по Москве`} />
         <Tile label="Зарегистрировано всего" value={s.users.total} />

@@ -93,3 +93,19 @@ export async function loadUsers(): Promise<UserRow[]> {
   });
   return rows.map((r) => ({ email: r.email, name: r.name, createdAt: r.createdAt.toISOString(), menus: r._count.plans, family: !!r.membership }));
 }
+
+export interface SupportRow {
+  id: string;
+  email: string | null;
+  message: string;
+  page: string | null;
+  createdAt: string;
+  unread: boolean;
+}
+
+export async function loadSupport(): Promise<SupportRow[]> {
+  const rows = await prisma.supportMessage.findMany({ orderBy: { createdAt: "desc" }, take: 100 });
+  return rows.map((r) => ({ id: r.id, email: r.email, message: r.message, page: r.page, createdAt: r.createdAt.toISOString(), unread: !r.readAt }));
+}
+
+export const countUnreadSupport = () => prisma.supportMessage.count({ where: { readAt: null } });

@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import { useSession } from "next-auth/react";
 import * as React from "react";
 import { ThemeToggle } from "@/components/providers/theme";
+import { SupportButton } from "@/components/support-dialog";
 import { useSyncStatus } from "@/components/providers/sync-provider";
 import { cn } from "@/lib/utils";
 import { useApp } from "@/store/app-store";
@@ -157,6 +158,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         <header className="sticky top-0 z-30 hidden items-center justify-between gap-4 border-b bg-background/95 px-10 backdrop-blur print:hidden lg:flex">
           <QuickLinks path={path} />
           <div className="flex items-center gap-1">
+            <SupportButton />
             <ThemeToggle className="px-2" />
             <Avatar active={profileActive} withName />
           </div>
@@ -167,6 +169,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           <div className="flex h-12 items-center justify-between px-4">
             <Logo />
             <div className="flex items-center gap-0.5">
+              <SupportButton />
               <ThemeToggle className="px-2" />
               <Avatar active={profileActive} />
             </div>

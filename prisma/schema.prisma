@@ -269,3 +269,20 @@ model RateLimit {
 
   @@index([resetAt])
 }
+
+// ───────── Поддержка ─────────
+/// Сообщение пользователя владельцу сайта.
+model SupportMessage {
+  id        String    @id @default(cuid())
+  /// Автор, если вошёл в аккаунт (иначе — гость).
+  userId    String?
+  /// Адрес для ответа (из аккаунта или введённый гостем).
+  email     String?
+  message   String
+  /// Страница, с которой написали.
+  page      String?
+  createdAt DateTime  @default(now())
+  readAt    DateTime?
+
+  @@index([createdAt])
+}
