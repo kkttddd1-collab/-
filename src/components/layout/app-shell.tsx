@@ -1,25 +1,26 @@
 "use client";
 
-import { CalendarDays, Home, ListChecks, Refrigerator, ShoppingBasket, SlidersHorizontal, User } from "lucide-react";
+import { CalendarDays, Home, ListChecks, Refrigerator, ShoppingBasket, User } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useSession } from "next-auth/react";
 import * as React from "react";
 import { AppearanceButton } from "@/components/appearance-editor";
 import { NavArt, type NavArtName } from "@/components/nav-art";
+import { useCatalog } from "@/components/providers/catalog-provider";
 import { ThemeToggle } from "@/components/providers/theme";
 import { SupportButton } from "@/components/support-dialog";
 import { useSyncStatus } from "@/components/providers/sync-provider";
+import { computeBasketView } from "@/lib/basket-view";
 import { cn } from "@/lib/utils";
 import { useApp } from "@/store/app-store";
 
 /** Разделы боковой панели на компьютере. */
-const MAIN = [
-  { href: "/", label: "Главная", icon: Home },
-  { href: "/planner", label: "Составить меню", icon: SlidersHorizontal },
-  { href: "/menu", label: "Моё меню", icon: CalendarDays },
-  { href: "/shopping", label: "Список покупок", icon: ListChecks },
-  { href: "/pantry", label: "Холодильник", icon: Refrigerator },
+const MAIN: { href: string; label: string; art: NavArtName }[] = [
+  { href: "/", label: "Главная", art: "home" },
+  { href: "/menu", label: "Моё меню", art: "menu" },
+  { href: "/shopping", label: "Список покупок", art: "list" },
+  { href: "/pantry", label: "Холодильник", art: "fridge" },
 ];
 
 /** Нижняя панель на телефоне: пять равных пунктов. «Составить меню» открывается с главной и из меню. */
@@ -44,12 +45,55 @@ function isActive(path: string, href: string) {
   return href === "/" ? path === "/" : path === href || path.startsWith(href + "/");
 }
 
-/** Название сайта: ведёт на главную. Без рамки, чтобы не выглядеть кнопкой с другим действием. */
-function Logo() {
+/** Название сайта: ведёт на главную. Без рамки, чтобы не выглядеть кнопкой с другим действием. `large` — для боковой панели на компьютере. */
+function Logo({ large }: { large?: boolean }) {
   return (
-    <Link href="/" aria-label="Корзина: на главную" className="font-display press inline-flex h-9 items-center gap-2 rounded-lg text-xl leading-none transition-colors hover:text-brand">
-      <ShoppingBasket className="size-5 text-brand" strokeWidth={1.75} />
+    <Link
+      href="/"
+      aria-label="Корзина: на главную"
+      className={cn("font-display press inline-flex items-center rounded-xl leading-none transition-colors hover:text-brand", large ? "gap-3 text-[34px]" : "h-10 gap-2 text-2xl")}
+    >
+      <span className={cn("grid shrink-0 place-items-center border border-primary/20 bg-primary-soft text-brand", large ? "size-[50px] rounded-[15px]" : "size-8 rounded-[10px]")}>
+        <ShoppingBasket className={large ? "size-[30px]" : "size-5"} strokeWidth={1.75} />
+      </span>
       Корзина
+    </Link>
+  );
+}
+
+/** Плашка раздела: одинаковая в верхней строке и в боковой панели. `full` — на всю ширину (боковая панель). */
+function NavChip({
+  href,
+  label,
+  art,
+  active,
+  badge,
+  full,
+  compact,
+}: {
+  href: string;
+  label: string;
+  art: NavArtName;
+  active: boolean;
+  badge?: number;
+  full?: boolean;
+  /** Узкий экран: у неактивной плашки только иллюстрация (подпись в подсказке). */
+  compact?: boolean;
+}) {
+  return (
+    <Link
+      href={href}
+      aria-current={active ? "page" : undefined}
+      title={label}
+      className={cn(
+        "press group inline-flex shrink-0 items-center rounded-xl border-solid text-sm transition-[transform,background-color,border-color,box-shadow] duration-200 sm:hover:-translate-y-px",
+        full ? "h-12 gap-2.5 py-1 pr-3 pl-2 text-[15px]" : "h-11 gap-1.5 py-1 pr-2 pl-1.5 2xl:gap-2 2xl:pr-3.5 2xl:pl-2",
+        active ? "border border-primary/50 bg-primary-soft font-medium text-brand shadow-sm" : "border border-primary/20 text-foreground/85 hover:border-primary/40 hover:bg-primary-soft/60 hover:text-brand",
+      )}
+    >
+      <NavArt name={art} className={cn("transition-transform duration-200 group-hover:-rotate-6 group-hover:scale-110", full ? "size-[34px]" : "size-8")} />
+      <span className={compact && !active ? "max-2xl:sr-only" : ""}>{label}</span>
+      {!!badge && badge > 0 && <span className={cn("tabular grid min-w-5 place-items-center rounded-full bg-primary px-1.5 text-xs leading-5 text-primary-foreground", full && "ml-auto")}>{badge}</span>}
     </Link>
   );
 }
@@ -75,10 +119,17 @@ function SyncBadge() {
   );
 }
 
-function ShoppingCount() {
+/** Сколько позиций осталось купить в списке покупок (без отмеченных). */
+function useShoppingLeft(): number {
+  const { index } = useCatalog();
   const plan = useApp((s) => s.plan);
-  if (!plan) return null;
-  return <span className="ml-auto size-2 rounded-full bg-primary" aria-label="есть активный список" />;
+  const pantry = useApp((s) => s.pantry);
+  const shopping = useApp((s) => s.shopping);
+  return React.useMemo(() => {
+    if (!plan || !index) return 0;
+    const view = computeBasketView(index, plan, pantry, shopping);
+    return view.items.filter((i) => i.toBuy > 0 && !shopping.checked[i.productId]).length + view.manual.filter((m) => !shopping.checked[m.id]).length;
+  }, [index, plan, pantry, shopping]);
 }
 
 function useBuyCount() {
@@ -98,32 +149,14 @@ function Avatar({ active, withName }: { active: boolean; withName?: boolean }) {
   );
 }
 
-/** Строка разделов: плашки с иллюстрацией; активная залита акцентом и в рамке. */
+/** Строка разделов в шапке: плашки с иллюстрацией; активная залита акцентом и в рамке. */
 function QuickLinks({ path, className }: { path: string; className?: string }) {
   const buy = useBuyCount();
   return (
     <nav aria-label="Разделы" className={cn("flex gap-2 overflow-x-auto py-2 scrollbar-none", className)}>
-      {QUICK.map((q) => {
-        const active = isActive(path, q.href);
-        return (
-          <Link
-            key={q.href}
-            href={q.href}
-            aria-current={active ? "page" : undefined}
-            title={q.label}
-            className={cn(
-              "press group inline-flex h-11 shrink-0 items-center gap-1.5 rounded-xl border-solid py-1 pr-2 pl-1.5 text-sm 2xl:gap-2 2xl:pr-3.5 2xl:pl-2 transition-[transform,background-color,border-color,box-shadow] duration-200 sm:hover:-translate-y-px",
-              active
-                ? "border border-primary/50 bg-primary-soft font-medium text-brand shadow-sm"
-                : "border border-transparent text-foreground/80 hover:border-primary/30 hover:bg-primary-soft/60 hover:text-brand",
-            )}
-          >
-            <NavArt name={q.art} className="size-8 transition-transform duration-200 group-hover:-rotate-6 group-hover:scale-110" />
-            <span className={active ? "" : "max-2xl:sr-only"}>{q.label}</span>
-            {q.href === "/to-buy" && buy > 0 && <span className="tabular grid min-w-5 place-items-center rounded-full bg-primary px-1.5 text-xs leading-5 text-primary-foreground">{buy}</span>}
-          </Link>
-        );
-      })}
+      {QUICK.map((q) => (
+        <NavChip key={q.href} href={q.href} label={q.label} art={q.art} active={isActive(path, q.href)} badge={q.href === "/to-buy" ? buy : undefined} compact />
+      ))}
     </nav>
   );
 }
@@ -132,30 +165,19 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const path = usePathname();
   const profileActive = isActive(path, "/profile");
   const bottomIndex = BOTTOM.findIndex((n) => isActive(path, n.href));
+  const shoppingLeft = useShoppingLeft();
 
   return (
     <div className="min-h-dvh lg:flex">
       {/* Боковая панель (компьютер) */}
       <aside className="hidden print:!hidden lg:sticky lg:top-0 lg:flex lg:h-dvh lg:w-64 lg:shrink-0 lg:flex-col lg:gap-6 lg:border-r lg:bg-card lg:px-4 lg:py-6">
-        <div className="px-3">
-          <Logo />
+        <div className="px-1 pb-2">
+          <Logo large />
         </div>
-        <nav className="flex flex-col gap-0.5" aria-label="Основная навигация">
-          {MAIN.map((n) => {
-            const active = isActive(path, n.href);
-            return (
-              <Link
-                key={n.href}
-                href={n.href}
-                aria-current={active ? "page" : undefined}
-                className={cn("press flex h-10 items-center gap-3 rounded-[10px] px-3 text-sm", active ? "bg-muted font-medium text-foreground" : "text-muted-foreground hover:bg-muted hover:text-foreground")}
-              >
-                <n.icon className="size-[18px]" strokeWidth={1.5} />
-                {n.label}
-                {n.href === "/shopping" && <ShoppingCount />}
-              </Link>
-            );
-          })}
+        <nav className="flex flex-col gap-2" aria-label="Основная навигация">
+          {MAIN.map((n) => (
+            <NavChip key={n.href} href={n.href} label={n.label} art={n.art} active={isActive(path, n.href)} badge={n.href === "/shopping" ? shoppingLeft : undefined} full />
+          ))}
         </nav>
         <div className="mt-auto">
           <SyncBadge />

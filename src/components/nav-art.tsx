@@ -5,13 +5,51 @@ import { cn } from "@/lib/utils";
  * Собственные двухцветные иллюстрации разделов: контур — цвет текста, заливка — мягкий оттенок акцента.
  * Цвета берутся из CSS-переменных, поэтому следуют выбранному в «Оформлении» цвету и тёмной теме.
  */
-export type NavArtName = "planner" | "recipes" | "cook" | "leftovers" | "buy" | "stores";
+export type NavArtName = "home" | "menu" | "list" | "fridge" | "planner" | "recipes" | "cook" | "leftovers" | "buy" | "stores";
 
 const SOFT = "fill-[color-mix(in_srgb,var(--primary)_22%,var(--card))]";
 const SOLID = "fill-[color-mix(in_srgb,var(--primary)_55%,var(--card))]";
 
 function Shapes({ name }: { name: NavArtName }) {
   switch (name) {
+    case "home":
+      // Домик
+      return (
+        <>
+          <path d="M5 23 24 7l19 16" />
+          <path d="M10 20v21h28V20" className={SOFT} />
+          <rect x="20" y="28" width="9" height="13" rx="2" className={SOLID} />
+          <circle cx="33" cy="26" r="2" className="fill-card" />
+        </>
+      );
+    case "menu":
+      // Карточка меню с листиком
+      return (
+        <>
+          <rect x="9" y="5" width="30" height="38" rx="5" className={SOFT} />
+          <path d="M16 14h16M16 21h16M16 28h9" />
+          <path d="M29 36c0-4 3-6 7-6 0 4-3 6-7 6Z" className={SOLID} />
+        </>
+      );
+    case "list":
+      // Список с галочками
+      return (
+        <>
+          <rect x="10" y="8" width="28" height="35" rx="5" className={SOFT} />
+          <rect x="18" y="4" width="12" height="7" rx="2" className="fill-card" />
+          <path d="M16 21l3 3 5-6M16 33l3 3 5-6M29 22h5M29 34h5" />
+        </>
+      );
+    case "fridge":
+      // Холодильник
+      return (
+        <>
+          <rect x="13" y="4" width="22" height="39" rx="5" className={SOFT} />
+          <path d="M13 19h22" />
+          <path d="M18 10v5M18 24v8" strokeWidth="3.5" />
+          <path d="M17 43v2M31 43v2" />
+        </>
+      );
     case "planner":
       // Календарь с тарелкой
       return (
