@@ -191,12 +191,12 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       </div>
 
       {/* Нижняя панель (телефон и планшет) */}
-      <nav className="fixed inset-x-0 bottom-0 z-40 border-t bg-background print:hidden lg:hidden" aria-label="Основная навигация" style={{ paddingBottom: "env(safe-area-inset-bottom)" }}>
-        <div className="relative mx-auto grid max-w-md grid-cols-5 px-1.5 pt-2 pb-2">
+      <nav className="fixed inset-x-0 bottom-0 z-40 border-t bg-background print:hidden lg:hidden" aria-label="Основная навигация" style={{ paddingBottom: "max(env(safe-area-inset-bottom), 0.875rem)" }}>
+        <div className="relative mx-auto grid max-w-md grid-cols-5 px-3 pt-2 pb-2">
           <span
             aria-hidden
-            className="nav-indicator pointer-events-none absolute top-2 bottom-2 left-1.5 rounded-[12px] border border-primary/40 bg-primary-soft"
-            style={{ width: "calc((100% - 0.75rem) / 5)", transform: `translateX(${Math.max(bottomIndex, 0) * 100}%)`, opacity: bottomIndex < 0 ? 0 : 1 }}
+            className="nav-indicator pointer-events-none absolute top-2 bottom-2 rounded-[12px] border border-primary/40 bg-primary-soft"
+            style={{ left: "calc(0.75rem + 2px)", width: "calc((100% - 1.5rem) / 5 - 4px)", transform: `translateX(calc(${Math.max(bottomIndex, 0)} * (100% + 4px)))`, opacity: bottomIndex < 0 ? 0 : 1 }}
           />
           {BOTTOM.map((n) => {
             const active = isActive(path, n.href);
