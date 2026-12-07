@@ -8,9 +8,9 @@ export const buttonVariants = cva(
   {
     variants: {
       variant: {
-        default: "bg-primary text-primary-foreground hover:bg-primary/90",
+        default: "btn-primary bg-primary text-primary-foreground hover:bg-primary/90 sm:hover:-translate-y-0.5",
         secondary: "bg-muted text-foreground hover:bg-border",
-        outline: "border border-input bg-card hover:bg-muted",
+        outline: "border-solid [border-width:calc(var(--bw)*2)] border-primary/40 bg-card text-brand hover:border-primary hover:bg-primary-soft sm:hover:-translate-y-0.5",
         ghost: "hover:bg-muted",
         soft: "bg-primary-soft text-brand hover:bg-primary-soft/70",
         danger: "bg-danger-soft text-danger hover:bg-danger-soft/70",
@@ -24,6 +24,7 @@ export const buttonVariants = cva(
         "icon-sm": "size-9 rounded-lg sm:size-8",
       },
     },
+    compoundVariants: [{ variant: "default", size: "lg", className: "btn-shine" }],
     defaultVariants: { variant: "default", size: "default" },
   },
 );

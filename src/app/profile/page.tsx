@@ -18,6 +18,7 @@ import { NotificationsCard } from "@/components/profile/notifications-card";
 import { Card } from "@/components/ui/card-section";
 import { Badge, Input, Label, Segmented } from "@/components/ui/primitives";
 import { INITIAL_SETTINGS } from "@/domain/defaults";
+import { DEFAULT_APPEARANCE } from "@/lib/appearance";
 import type { CatalogIndex } from "@/domain/pricing";
 import { ALLERGEN_LABELS, DIET_LABELS, MODE_LABELS } from "@/lib/labels";
 import { EMPTY_SHOPPING, useApp } from "@/store/app-store";
@@ -72,6 +73,7 @@ function AccountCard() {
             customStores: [],
             customPrices: [],
             customRecipes: [],
+            appearance: DEFAULT_APPEARANCE,
             localHistory: [],
             dirtyAt: 0,
           });

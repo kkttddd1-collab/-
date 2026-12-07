@@ -25,7 +25,7 @@ export function BudgetSummary({ plan, view }: { plan: MenuPlan; view: BasketView
         </div>
       </div>
       <div className="mt-3 h-1 overflow-hidden rounded-full bg-muted" role="progressbar" aria-valuenow={Math.round(pct)} aria-valuemin={0} aria-valuemax={100} aria-label="Использование бюджета">
-        <div className={cn("h-full rounded-full transition-[width]", over ? "bg-danger" : "bg-primary")} style={{ width: `${pct}%` }} />
+        <div className={cn("bar-fill h-full rounded-full transition-[width]", over ? "bg-danger" : "bg-primary")} style={{ width: `${pct}%` }} />
       </div>
       <div className={cn("mt-3 flex items-center gap-1.5 text-sm", over ? "text-danger" : "text-success")}>
         {over ? <AlertTriangle className="size-4" /> : <CheckCircle2 className="size-4" />}

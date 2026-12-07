@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowLeft, CalendarPlus, Pencil, Trash2 } from "lucide-react";
+import { ArrowLeft, CalendarPlus, Pencil, Share2, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import * as React from "react";
@@ -12,6 +12,9 @@ import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { EmptyState, Label, Segmented, Select } from "@/components/ui/primitives";
 import { checkRecipe, isAllergenic, reasonText } from "@/domain/filters";
 import { addEntry } from "@/domain/plan-ops";
+import { recipeShareText } from "@/domain/share-text";
+import { formatQty } from "@/domain/units";
+import { shareText } from "@/lib/share";
 import type { CatalogIndex } from "@/domain/pricing";
 import { familyServings } from "@/domain/scaling";
 import type { MealType, Recipe } from "@/domain/types";
@@ -113,6 +116,24 @@ function RecipePageView({ index, id }: { index: CatalogIndex; id: string }) {
               </Button>
             </>
           )}
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() =>
+              shareText(
+                recipe.name,
+                recipeShareText(
+                  recipe,
+                  recipe.ingredients.map((i) => {
+                    const p = index.products.get(i.productId);
+                    return p ? `${p.name} ${formatQty(i.amount, p.unit)}` : "";
+                  }).filter(Boolean),
+                ),
+              )
+            }
+          >
+            <Share2 /> Поделиться
+          </Button>
           <AddToMenu recipe={recipe} index={index} />
         </div>
       </div>

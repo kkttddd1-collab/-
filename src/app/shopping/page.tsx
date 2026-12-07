@@ -1,12 +1,14 @@
 "use client";
 
-import { Archive, ChefHat, FileSpreadsheet, ListChecks, Printer, Lightbulb, Pencil, Plus, RotateCcw, SlidersHorizontal, Trash2, Undo2 } from "lucide-react";
+import { Archive, CheckCheck, ChefHat, FileSpreadsheet, ListChecks, Printer, Share2, Lightbulb, Pencil, Plus, RotateCcw, SlidersHorizontal, Trash2, Undo2 } from "lucide-react";
 import Link from "next/link";
 import * as React from "react";
 import { toast } from "sonner";
 import { StoreDot, WithCatalog } from "@/components/common";
 import { PageHeader } from "@/components/layout/app-shell";
+import { shoppingShareText } from "@/domain/share-text";
 import { buildExportData } from "@/lib/export-data";
+import { shareText } from "@/lib/share";
 import { downloadExcel } from "@/lib/export-excel";
 import { BudgetSummary } from "@/components/menu/budget-summary";
 import { ItemDialog } from "@/components/shopping/item-dialog";
@@ -59,6 +61,21 @@ function ShoppingView({ index, plan }: { index: CatalogIndex; plan: MenuPlan }) 
     }
     setShopping((s) => ({ ...s, checked: { ...s.checked, [id]: nowChecked }, checkedAt: { ...s.checkedAt, [id]: Date.now() }, leftoverAdded: added }));
   };
+  /** Отмечает все позиции отдела купленными одним действием (остатки от фасовки записываются, как при обычной отметке). */
+  const markAll = (rows: { productId: string }[]) =>
+    setShopping((s) => {
+      const checked = { ...s.checked };
+      const checkedAt = { ...s.checkedAt };
+      const added = { ...(s.leftoverAdded ?? {}) };
+      for (const { productId: id } of rows) {
+        if (checked[id]) continue;
+        checked[id] = true;
+        checkedAt[id] = Date.now();
+        const item = view.items.find((i) => i.productId === id);
+        if (item && item.leftover > 0 && !added[id]) added[id] = item.leftover;
+      }
+      return { ...s, checked, checkedAt, leftoverAdded: added };
+    });
   const removeItem = (pid: string) => {
     setShopping((s) => ({ ...s, overrides: { ...s.overrides, [pid]: { ...s.overrides[pid], removed: true } } }));
     toast(`«${index.products.get(pid)?.name}» удалён из списка`, {
@@ -165,6 +182,27 @@ function ShoppingView({ index, plan }: { index: CatalogIndex; plan: MenuPlan }) 
             <Button
               variant="outline"
               onClick={() =>
+                shareText(
+                  "Список покупок",
+                  shoppingShareText(
+                    SHOP_CATEGORY_ORDER.filter((c) => groups.has(c)).map((c) => ({
+                      title: SHOP_CATEGORY_LABELS[c],
+                      rows: groups.get(c)!.map((r) =>
+                        r.kind === "manual"
+                          ? { name: r.item.name, qty: r.item.quantity }
+                          : { name: index.products.get(r.item.productId)?.name ?? "продукт", qty: formatQty(r.item.toBuy, index.products.get(r.item.productId)?.unit ?? "pcs") },
+                      ),
+                    })),
+                    view.totals.grandTotal - view.totals.boughtCost,
+                  ),
+                )
+              }
+            >
+              <Share2 /> Поделиться
+            </Button>
+            <Button
+              variant="outline"
+              onClick={() =>
                 downloadExcel(buildExportData(index, plan, pantry, shopping), "Цены ориентировочные (демонстрационные или введённые вручную)").catch(() => toast.error("Не удалось создать Excel"))
               }
             >
@@ -193,7 +231,16 @@ function ShoppingView({ index, plan }: { index: CatalogIndex; plan: MenuPlan }) 
               <section key={cat} className="overflow-hidden rounded-2xl border bg-card">
                 <h2 className="flex items-center justify-between bg-muted/60 px-4 py-2.5 text-sm font-medium">
                   {SHOP_CATEGORY_LABELS[cat]}
-                  <span className="font-medium text-muted-foreground tabular">{formatMoney(sum)}</span>
+                  <span className="flex items-center gap-3">
+                    <button
+                      type="button"
+                      onClick={() => markAll(rows.map((r) => ({ productId: r.kind === "item" ? r.item.productId : r.item.id })))}
+                      className="inline-flex cursor-pointer items-center gap-1 rounded-lg px-1.5 py-1 text-xs font-medium text-brand hover:bg-primary-soft"
+                    >
+                      <CheckCheck className="size-3.5" /> Отметить всё
+                    </button>
+                    <span className="font-medium text-muted-foreground tabular">{formatMoney(sum)}</span>
+                  </span>
                 </h2>
                 <ul className="divide-y">{rows.map(renderRow)}</ul>
               </section>

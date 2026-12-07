@@ -77,7 +77,7 @@ function Today({ index }: { index: CatalogIndex }) {
           </div>
           <div className="overflow-hidden rounded-2xl bg-primary-soft sm:grid sm:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] sm:items-center">
             <Link href={`/recipes/${fr.id}`} aria-label={fr.name} className="block">
-              <RecipeImage recipe={fr} className="mx-auto aspect-[4/3] w-full max-w-sm" />
+              <RecipeImage recipe={fr} className="breathe mx-auto aspect-[4/3] w-full max-w-sm" />
             </Link>
             <div className="px-5 pb-5 text-center sm:py-6 sm:text-left">
               <Link href={`/recipes/${fr.id}`} className="font-display text-[26px] leading-8 sm:text-3xl sm:leading-9">
@@ -92,7 +92,7 @@ function Today({ index }: { index: CatalogIndex }) {
                     <SlidersHorizontal /> Составить новое меню
                   </Link>
                 </Button>
-                <Button size="lg" variant="secondary" asChild>
+                <Button size="lg" variant="outline" asChild>
                   <Link href="/menu">
                     Моё меню <ArrowRight />
                   </Link>
@@ -143,7 +143,7 @@ function Today({ index }: { index: CatalogIndex }) {
             куплено {bought} из {total}
           </div>
           <div className="mt-3 h-1 overflow-hidden rounded-full bg-muted">
-            <div className="h-full rounded-full bg-primary" style={{ width: `${total ? (bought / total) * 100 : 0}%` }} />
+            <div className="bar-fill h-full rounded-full bg-primary" style={{ width: `${total ? (bought / total) * 100 : 0}%` }} />
           </div>
           <ul className="mt-4 space-y-2 text-sm">
             {Object.entries(view.totals.byStore).map(([sid, v]) => {
@@ -192,7 +192,7 @@ export default function HomePage() {
         <h2 className="font-display mb-3 text-xl">Что ещё можно</h2>
         <div className="grid grid-cols-2 gap-3 lg:grid-cols-5">
           {ACTIONS.map((a) => (
-            <Link key={a.href} href={a.href} className="group rounded-2xl border bg-card p-4 transition-colors last:col-span-2 hover:bg-muted/50 lg:last:col-span-1">
+            <Link key={a.href} href={a.href} className="group rounded-2xl border bg-card p-4 transition-[transform,box-shadow,background-color] duration-200 last:col-span-2 hover:bg-muted/50 sm:hover:-translate-y-0.5 lg:last:col-span-1">
               <a.icon className="size-5 text-muted-foreground" strokeWidth={1.5} />
               <div className="mt-3 text-sm font-medium">{a.title}</div>
               <div className="mt-1 text-xs text-muted-foreground">{a.text}</div>

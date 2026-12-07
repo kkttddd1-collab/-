@@ -1,11 +1,13 @@
 "use client";
 
-import { AlertTriangle, CalendarDays, ListChecks, Plus, RefreshCw, SlidersHorizontal, Trash2 } from "lucide-react";
+import { AlertTriangle, CalendarDays, ListChecks, Plus, RefreshCw, SlidersHorizontal, Trash2, Share2 } from "lucide-react";
 import Link from "next/link";
 import * as React from "react";
 import { toast } from "sonner";
 import { WithCatalog } from "@/components/common";
 import { PageHeader } from "@/components/layout/app-shell";
+import { menuShareText } from "@/domain/share-text";
+import { shareText } from "@/lib/share";
 import { AddDishDialog } from "@/components/menu/add-dish-dialog";
 import { BudgetSummary } from "@/components/menu/budget-summary";
 import { DishCard, dayTitle } from "@/components/menu/dish-card";
@@ -105,6 +107,9 @@ function MenuView({ index, plan }: { index: CatalogIndex; plan: MenuPlan }) {
             >
               <Trash2 /> Удалить
             </Button>
+            <Button variant="outline" onClick={() => shareText("Меню", menuShareText(plan, (id) => index.recipes.get(id)?.name))}>
+              <Share2 /> Поделиться
+            </Button>
             <Button variant="outline" asChild>
               <Link href="/planner">
                 <SlidersHorizontal /> Новое меню
@@ -200,7 +205,7 @@ function MenuView({ index, plan }: { index: CatalogIndex; plan: MenuPlan }) {
                     </span>
                   </div>
                   <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-muted">
-                    <div className={`h-full rounded-full ${off ? "bg-accent" : "bg-primary"}`} style={{ width: `${pct}%` }} />
+                    <div className={`bar-fill h-full rounded-full ${off ? "bg-accent" : "bg-primary"}`} style={{ width: `${pct}%` }} />
                   </div>
                 </div>
               );

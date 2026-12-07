@@ -3,6 +3,7 @@ import type { Prisma } from "@prisma/client";
 import { INITIAL_SETTINGS } from "@/domain/defaults";
 import type { CookMethod, Equipment, MealType, PlannerSettings } from "@/domain/types";
 import { z } from "zod";
+import { parseAppearance } from "@/lib/appearance";
 import { buyItemSchema, logoSchema, storedSettingsSchema, type UserData } from "@/lib/schemas";
 import { PANTRY_GROUPS } from "@/lib/labels";
 import { prisma } from "./db";
@@ -48,8 +49,10 @@ export async function loadUserData(userId: string): Promise<UserData> {
   const storeIdMap = (id: string) => (id.includes("__") ? unns(id) : id);
   settings.storeIds = settings.storeIds.map(storeIdMap);
 
+  const rawAppearance = (profile?.settings as { appearance?: unknown } | null)?.appearance;
   return {
     settings,
+    appearance: rawAppearance ? parseAppearance(rawAppearance) : undefined,
     family: family.map((f) => ({ id: f.id, name: f.name, isChild: f.isChild, portion: f.portion })),
     pantry: [
       ...pantry.map((p) => ({ productId: p.productId, amount: p.amount, expiresAt: p.expiresAt?.toISOString().slice(0, 10) })),
@@ -100,7 +103,8 @@ export async function saveUserData(userId: string, data: UserData): Promise<void
   const recipeRef = (id: string) => (customRecipeIds.has(id) ? ns(userId, id) : systemRecipeIds.has(id) ? id : null);
 
   const { preferences, ...rest } = data.settings;
-  const settingsJson = { ...rest, preferences: {} } as unknown as Prisma.InputJsonValue;
+  // Оформление лежит в том же JSON профиля, отдельно от настроек меню (миграция БД не нужна).
+  const settingsJson = { ...rest, preferences: {}, ...(data.appearance ? { appearance: data.appearance } : {}) } as unknown as Prisma.InputJsonValue;
 
   await prisma.$transaction(async (tx) => {
     const buyJson = data.buyList as unknown as Prisma.InputJsonValue;

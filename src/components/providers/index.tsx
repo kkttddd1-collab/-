@@ -3,6 +3,7 @@
 import { SessionProvider } from "next-auth/react";
 import { Toaster } from "sonner";
 import { Tour } from "@/components/onboarding/tour";
+import { AppearanceApplier } from "./appearance-applier";
 import { CatalogProvider } from "./catalog-provider";
 import { LeftoverSync } from "./leftover-sync";
 import { SwRegister } from "./sw-register";
@@ -17,6 +18,7 @@ export function Providers({ children }: { children: React.ReactNode }) {
           {children}
           <HistorySaver />
           <HouseholdSync />
+          <AppearanceApplier />
           <Tour />
           <SwRegister />
           <LeftoverSync />

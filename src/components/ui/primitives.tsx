@@ -158,7 +158,7 @@ export function Segmented<T extends string | number | null>({
             onClick={() => onChange(o.value)}
             className={cn(
               "flex-1 whitespace-nowrap rounded-lg px-3 py-2.5 text-sm font-medium sm:py-1.5 transition-colors cursor-pointer",
-              active ? "bg-card text-foreground" : "text-muted-foreground hover:text-foreground",
+              active ? "bg-card text-brand ring-1 ring-primary/40" : "text-muted-foreground hover:text-foreground",
             )}
           >
             {o.label}
@@ -249,7 +249,7 @@ export function Checkbox({ checked, onChange, label, className }: { checked: boo
       aria-label={label}
       onClick={() => onChange(!checked)}
       className={cn(
-        "grid size-6 shrink-0 place-items-center rounded-lg border-2 transition-colors cursor-pointer",
+        "check-pop grid size-6 shrink-0 place-items-center rounded-lg border-2 transition-colors cursor-pointer",
         checked ? "border-primary bg-primary text-primary-foreground" : "border-input bg-card hover:border-primary",
         className,
       )}

@@ -14,6 +14,7 @@ import type {
   Store,
   StorePrice,
 } from "@/domain/types";
+import { type Appearance, DEFAULT_APPEARANCE, parseAppearance } from "@/lib/appearance";
 import type { UserData } from "@/lib/schemas";
 import {
   addManualToBuyList,
@@ -107,9 +108,12 @@ interface AppState {
   customRecipes: Recipe[];
   /** История меню для гостей (у авторизованных — на сервере). */
   localHistory: HistoryEntry[];
+  /** Оформление сайта: цвет, фон, рамки и тени. */
+  appearance: Appearance;
   /** Изменения пользовательских данных, ещё не отправленные на сервер. */
   dirtyAt: number;
 
+  setAppearance: (patch: Partial<Appearance> | null) => void;
   setSettings: (patch: Partial<PlannerSettings>) => void;
   resetSettings: () => void;
   setPlan: (plan: MenuPlan | null, opts?: { keepShopping?: boolean }) => void;
@@ -198,11 +202,14 @@ export const useApp = create<AppState>()(
       customPrices: [],
       customRecipes: [],
       localHistory: [],
+      appearance: DEFAULT_APPEARANCE,
       dirtyAt: 0,
       household: null,
       pantryDeleted: {},
       setHousehold: (household) => set({ household }),
 
+      setAppearance: (patch) =>
+        set((s) => ({ appearance: patch ? parseAppearance({ ...s.appearance, ...patch }) : DEFAULT_APPEARANCE, ...touch() })),
       setSettings: (patch) =>
         set((s) => ({ settings: { ...s.settings, ...patch }, ...touch() })),
       resetSettings: () => set({ settings: INITIAL_SETTINGS, ...touch() }),
@@ -404,6 +411,7 @@ export const useApp = create<AppState>()(
           pantry: s.pantry,
           buyList: s.buyList,
           storeLogos: s.storeLogos,
+          appearance: s.appearance,
           favorites: s.favorites,
           customStores: s.customStores.map((x) => ({
             ...x,
@@ -427,6 +435,7 @@ export const useApp = create<AppState>()(
           pantry: get().household ? get().pantry : d.pantry,
           buyList: d.buyList ?? [],
           storeLogos: d.storeLogos ?? {},
+          appearance: d.appearance ?? DEFAULT_APPEARANCE,
           favorites: d.favorites,
           customStores: d.customStores,
           customPrices: d.customPrices,

@@ -7,7 +7,7 @@ import { cn } from "@/lib/utils";
 type Theme = "light" | "dark";
 
 /** Скрипт до гидратации — без «вспышки» светлой темы. */
-export const themeScript = `(function(){try{var t=localStorage.getItem('theme');if(!t){t=window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'}if(t==='dark')document.documentElement.classList.add('dark')}catch(e){}})()`;
+export const themeScript = `(function(){try{var t=localStorage.getItem('theme');if(!t){t=window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'}if(t==='dark')document.documentElement.classList.add('dark');var a=localStorage.getItem('appearance-vars');if(a){var v=JSON.parse(a);for(var k in v)if(/^--[a-z]+$/.test(k)&&/^[-0-9a-z.%]+$/.test(String(v[k])))document.documentElement.style.setProperty(k,String(v[k]))}}catch(e){}})()`;
 
 export function useTheme() {
   const [theme, setTheme] = React.useState<Theme>("light");

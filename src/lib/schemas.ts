@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { appearanceSchema } from "@/lib/appearance";
 import { PANTRY_GROUPS } from "@/lib/labels";
 
 export const ALLERGENS = ["milk", "gluten", "eggs", "nuts", "peanuts", "fish", "shellfish", "soy", "sesame", "celery", "mustard"] as const;
@@ -140,6 +141,7 @@ export const userDataSchema = z.object({
   customRecipes: z.array(recipeSchema).max(200),
   buyList: z.array(buyItemSchema).max(300).default([]),
   storeLogos: z.record(z.string().max(120), logoSchema).default({}),
+  appearance: appearanceSchema.optional(),
 });
 
 export type UserData = z.infer<typeof userDataSchema>;

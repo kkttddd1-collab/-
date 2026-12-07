@@ -1,10 +1,11 @@
 "use client";
 
-import { CalendarDays, Home, ListChecks, Refrigerator, SlidersHorizontal, User } from "lucide-react";
+import { CalendarDays, Home, ListChecks, Refrigerator, ShoppingBasket, SlidersHorizontal, User } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useSession } from "next-auth/react";
 import * as React from "react";
+import { AppearanceButton } from "@/components/appearance-editor";
 import { ThemeToggle } from "@/components/providers/theme";
 import { SupportButton } from "@/components/support-dialog";
 import { useSyncStatus } from "@/components/providers/sync-provider";
@@ -42,9 +43,11 @@ function isActive(path: string, href: string) {
   return href === "/" ? path === "/" : path === href || path.startsWith(href + "/");
 }
 
+/** Название сайта: ведёт на главную. Без рамки, чтобы не выглядеть кнопкой с другим действием. */
 function Logo() {
   return (
-    <Link href="/" className="font-display inline-flex h-8 items-center rounded-lg border border-foreground/15 px-2.5 text-lg leading-none transition-colors hover:bg-muted">
+    <Link href="/" aria-label="Корзина: на главную" className="font-display press inline-flex h-9 items-center gap-2 rounded-lg text-xl leading-none transition-colors hover:text-brand">
+      <ShoppingBasket className="size-5 text-brand" strokeWidth={1.75} />
       Корзина
     </Link>
   );
@@ -123,6 +126,7 @@ function QuickLinks({ path, className }: { path: string; className?: string }) {
 export function AppShell({ children }: { children: React.ReactNode }) {
   const path = usePathname();
   const profileActive = isActive(path, "/profile");
+  const bottomIndex = BOTTOM.findIndex((n) => isActive(path, n.href));
 
   return (
     <div className="min-h-dvh lg:flex">
@@ -159,6 +163,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           <QuickLinks path={path} />
           <div className="flex items-center gap-1">
             <SupportButton />
+            <AppearanceButton className="px-2" />
             <ThemeToggle className="px-2" />
             <Avatar active={profileActive} withName />
           </div>
@@ -170,6 +175,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <Logo />
             <div className="flex items-center gap-0.5">
               <SupportButton />
+              <AppearanceButton className="px-2" />
               <ThemeToggle className="px-2" />
               <Avatar active={profileActive} />
             </div>
@@ -181,7 +187,12 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
       {/* Нижняя панель (телефон и планшет) */}
       <nav className="fixed inset-x-0 bottom-0 z-40 border-t bg-background print:hidden lg:hidden" aria-label="Основная навигация" style={{ paddingBottom: "env(safe-area-inset-bottom)" }}>
-        <div className="mx-auto grid max-w-md grid-cols-5 px-1.5 pt-2 pb-2">
+        <div className="relative mx-auto grid max-w-md grid-cols-5 px-1.5 pt-2 pb-2">
+          <span
+            aria-hidden
+            className="nav-indicator pointer-events-none absolute top-2 bottom-2 left-1.5 rounded-[12px] border border-primary/40 bg-primary-soft"
+            style={{ width: "calc((100% - 0.75rem) / 5)", transform: `translateX(${Math.max(bottomIndex, 0) * 100}%)`, opacity: bottomIndex < 0 ? 0 : 1 }}
+          />
           {BOTTOM.map((n) => {
             const active = isActive(path, n.href);
             return (
@@ -189,9 +200,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 key={n.href}
                 href={n.href}
                 aria-current={active ? "page" : undefined}
-                className={cn("press grid min-w-0 justify-items-center gap-1 rounded-[10px] px-0 py-2 text-[10px] leading-3", active ? "bg-muted text-foreground" : "text-muted-foreground")}
+                className={cn("press relative grid min-w-0 justify-items-center gap-1 rounded-[10px] px-0 py-2 text-[10px] leading-3", active ? "text-brand" : "text-muted-foreground")}
               >
-                <n.icon className="size-5" strokeWidth={1.5} />
+                <n.icon className="nav-icon size-5" strokeWidth={1.5} />
                 <span className="max-w-full truncate">{n.label}</span>
               </Link>
             );

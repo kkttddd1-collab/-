@@ -3,21 +3,36 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {
-  /* Нейтральные ступени с тёплым оттенком: фон, поверхности, линии, три роли текста */
-  --background: #f5f5f2;
-  --foreground: #181816;
+  /* Настройки оформления: меняются в окне «Оформление» (src/lib/appearance.ts). Здесь значения по умолчанию. */
+  --h: 342; /* оттенок акцента */
+  --l: 36%; /* яркость акцента */
+  --bh: 342; /* оттенок фона */
+  --bs: 38%; /* насыщенность фона */
+  --bl: 95.5%; /* яркость фона (светлая тема) */
+  --bld: 8.5%; /* яркость фона (тёмная тема) */
+  --bw: 1px; /* толщина рамок */
+  --bacc: 0%; /* доля акцентного цвета в рамках */
+  --sd: 0.6; /* сила тени карточек */
+  --sb: 0.6; /* свечение главной кнопки */
+  --rp: 4px; /* кольцо вокруг главной кнопки */
+  --r: 18px; /* скругление карточек */
+  --rb: 12px; /* скругление кнопок и полей */
+
+  /* Тёплый розово-винный фон, белые карточки, три роли текста */
+  --background: hsl(var(--bh) var(--bs) var(--bl));
+  --foreground: hsl(var(--bh) 30% 10%);
   --card: #ffffff;
-  --card-foreground: #181816;
-  --muted: #ecece7;
-  --muted-foreground: #64635b;
-  --border: #e3e3dd;
-  --input: #d6d6ce;
-  /* Один акцент — свекольный: заливка (белый текст ≥ 4.5:1) и текст/значки */
-  --primary: #a3234b;
+  --card-foreground: hsl(var(--bh) 30% 10%);
+  --muted: hsl(var(--bh) calc(var(--bs) * 0.8) calc(var(--bl) - 3.5%));
+  --muted-foreground: hsl(var(--bh) 10% 38%);
+  --border: color-mix(in srgb, var(--primary) var(--bacc), hsl(var(--bh) calc(var(--bs) * 0.75) calc(var(--bl) - 7.5%)));
+  --input: hsl(var(--bh) calc(var(--bs) * 0.6) calc(var(--bl) - 13.5%));
+  /* Один акцент: заливка (белый текст ≥ 4.5:1) и текст/значки */
+  --primary: hsl(var(--h) 66% var(--l));
   --primary-foreground: #ffffff;
-  --brand: #a3234b;
-  --primary-soft: #f1e5e7;
-  --dish-bg: #f1e5e7;
+  --brand: hsl(var(--h) 66% var(--l));
+  --primary-soft: hsl(var(--h) 45% 92%);
+  --dish-bg: hsl(var(--h) 45% 92%);
   /* Вторичные смысловые цвета: только для статусов */
   --accent: #b5530d;
   --accent-soft: #f3e8da;
@@ -27,23 +42,23 @@
   --danger-soft: #f8e6e1;
   --warning: #8a5a0a;
   --warning-soft: #f6ecd6;
-  --ring: #a3234b55;
+  --ring: hsl(var(--h) 66% var(--l) / 0.33);
+  --glow: hsl(var(--h) 66% 36% / 0.1);
+  --shadow-tint: hsl(var(--h) 60% 25% / calc(var(--sd) * 0.5));
 }
 
 .dark {
-  --background: #151513;
-  --foreground: #eeeeea;
-  --card: #1b1b19;
-  --card-foreground: #eeeeea;
-  --muted: #252522;
-  --muted-foreground: #9a998f;
-  --border: #2a2a27;
-  --input: #3a3a36;
-  --primary: #a3234b;
-  --primary-foreground: #ffffff;
-  --brand: #ee8aa5;
-  --primary-soft: #271f21;
-  --dish-bg: #271f21;
+  --background: hsl(var(--bh) calc(var(--bs) * 0.37) var(--bld));
+  --foreground: hsl(var(--bh) 20% 93%);
+  --card: hsl(var(--bh) calc(var(--bs) * 0.37) calc(var(--bld) + 3%));
+  --card-foreground: hsl(var(--bh) 20% 93%);
+  --muted: hsl(var(--bh) calc(var(--bs) * 0.37) calc(var(--bld) + 5.5%));
+  --muted-foreground: hsl(var(--bh) 8% 64%);
+  --border: color-mix(in srgb, var(--primary) var(--bacc), hsl(var(--bh) calc(var(--bs) * 0.37) calc(var(--bld) + 10.5%)));
+  --input: hsl(var(--bh) calc(var(--bs) * 0.32) calc(var(--bld) + 17.5%));
+  --brand: hsl(var(--h) 80% 74%);
+  --primary-soft: hsl(var(--h) 20% 15%);
+  --dish-bg: hsl(var(--h) 20% 15%);
   --accent: #f0a15a;
   --accent-soft: #28231b;
   --success: #4cc38a;
@@ -52,7 +67,9 @@
   --danger-soft: #2e1f1b;
   --warning: #e0a948;
   --warning-soft: #2a2417;
-  --ring: #ee8aa566;
+  --ring: hsl(var(--h) 80% 74% / 0.4);
+  --glow: hsl(var(--h) 80% 74% / 0.1);
+  --shadow-tint: rgba(0, 0, 0, calc(var(--sd) * 0.9));
 }
 
 @theme inline {
@@ -79,6 +96,8 @@
   --color-ring: var(--ring);
   --font-sans: var(--font-onest), ui-sans-serif, system-ui, sans-serif;
   --font-serif: var(--font-literata), Georgia, ui-serif, serif;
+  --radius-xl: var(--rb);
+  --radius-2xl: var(--r);
 }
 
 html {
@@ -86,7 +105,8 @@ html {
 }
 
 body {
-  background: var(--background);
+  background: radial-gradient(120% 420px at 50% 0%, var(--glow), transparent 70%) no-repeat, var(--background);
+  background-color: var(--background);
   color: var(--foreground);
   font-family: var(--font-sans);
   font-feature-settings: "tnum" 0;
@@ -316,4 +336,142 @@ body {
 
 .rise-in-slide {
   animation: rise-in 0.38s var(--ease-out);
+}
+
+/* ───────── Оформление: рамки, тени, кольцо главной кнопки ───────── */
+/* Толщина рамок настраивается пользователем. */
+.border {
+  border-width: var(--bw);
+}
+/* Карточки (скруглённые блоки с рамкой на белом): мягкая тень нужной силы. */
+.border.bg-card.rounded-2xl {
+  box-shadow:
+    0 1px 0 hsl(var(--h) 40% 30% / calc(var(--sd) * 0.08)),
+    0 10px 22px -16px var(--shadow-tint);
+}
+/* Главная кнопка: рамка-кольцо с зазором и свечение. Кольцо фокуса с клавиатуры остаётся от Tailwind. */
+.btn-primary {
+  outline: calc(var(--rp) * 0.5) solid color-mix(in srgb, var(--primary) 38%, transparent);
+  outline-offset: calc(var(--rp) * 0.5);
+}
+.btn-primary:not(:focus-visible) {
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 0.22),
+    0 8px 16px -8px color-mix(in srgb, var(--primary) calc(var(--sb) * 100%), transparent);
+}
+.btn-primary:focus-visible {
+  outline-color: transparent;
+}
+/* Блик по крупной кнопке. */
+.btn-shine {
+  position: relative;
+  overflow: hidden;
+}
+.btn-shine::after {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  left: -60%;
+  width: 38%;
+  background: linear-gradient(100deg, transparent, rgb(255 255 255 / 0.35), transparent);
+  transform: skewX(-18deg);
+  animation: shine 5.5s ease-in-out infinite;
+  pointer-events: none;
+}
+@keyframes shine {
+  0%,
+  70% {
+    left: -60%;
+  }
+  100% {
+    left: 130%;
+  }
+}
+
+/* Полоса прогресса заполняется при появлении. */
+.bar-fill {
+  transform-origin: left center;
+  animation: bar-grow 0.9s var(--ease-out) 0.2s backwards;
+}
+@keyframes bar-grow {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+/* Галочка в списке покупок: «поп». */
+.check-pop[data-state="checked"],
+.check-pop[aria-checked="true"] {
+  animation: check-pop 0.38s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+@keyframes check-pop {
+  0% {
+    transform: scale(0.7);
+  }
+  60% {
+    transform: scale(1.18);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+/* Нижняя панель: индикатор переезжает к выбранному разделу, значок подпрыгивает. */
+.nav-indicator {
+  transition:
+    transform 0.38s cubic-bezier(0.34, 1.4, 0.64, 1),
+    opacity 0.2s;
+}
+a[aria-current="page"] .nav-icon {
+  animation: icon-bump 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+@keyframes icon-bump {
+  40% {
+    transform: translateY(-4px) scale(1.12);
+  }
+}
+
+/* Блюдо на главной мягко «дышит». */
+.breathe {
+  animation: breathe 5s ease-in-out infinite;
+}
+@keyframes breathe {
+  50% {
+    transform: scale(1.035);
+  }
+}
+
+/* Плавная смена цвета при выборе в редакторе оформления. */
+.recolor,
+.recolor * {
+  transition:
+    background-color 0.4s,
+    border-color 0.4s,
+    color 0.4s,
+    box-shadow 0.4s,
+    outline-color 0.4s !important;
+}
+
+/* Ползунок оттенка в окне «Оформление». */
+.hue-range {
+  -webkit-appearance: none;
+  appearance: none;
+}
+.hue-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: #fff;
+  border: 4px solid var(--primary);
+  box-shadow: 0 2px 6px rgb(0 0 0 / 0.35);
+  cursor: grab;
+}
+.hue-range::-moz-range-thumb {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #fff;
+  border: 4px solid var(--primary);
+  cursor: grab;
 }
