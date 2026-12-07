@@ -3,6 +3,7 @@ import NextAuth from "next-auth";
 import Credentials from "next-auth/providers/credentials";
 import { credentialsSchema } from "@/lib/schemas";
 import { prisma } from "@/server/db";
+import { isAdminEmail } from "@/server/stats";
 import { clientIp, rateLimit } from "@/server/rate-limit";
 
 /** Хэш-пустышка: чтобы вход с несуществующим email занимал столько же времени, сколько и с существующим. */
@@ -37,6 +38,8 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
     },
     session({ session, token }) {
       if (token.uid && session.user) session.user.id = token.uid as string;
+      // Только флаг для показа кнопки «Админ»; сами страницы проверяют доступ на сервере.
+      if (session.user) session.user.isAdmin = isAdminEmail(session.user.email);
       return session;
     },
   },

@@ -1,6 +1,6 @@
 "use client";
 
-import { Bell, GraduationCap, Coins, Heart, History, LogIn, LogOut, Refrigerator, ShieldAlert, UserRound, Users } from "lucide-react";
+import { Bell, GraduationCap, Coins, Heart, History, LogIn, LogOut, Refrigerator, ShieldAlert, ShieldCheck, UserRound, Users } from "lucide-react";
 import Link from "next/link";
 import { signOut, useSession } from "next-auth/react";
 import * as React from "react";
@@ -45,6 +45,7 @@ function AccountCard() {
       </div>
     );
   return (
+    <>
     <div className="flex items-center gap-3 rounded-2xl border bg-card p-4">
       <span className="grid size-11 place-items-center rounded-full bg-primary-soft text-brand">
         <UserRound className="size-5" />
@@ -80,6 +81,14 @@ function AccountCard() {
         <LogOut /> Выйти
       </Button>
     </div>
+    {data.user?.isAdmin && (
+      <Button asChild className="w-full sm:w-auto">
+        <Link href="/admin">
+          <ShieldCheck /> Админ: статистика и сообщения
+        </Link>
+      </Button>
+    )}
+    </>
   );
 }
 
