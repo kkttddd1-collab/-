@@ -22,11 +22,15 @@ export function GuestNotice() {
   return (
     <div className="flex items-start gap-3 rounded-2xl bg-warning-soft p-3 text-sm text-warning" role="note">
       <p className="flex-1">
-        Меню и списки хранятся только в этом браузере и пропадут, если очистить его данные или сменить телефон.{" "}
+        Вы не вошли в аккаунт, поэтому меню и списки хранятся только в этом браузере и пропадут, если очистить его данные или сменить телефон.{" "}
         <Link href="/register" className="font-semibold underline">
           Создайте профиль
+        </Link>{" "}
+        или{" "}
+        <Link href="/login" className="font-semibold underline">
+          войдите
         </Link>
-        , чтобы сохранить их.
+        , чтобы сохранить их на сервере и открывать на других устройствах.
       </p>
       <button
         type="button"

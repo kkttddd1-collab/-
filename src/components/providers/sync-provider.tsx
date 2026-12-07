@@ -1,11 +1,13 @@
 "use client";
 
-import { useSession } from "next-auth/react";
+import { signOut, useSession } from "next-auth/react";
 import * as React from "react";
 import { toast } from "sonner";
 import { create } from "zustand";
 import { computeBasketView } from "@/lib/basket-view";
+import type { MenuPlan } from "@/domain/types";
 import type { UserData } from "@/lib/schemas";
+import type { ShoppingState } from "@/store/app-store";
 import { useApp } from "@/store/app-store";
 import { useCatalog } from "./catalog-provider";
 
@@ -18,6 +20,60 @@ export const useSyncStatus = create<{ status: SyncStatus; set: (s: SyncStatus) =
   historyVersion: 0,
   bumpHistory: () => set((s) => ({ historyVersion: s.historyVersion + 1 })),
 }));
+
+/** Выход нажали сами (а не сервер аннулировал вход): тогда сообщение «сессия завершена» не нужно. */
+let voluntarySignOut = false;
+
+/** Выход из аккаунта с очисткой личных данных на устройстве. */
+export async function signOutAndClear() {
+  voluntarySignOut = true;
+  try {
+    await signOut({ redirect: false });
+  } finally {
+    // Не оставляем личные данные в браузере после выхода.
+    useApp.getState().clearPersonal();
+  }
+}
+
+/** Сервер ответил, что входа нет. Нет связи или ошибка — это не «вышли», данные не трогаем. */
+async function sessionEnded(): Promise<boolean> {
+  try {
+    const r = await fetch("/api/auth/session", { cache: "no-store" });
+    if (!r.ok) return false;
+    const body = (await r.json()) as { user?: unknown } | null;
+    return !body?.user;
+  } catch {
+    return false;
+  }
+}
+
+/** Минимальный интервал между обновлениями с сервера при возвращении на вкладку. */
+const PULL_EVERY_MS = 30_000;
+
+function looksLikePlan(v: unknown): v is MenuPlan {
+  const p = v as MenuPlan;
+  return !!p && Array.isArray(p.days) && typeof p.settings === "object" && typeof p.id === "string";
+}
+
+/** На новом устройстве текущего меню нет — открываем последнее из истории профиля, чтобы человек видел «своё». */
+async function restoreLatestPlan(): Promise<void> {
+  if (useApp.getState().plan) return;
+  try {
+    const list = await fetch("/api/me/plans");
+    if (!list.ok) return;
+    const first = ((await list.json()) as { plans?: { id: string }[] }).plans?.[0];
+    if (!first) return;
+    const one = await fetch(`/api/me/plans/${encodeURIComponent(first.id)}`);
+    if (!one.ok) return;
+    const body = (await one.json()) as { plan?: unknown; shopping?: unknown };
+    // За время запросов человек мог составить меню сам — его не трогаем.
+    if (useApp.getState().plan || !looksLikePlan(body.plan)) return;
+    useApp.getState().loadFromHistory({ plan: body.plan, shopping: { ...(body.shopping as ShoppingState) } });
+    toast("Открыли ваше последнее меню из профиля");
+  } catch {
+    /* история необязательна: без неё сервис работает как раньше */
+  }
+}
 
 /**
  * Синхронизация с аккаунтом:
@@ -38,6 +94,16 @@ export function SyncProvider({ children }: { children: React.ReactNode }) {
     if (status === "unauthenticated") {
       setStatus("guest");
       setLoadedFor(null);
+      // На устройстве лежат данные аккаунта, а входа уже нет (срок вышел или пароль сменили на другом устройстве):
+      // стираем их, чтобы не остались у постороннего. Сначала убеждаемся, что это ответ сервера, а не обрыв связи.
+      if (useApp.getState().syncOwner && !voluntarySignOut) {
+        void sessionEnded().then((ended) => {
+          if (!ended || !useApp.getState().syncOwner) return;
+          useApp.getState().clearPersonal();
+          toast.info("Сессия завершена. Войдите в аккаунт снова — ваши данные сохранены в профиле.");
+        });
+      }
+      voluntarySignOut = false;
       return;
     }
     if (status !== "authenticated" || !userId || loadedFor === userId) return;
@@ -46,6 +112,9 @@ export function SyncProvider({ children }: { children: React.ReactNode }) {
       .then(async (r) => {
         if (!r.ok) throw new Error("load");
         const body = (await r.json()) as { data: UserData; isNew: boolean };
+        // На устройстве остались данные другого аккаунта — они не должны попасть в этот.
+        const owner = useApp.getState().syncOwner;
+        if (owner && owner !== userId) useApp.getState().clearPersonal();
         if (body.isNew) {
           const put = await fetch("/api/me", {
             method: "PUT",
@@ -64,7 +133,9 @@ export function SyncProvider({ children }: { children: React.ReactNode }) {
           useApp.setState({ localHistory: [] });
         } else {
           useApp.getState().applyUserData(body.data);
+          void restoreLatestPlan();
         }
+        useApp.getState().setSyncOwner(userId);
         setLoadedFor(userId);
         setStatus("synced");
       })
@@ -98,6 +169,32 @@ export function SyncProvider({ children }: { children: React.ReactNode }) {
     }, 1200);
     return () => clearTimeout(t);
   }, [dirtyAt, userId, loadedFor, setStatus]);
+
+  // Возвращаемся на вкладку (или открываем приложение на телефоне) — подтягиваем изменения, сделанные на другом устройстве.
+  // Несохранённые правки здесь не затираем: пока они не ушли на сервер, источник правды — это устройство.
+  React.useEffect(() => {
+    if (!userId || loadedFor !== userId) return;
+    let last = Date.now();
+    const pull = async () => {
+      if (document.visibilityState !== "visible" || Date.now() - last < PULL_EVERY_MS || useApp.getState().dirtyAt) return;
+      last = Date.now();
+      try {
+        const r = await fetch("/api/me", { cache: "no-store" });
+        if (!r.ok) return;
+        const body = (await r.json()) as { data: UserData; isNew: boolean };
+        if (body.isNew || useApp.getState().dirtyAt) return;
+        if (JSON.stringify(body.data) !== JSON.stringify(useApp.getState().userData())) useApp.getState().applyUserData(body.data);
+      } catch {
+        /* нет сети — попробуем в следующий раз */
+      }
+    };
+    document.addEventListener("visibilitychange", pull);
+    window.addEventListener("focus", pull);
+    return () => {
+      document.removeEventListener("visibilitychange", pull);
+      window.removeEventListener("focus", pull);
+    };
+  }, [userId, loadedFor]);
 
   return <>{children}</>;
 }

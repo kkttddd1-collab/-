@@ -152,6 +152,12 @@ interface AppState {
   /** Убрать текущее меню и список покупок. */
   clearPlan: () => void;
 
+  /** Чей аккаунт хранится на этом устройстве (null — гость). Нужен, чтобы данные одного человека не попали в аккаунт другого. */
+  syncOwner: string | null;
+  setSyncOwner: (id: string | null) => void;
+  /** Стереть с устройства личные данные (после выхода из аккаунта). Метка «tourDone» остаётся: обучение повторно не нужно. */
+  clearPersonal: () => void;
+
   /** Данные для синхронизации с сервером. */
   userData: () => UserData;
   applyUserData: (d: UserData) => void;
@@ -207,6 +213,27 @@ export const useApp = create<AppState>()(
       household: null,
       pantryDeleted: {},
       setHousehold: (household) => set({ household }),
+      syncOwner: null,
+      setSyncOwner: (syncOwner) => set({ syncOwner }),
+      clearPersonal: () =>
+        set({
+          syncOwner: null,
+          household: null,
+          settings: INITIAL_SETTINGS,
+          plan: null,
+          shopping: EMPTY_SHOPPING,
+          pantry: [],
+          buyList: [],
+          storeLogos: {},
+          favorites: [],
+          family: [],
+          customStores: [],
+          customPrices: [],
+          customRecipes: [],
+          appearance: DEFAULT_APPEARANCE,
+          localHistory: [],
+          dirtyAt: 0,
+        }),
 
       setAppearance: (patch) =>
         set((s) => ({ appearance: patch ? parseAppearance({ ...s.appearance, ...patch }) : DEFAULT_APPEARANCE, ...touch() })),

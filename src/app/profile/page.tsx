@@ -1,14 +1,16 @@
 "use client";
 
-import { Bell, BookOpen, GraduationCap, Coins, Heart, History, LogIn, LogOut, Refrigerator, ShieldAlert, ShieldCheck, UserRound, Users } from "lucide-react";
+import { Bell, BookOpen, GraduationCap, Coins, Heart, History, KeyRound, LogIn, LogOut, Refrigerator, ShieldAlert, ShieldCheck, UserRound, Users } from "lucide-react";
 import Link from "next/link";
-import { signOut, useSession } from "next-auth/react";
+import { useSession } from "next-auth/react";
 import * as React from "react";
 import { toast } from "sonner";
 import { RecipeImage, WithCatalog } from "@/components/common";
 import { CityCard } from "@/components/city-picker";
 import { PageHeader } from "@/components/layout/app-shell";
+import { ChangePasswordForm } from "@/components/password-forms";
 import { PantryEditor } from "@/components/pantry-editor";
+import { signOutAndClear } from "@/components/providers/sync-provider";
 import { PreferencesEditor } from "@/components/planner/preferences-editor";
 import { FamilyEditor } from "@/components/profile/family";
 import { MenuHistory } from "@/components/profile/history";
@@ -18,11 +20,9 @@ import { FamilyListCard } from "@/components/profile/family-list";
 import { NotificationsCard } from "@/components/profile/notifications-card";
 import { Card } from "@/components/ui/card-section";
 import { Badge, Input, Label, Segmented } from "@/components/ui/primitives";
-import { INITIAL_SETTINGS } from "@/domain/defaults";
-import { DEFAULT_APPEARANCE } from "@/lib/appearance";
 import type { CatalogIndex } from "@/domain/pricing";
 import { ALLERGEN_LABELS, DIET_LABELS, MODE_LABELS } from "@/lib/labels";
-import { EMPTY_SHOPPING, useApp } from "@/store/app-store";
+import { useApp } from "@/store/app-store";
 
 function AccountCard() {
   const { data, status } = useSession();
@@ -32,7 +32,7 @@ function AccountCard() {
       <div className="flex flex-col gap-3 rounded-2xl border bg-primary-soft p-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <div className="font-medium">Вы пользуетесь сервисом без аккаунта</div>
-          <p className="text-sm text-muted-foreground">Данные хранятся только в этом браузере. Войдите, чтобы сохранить их в профиле и открыть на других устройствах.</p>
+          <p className="text-sm text-muted-foreground">Меню, настройки и запасы сейчас сохраняются только на этом устройстве, на сервер они не уходят. Создайте аккаунт или войдите — тогда всё сохранится в профиле и откроется на любом телефоне и компьютере.</p>
         </div>
         <div className="flex gap-2">
           <Button asChild>
@@ -59,25 +59,7 @@ function AccountCard() {
       <Button
         variant="outline"
         onClick={async () => {
-          await signOut({ redirect: false });
-          // Не оставляем личные данные в браузере после выхода.
-          useApp.setState({
-            household: null,
-            settings: INITIAL_SETTINGS,
-            plan: null,
-            shopping: EMPTY_SHOPPING,
-            pantry: [],
-            buyList: [],
-            storeLogos: {},
-            favorites: [],
-            family: [],
-            customStores: [],
-            customPrices: [],
-            customRecipes: [],
-            appearance: DEFAULT_APPEARANCE,
-            localHistory: [],
-            dirtyAt: 0,
-          });
+          await signOutAndClear();
           toast("Вы вышли из аккаунта");
         }}
       >
@@ -92,6 +74,17 @@ function AccountCard() {
       </Button>
     )}
     </>
+  );
+}
+
+/** Смена пароля — только для вошедших в аккаунт. */
+function SecurityCard() {
+  const { data, status } = useSession();
+  if (status !== "authenticated" || !data.user?.email) return null;
+  return (
+    <Card icon={<KeyRound />} title="Пароль">
+      <ChangePasswordForm email={data.user.email} />
+    </Card>
   );
 }
 
@@ -198,6 +191,7 @@ function ProfileView({ index }: { index: CatalogIndex }) {
       <PageHeader title="Профиль" description="Настройки по умолчанию, семья, запасы, история меню и избранное." />
       <div className="space-y-4">
         <AccountCard />
+        <SecurityCard />
         <div className="flex flex-col gap-2 sm:flex-row">
           <Button asChild variant="outline" className="w-full sm:w-auto">
             <Link href="/help">

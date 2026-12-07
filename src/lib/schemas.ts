@@ -152,6 +152,14 @@ export const credentialsSchema = z.object({
   password: z.string().min(8, "Пароль — минимум 8 символов").max(200),
 });
 
+const newPassword = z.string().min(8, "Пароль — минимум 8 символов").max(200);
+
+export const forgotPasswordSchema = z.object({ email: credentialsSchema.shape.email });
+export const resetPasswordSchema = z.object({ token: z.string().min(20).max(100), password: newPassword });
+export const changePasswordSchema = z
+  .object({ currentPassword: z.string().min(1, "Введите текущий пароль").max(200), newPassword })
+  .refine((v) => v.currentPassword !== v.newPassword, { path: ["newPassword"], message: "Новый пароль должен отличаться от текущего" });
+
 export const registerSchema = credentialsSchema.extend({
   name: z.string().trim().max(80).optional(),
 });

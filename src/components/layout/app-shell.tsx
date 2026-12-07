@@ -103,7 +103,7 @@ function SyncBadge() {
   const status = useSyncStatus((s) => s.status);
   const { data } = useSession();
   const text = {
-    guest: "Данные хранятся на этом устройстве",
+    guest: "Без аккаунта: только на этом устройстве",
     loading: "Загружаем профиль…",
     synced: "Сохранено в профиле",
     saving: "Сохраняем…",

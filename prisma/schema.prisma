@@ -16,7 +16,10 @@ model User {
   name         String?
   passwordHash String
   createdAt    DateTime @default(now())
+  /// Когда пароль меняли в последний раз: вход, выполненный до этого момента, считается недействительным.
+  passwordChangedAt DateTime?
 
+  resets      PasswordReset[]
   profile     Profile?
   preferences UserFoodPreference[]
   pantry      PantryItem[]
@@ -273,6 +276,23 @@ model RateLimit {
   resetAt DateTime
 
   @@index([resetAt])
+}
+
+/// Одноразовая ссылка для смены пароля. В базе хранится только хэш токена: утечка таблицы не даёт доступа к аккаунтам.
+model PasswordReset {
+  id        String    @id @default(cuid())
+  userId    String
+  tokenHash String    @unique
+  expiresAt DateTime
+  usedAt    DateTime?
+  /// «user» — запросил сам, «admin» — ссылку создал владелец сайта.
+  source    String
+  createdAt DateTime  @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([expiresAt])
 }
 
 // ───────── Поддержка ─────────

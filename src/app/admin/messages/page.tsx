@@ -5,6 +5,8 @@ import { PageHeader } from "@/components/layout/app-shell";
 import { Button } from "@/components/ui/button";
 import { auth } from "@/auth";
 import { prisma } from "@/server/db";
+import { RESET_REQUEST_MARK } from "@/server/password-reset";
+import { ResetLinkButton } from "../reset-link";
 import { isAdminEmail, loadSupport } from "@/server/stats";
 
 export const dynamic = "force-dynamic";
@@ -57,6 +59,7 @@ export default async function AdminMessagesPage() {
                 <span className="text-muted-foreground">Почту не оставили: ответить нельзя</span>
               )}
             </div>
+            {m.email && m.message.startsWith(RESET_REQUEST_MARK) && <ResetLinkButton email={m.email} label="Создать ссылку для смены пароля" />}
           </li>
         ))}
         {list.length === 0 && <li className="rounded-2xl border border-dashed p-6 text-center text-sm text-muted-foreground">Пока сообщений нет.</li>}

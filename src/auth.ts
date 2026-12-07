@@ -27,13 +27,27 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
           return null;
         }
         const ok = await bcrypt.compare(parsed.data.password, user.passwordHash);
-        return ok ? { id: user.id, email: user.email, name: user.name } : null;
+        return ok ? { id: user.id, email: user.email, name: user.name, pwv: user.passwordChangedAt?.getTime() ?? 0 } : null;
       },
     }),
   ],
   callbacks: {
-    jwt({ token, user }) {
-      if (user?.id) token.uid = user.id;
+    async jwt({ token, user }) {
+      if (user?.id) {
+        token.uid = user.id;
+        token.pwv = (user as { pwv?: number }).pwv ?? 0;
+        return token;
+      }
+      // Пароль сменили (или аккаунт удалили) после того, как этот вход был выполнен, — вход больше не действует.
+      if (token.uid) {
+        try {
+          const u = await prisma.user.findUnique({ where: { id: token.uid as string }, select: { passwordChangedAt: true } });
+          if (!u || (u.passwordChangedAt?.getTime() ?? 0) !== ((token.pwv as number | undefined) ?? 0)) return null;
+        } catch (e) {
+          // Сбой базы не должен выкидывать всех из аккаунтов.
+          console.error("session check", e);
+        }
+      }
       return token;
     },
     session({ session, token }) {

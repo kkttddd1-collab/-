@@ -68,7 +68,14 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
         <FieldError>{errors.email}</FieldError>
       </div>
       <div>
-        <Label htmlFor="password">Пароль</Label>
+        <div className="flex items-baseline justify-between gap-2">
+          <Label htmlFor="password">Пароль</Label>
+          {mode === "login" && (
+            <Link href="/forgot-password" className="text-xs font-medium text-brand">
+              Забыли пароль?
+            </Link>
+          )}
+        </div>
         <Input
           id="password"
           type="password"
