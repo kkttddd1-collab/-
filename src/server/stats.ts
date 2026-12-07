@@ -8,10 +8,18 @@ export function isAdminEmail(email: string | null | undefined): boolean {
 }
 
 const DAY = 24 * 60 * 60 * 1000;
+/** Сутки считаем по московскому времени (UTC+3, без перехода на летнее). */
+const MSK = 3 * 60 * 60 * 1000;
+const mskDay = (t: number) => new Date(t + MSK).toISOString().slice(0, 10);
+const startOfMskDay = (t: number) => Math.floor((t + MSK) / DAY) * DAY - MSK;
+
+/** Адреса из тестов (мои проверки и автотесты) в статистику не входят. */
+export const TEST_DOMAINS = ["t.io", "example.com", "test.local", "e2e.local"];
+const realUser = { NOT: TEST_DOMAINS.map((d) => ({ email: { endsWith: `@${d}` } })) };
 
 export interface SiteStats {
-  users: { total: number; last7: number; last30: number; activeLast7: number; withMenu: number };
-  menus: { total: number; last7: number };
+  users: { total: number; today: number; yesterday: number; last7: number; last30: number; activeLast7: number; withMenu: number };
+  menus: { total: number; today: number; last7: number };
   families: { households: number; members: number };
   usage: { pantryItems: number; favorites: number; customRecipes: number; pushDevices: number };
   perDay: { day: string; users: number; menus: number }[];
@@ -21,34 +29,45 @@ export interface SiteStats {
 /** Только агрегированные числа: ни адресов, ни имён, ни содержимого меню здесь нет. */
 export async function loadStats(): Promise<SiteStats> {
   const now = Date.now();
+  const todayStart = new Date(startOfMskDay(now));
+  const yesterdayStart = new Date(todayStart.getTime() - DAY);
   const d7 = new Date(now - 7 * DAY);
   const d30 = new Date(now - 30 * DAY);
-  const d14 = new Date(now - 14 * DAY);
-  const [total, last7, last30, activeLast7, withMenu, menusTotal, menus7, households, members, pantryItems, favorites, customRecipes, pushDevices, usersRows, menusRows] = await Promise.all([
-    prisma.user.count(),
-    prisma.user.count({ where: { createdAt: { gte: d7 } } }),
-    prisma.user.count({ where: { createdAt: { gte: d30 } } }),
-    prisma.profile.count({ where: { updatedAt: { gte: d7 } } }),
-    prisma.user.count({ where: { plans: { some: {} } } }),
-    prisma.menuPlan.count(),
-    prisma.menuPlan.count({ where: { createdAt: { gte: d7 } } }),
-    prisma.household.count(),
-    prisma.householdMember.count(),
-    prisma.pantryItem.count(),
-    prisma.favoriteRecipe.count(),
-    prisma.recipe.count({ where: { userId: { not: null } } }),
-    prisma.pushSubscription.count(),
-    prisma.user.findMany({ where: { createdAt: { gte: d14 } }, select: { createdAt: true } }),
-    prisma.menuPlan.findMany({ where: { createdAt: { gte: d14 } }, select: { createdAt: true } }),
+  const d14 = new Date(todayStart.getTime() - 13 * DAY);
+  const u = { user: realUser };
+  const [total, today, yesterday, last7, last30, activeLast7, withMenu, menusTotal, menusToday, menus7, households, members, pantryItems, favorites, customRecipes, pushDevices, usersRows, menusRows] = await Promise.all([
+    prisma.user.count({ where: realUser }),
+    prisma.user.count({ where: { ...realUser, createdAt: { gte: todayStart } } }),
+    prisma.user.count({ where: { ...realUser, createdAt: { gte: yesterdayStart, lt: todayStart } } }),
+    prisma.user.count({ where: { ...realUser, createdAt: { gte: d7 } } }),
+    prisma.user.count({ where: { ...realUser, createdAt: { gte: d30 } } }),
+    prisma.profile.count({ where: { ...u, updatedAt: { gte: d7 } } }),
+    prisma.user.count({ where: { ...realUser, plans: { some: {} } } }),
+    prisma.menuPlan.count({ where: u }),
+    prisma.menuPlan.count({ where: { ...u, createdAt: { gte: todayStart } } }),
+    prisma.menuPlan.count({ where: { ...u, createdAt: { gte: d7 } } }),
+    prisma.household.count({ where: { members: { some: u } } }),
+    prisma.householdMember.count({ where: u }),
+    prisma.pantryItem.count({ where: u }),
+    prisma.favoriteRecipe.count({ where: u }),
+    prisma.recipe.count({ where: { userId: { not: null }, ...u } }),
+    prisma.pushSubscription.count({ where: u }),
+    prisma.user.findMany({ where: { ...realUser, createdAt: { gte: d14 } }, select: { createdAt: true } }),
+    prisma.menuPlan.findMany({ where: { ...u, createdAt: { gte: d14 } }, select: { createdAt: true } }),
   ]);
-  const key = (d: Date) => d.toISOString().slice(0, 10);
   const perDayMap = new Map<string, { users: number; menus: number }>();
-  for (let i = 13; i >= 0; i--) perDayMap.set(key(new Date(now - i * DAY)), { users: 0, menus: 0 });
-  for (const r of usersRows) perDayMap.get(key(r.createdAt))!.users++;
-  for (const r of menusRows) perDayMap.get(key(r.createdAt))!.menus++;
+  for (let i = 13; i >= 0; i--) perDayMap.set(mskDay(todayStart.getTime() - i * DAY + 1), { users: 0, menus: 0 });
+  for (const r of usersRows) {
+    const e = perDayMap.get(mskDay(r.createdAt.getTime()));
+    if (e) e.users++;
+  }
+  for (const r of menusRows) {
+    const e = perDayMap.get(mskDay(r.createdAt.getTime()));
+    if (e) e.menus++;
+  }
   return {
-    users: { total, last7, last30, activeLast7, withMenu },
-    menus: { total: menusTotal, last7: menus7 },
+    users: { total, today, yesterday, last7, last30, activeLast7, withMenu },
+    menus: { total: menusTotal, today: menusToday, last7: menus7 },
     families: { households, members },
     usage: { pantryItems, favorites, customRecipes, pushDevices },
     perDay: [...perDayMap].map(([day, v]) => ({ day, ...v })),
