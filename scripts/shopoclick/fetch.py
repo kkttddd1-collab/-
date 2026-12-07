@@ -33,8 +33,8 @@ args = ap.parse_args()
 BASE = "https://" + CITIES[args.city]["host"]
 args.cache = args.cache or f"/tmp/shopoclick-cache/{args.city}"
 os.makedirs(args.cache, exist_ok=True)
-# одна общая пауза на все города и процессы: к сайту идёт не больше одного запроса в секунду
-LOCK = "/tmp/shopoclick-cache/.pace"
+# общая пауза на все процессы одного города: к каждому адресу сайта идёт не больше одного запроса в секунду
+LOCK = f"/tmp/shopoclick-cache/.pace-{args.city}"
 os.makedirs(os.path.dirname(LOCK), exist_ok=True)
 
 
