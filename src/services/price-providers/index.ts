@@ -1,4 +1,5 @@
 import { CATALOG_PRICES } from "@/data/catalog-prices";
+import { SHOPOCLICK_PRICES } from "@/data/shopoclick-prices";
 import { PACKAGES } from "@/data/products";
 import { DEMO_PRICE_PROFILE, DEMO_PRICES_DATE } from "@/data/stores";
 import type { StorePrice } from "@/domain/types";
@@ -79,11 +80,33 @@ export class CatalogPriceProvider implements PriceProvider {
   }
 }
 
-/** Цены системных магазинов: демо-цены, поверх которых лежат реальные цены из каталогов (для тех же упаковок). */
-export function systemPricesFor(storeId: string): StorePrice[] {
-  const real = new CatalogPriceProvider().pricesFor(storeId);
-  const realKeys = new Set(real.map((p) => p.packageId));
-  return [...new DemoPriceProvider().pricesFor(storeId).filter((p) => !realKeys.has(p.packageId)), ...real];
+/** Цены магазинов Воронежа с vrn.shopoclick.ru (см. data/shopoclick-prices.ts и scripts/shopoclick). */
+export class ShopoclickPriceProvider implements PriceProvider {
+  readonly id = "shopoclick";
+  readonly source = "catalog" as const;
+
+  supports(storeId: string) {
+    return SHOPOCLICK_PRICES.some((p) => p.storeId === storeId);
+  }
+
+  pricesFor(storeId: string): StorePrice[] {
+    return SHOPOCLICK_PRICES.filter((p) => p.storeId === storeId);
+  }
+
+  async fetchPrices(storeId: string) {
+    return this.pricesFor(storeId);
+  }
 }
 
-export const PROVIDERS: PriceProvider[] = [new CatalogPriceProvider(), new DemoPriceProvider()];
+/**
+ * Цены системных магазинов, от менее надёжных к более надёжным: демо-цены → цены из каталогов акций (30.11) → цены с shopoclick.
+ * Для каждой упаковки побеждает самый свежий источник.
+ */
+export function systemPricesFor(storeId: string): StorePrice[] {
+  const layers = [new DemoPriceProvider().pricesFor(storeId), new CatalogPriceProvider().pricesFor(storeId), new ShopoclickPriceProvider().pricesFor(storeId)];
+  const byPackage = new Map<string, StorePrice>();
+  for (const layer of layers) for (const p of layer) byPackage.set(p.packageId, p);
+  return [...byPackage.values()];
+}
+
+export const PROVIDERS: PriceProvider[] = [new ShopoclickPriceProvider(), new CatalogPriceProvider(), new DemoPriceProvider()];
