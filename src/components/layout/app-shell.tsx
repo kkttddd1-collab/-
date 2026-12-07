@@ -162,7 +162,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </div>
       </aside>
 
-      <div className="flex min-w-0 flex-1 flex-col">
+      <div className="flex min-h-dvh min-w-0 flex-1 flex-col">
         {/* Шапка (компьютер): ссылки слева, тема и профиль справа */}
         <header className="sticky top-0 z-30 hidden items-center justify-between gap-4 border-b bg-background/95 px-6 backdrop-blur print:hidden lg:flex xl:px-10">
           <QuickLinks path={path} />
@@ -187,33 +187,32 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           </div>
         </header>
 
-        <main key={path} className="page-enter mx-auto w-full max-w-6xl flex-1 px-4 pt-6 pb-28 print:max-w-none print:p-0 sm:px-6 lg:px-10 lg:pt-8 lg:pb-12">{children}</main>
+        <main key={path} className="page-enter mx-auto w-full max-w-6xl flex-1 px-4 pt-6 pb-6 print:max-w-none print:p-0 sm:px-6 lg:px-10 lg:pt-8 lg:pb-12">{children}</main>
+        {/* Нижняя панель (телефон и планшет) */}
+        <nav className="sticky bottom-0 z-40 border-t bg-background print:hidden lg:hidden" aria-label="Основная навигация" style={{ paddingBottom: "max(env(safe-area-inset-bottom), 0.875rem)" }}>
+          <div className="relative mx-auto grid max-w-md grid-cols-5 px-3 pt-2 pb-2">
+            <span
+              aria-hidden
+              className="nav-indicator pointer-events-none absolute top-2 bottom-2 rounded-[12px] border border-primary/40 bg-primary-soft"
+              style={{ left: "calc(0.75rem + 2px)", width: "calc((100% - 1.5rem) / 5 - 4px)", transform: `translateX(calc(${Math.max(bottomIndex, 0)} * (100% + 4px)))`, opacity: bottomIndex < 0 ? 0 : 1 }}
+            />
+            {BOTTOM.map((n) => {
+              const active = isActive(path, n.href);
+              return (
+                <Link
+                  key={n.href}
+                  href={n.href}
+                  aria-current={active ? "page" : undefined}
+                  className={cn("press relative grid min-w-0 justify-items-center gap-1 rounded-[10px] px-0 py-2 text-[10px] leading-3", active ? "text-brand" : "text-muted-foreground")}
+                >
+                  <n.icon className="nav-icon size-5" strokeWidth={1.5} />
+                  <span className="max-w-full truncate">{n.label}</span>
+                </Link>
+              );
+            })}
+          </div>
+        </nav>
       </div>
-
-      {/* Нижняя панель (телефон и планшет) */}
-      <nav className="fixed inset-x-0 bottom-0 z-40 border-t bg-background print:hidden lg:hidden" aria-label="Основная навигация" style={{ paddingBottom: "max(env(safe-area-inset-bottom), 0.875rem)" }}>
-        <div className="relative mx-auto grid max-w-md grid-cols-5 px-3 pt-2 pb-2">
-          <span
-            aria-hidden
-            className="nav-indicator pointer-events-none absolute top-2 bottom-2 rounded-[12px] border border-primary/40 bg-primary-soft"
-            style={{ left: "calc(0.75rem + 2px)", width: "calc((100% - 1.5rem) / 5 - 4px)", transform: `translateX(calc(${Math.max(bottomIndex, 0)} * (100% + 4px)))`, opacity: bottomIndex < 0 ? 0 : 1 }}
-          />
-          {BOTTOM.map((n) => {
-            const active = isActive(path, n.href);
-            return (
-              <Link
-                key={n.href}
-                href={n.href}
-                aria-current={active ? "page" : undefined}
-                className={cn("press relative grid min-w-0 justify-items-center gap-1 rounded-[10px] px-0 py-2 text-[10px] leading-3", active ? "text-brand" : "text-muted-foreground")}
-              >
-                <n.icon className="nav-icon size-5" strokeWidth={1.5} />
-                <span className="max-w-full truncate">{n.label}</span>
-              </Link>
-            );
-          })}
-        </div>
-      </nav>
     </div>
   );
 }
