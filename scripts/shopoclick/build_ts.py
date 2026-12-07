@@ -18,6 +18,8 @@ STORE_MAP = {
     "Пятерочка": ("pyaterochka", 0), "Магнит": ("magnit", 0), "Магнит Семейный Экспресс": ("magnit", 1), "Чижик": ("chizhik", 0),
     "Лента": ("lenta", 0), "Супер Лента": ("lenta", 1), "Перекресток": ("perekrestok", 0), "Ашан": ("ashan", 0), "Метро": ("metro", 0),
     "Окей": ("okey", 0), "Победа": ("pobeda", 0), "Бристоль": ("bristol", 0),
+    "Ашан Супермаркет": ("ashan", 1), "Магнит Гипер": ("magnit", 2), "Перек Впрок": ("perekrestok", 2),
+    "Дикси": ("dixy", 0), "Верный": ("verniy", 0), "Монетка": ("monetka", 0), "Глобус": ("globus", 0),
 }
 OUT_DIR = os.path.join(ROOT, "src/data/city-prices")
 CITIES = {c["id"]: c for c in json.load(open(os.path.join(ROOT, "src/data/cities.json"), encoding="utf-8"))}

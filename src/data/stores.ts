@@ -16,6 +16,10 @@ const OTHER_CHAINS: Store[] = [
   { id: "okey", name: "О’КЕЙ", color: "#0072BC", note: "Гипермаркет" },
   { id: "pobeda", name: "Победа", color: "#D9242B", note: "Дискаунтер" },
   { id: "bristol", name: "Бристоль", color: "#B5121B", note: "Магазин у дома" },
+  { id: "dixy", name: "Дикси", color: "#EE6A1B", note: "Магазин у дома" },
+  { id: "verniy", name: "Верный", color: "#1D6FB8", note: "Магазин у дома" },
+  { id: "monetka", name: "Монетка", color: "#7A3FA0", note: "Магазин у дома" },
+  { id: "globus", name: "Глобус", color: "#3F9B3F", note: "Гипермаркет" },
 ];
 
 const USED_IDS = new Set(Object.values(CITY_STORE_IDS).flat());
