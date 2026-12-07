@@ -116,7 +116,7 @@ export function CityButton({ className }: { className?: string }) {
         className={cn("press inline-flex h-9 max-w-[8.5rem] cursor-pointer items-center gap-1 rounded-xl px-2 text-sm text-muted-foreground hover:bg-muted hover:text-foreground sm:max-w-[12rem]", className)}
       >
         <MapPin className="size-[18px] shrink-0" strokeWidth={1.5} />
-        <span className="truncate">{cityById(id).name}</span>
+        <span className="hidden truncate min-[480px]:inline">{cityById(id).name}</span>
       </button>
       <CityPickerDialog open={open} onOpenChange={setOpen} />
     </>

@@ -9,13 +9,13 @@ const MAIN_STORES: Store[] = [
 
 /** Остальные сети с сайта shopoclick.ru. В каталог города попадают только те, по которым там набралось достаточно реальных цен (см. scripts/shopoclick). */
 const OTHER_CHAINS: Store[] = [
-  { id: "lenta", name: "Лента", color: "#0B4EA2", note: "Гипермаркет: большой выбор, цены с shopoclick" },
-  { id: "perekrestok", name: "Перекрёсток", color: "#0A8F45", note: "Супермаркет, цены с shopoclick" },
-  { id: "ashan", name: "Ашан", color: "#E2001A", note: "Гипермаркет, цены с shopoclick" },
-  { id: "metro", name: "Метро", color: "#003C7D", note: "Оптовый магазин, цены с shopoclick" },
-  { id: "okey", name: "О’КЕЙ", color: "#0072BC", note: "Гипермаркет, цены с shopoclick" },
-  { id: "pobeda", name: "Победа", color: "#D9242B", note: "Дискаунтер, цены с shopoclick" },
-  { id: "bristol", name: "Бристоль", color: "#B5121B", note: "Магазин у дома, цены с shopoclick" },
+  { id: "lenta", name: "Лента", color: "#0B4EA2", note: "Гипермаркет: большой выбор" },
+  { id: "perekrestok", name: "Перекрёсток", color: "#0A8F45", note: "Супермаркет" },
+  { id: "ashan", name: "Ашан", color: "#E2001A", note: "Гипермаркет" },
+  { id: "metro", name: "Метро", color: "#003C7D", note: "Оптовый магазин" },
+  { id: "okey", name: "О’КЕЙ", color: "#0072BC", note: "Гипермаркет" },
+  { id: "pobeda", name: "Победа", color: "#D9242B", note: "Дискаунтер" },
+  { id: "bristol", name: "Бристоль", color: "#B5121B", note: "Магазин у дома" },
 ];
 
 const USED_IDS = new Set(Object.values(CITY_STORE_IDS).flat());
