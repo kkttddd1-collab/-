@@ -74,3 +74,22 @@ export async function loadStats(): Promise<SiteStats> {
     generatedAt: new Date().toISOString(),
   };
 }
+
+export interface UserRow {
+  email: string;
+  name: string | null;
+  createdAt: string;
+  menus: number;
+  family: boolean;
+}
+
+/** Список зарегистрированных для владельца (последние 300). Пароли и их хэши сюда не попадают. */
+export async function loadUsers(): Promise<UserRow[]> {
+  const rows = await prisma.user.findMany({
+    where: realUser,
+    orderBy: { createdAt: "desc" },
+    take: 300,
+    select: { email: true, name: true, createdAt: true, membership: { select: { userId: true } }, _count: { select: { plans: true } } },
+  });
+  return rows.map((r) => ({ email: r.email, name: r.name, createdAt: r.createdAt.toISOString(), menus: r._count.plans, family: !!r.membership }));
+}

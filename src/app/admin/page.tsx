@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { PageHeader } from "@/components/layout/app-shell";
 import { auth } from "@/auth";
@@ -26,6 +27,9 @@ export default async function AdminPage() {
   return (
     <>
       <PageHeader title="Статистика" description="Только суммарные числа по зарегистрированным пользователям. Посещения сайта (в том числе без регистрации) смотрите в Vercel: проект, раздел Analytics." />
+      <Link href="/admin/users" className="mb-3 inline-block text-sm font-medium text-brand">
+        Список зарегистрированных →
+      </Link>
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <Tile label="Зарегистрировались сегодня" value={s.users.today} hint={`вчера: ${s.users.yesterday} · сутки по Москве`} />
         <Tile label="Зарегистрировано всего" value={s.users.total} />
