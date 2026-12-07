@@ -4,6 +4,8 @@ import * as React from "react";
 import { CatalogIndex } from "@/domain/pricing";
 import { withMacros } from "@/lib/recipe-macros";
 import type { Catalog } from "@/domain/types";
+import { reconcileStores } from "@/domain/city-stores";
+import { useCityId } from "@/lib/use-city";
 import { useApp } from "@/store/app-store";
 
 interface CatalogCtx {
@@ -22,6 +24,9 @@ export function CatalogProvider({ children }: { children: React.ReactNode }) {
   const [error, setError] = React.useState<string | null>(null);
   const [loading, setLoading] = React.useState(true);
   const [attempt, setAttempt] = React.useState(0);
+  /** Для какого города загружен каталог в `base`. */
+  const [baseCity, setBaseCity] = React.useState<string | null>(null);
+  const cityId = useCityId();
 
   const customStores = useApp((s) => s.customStores);
   const customPrices = useApp((s) => s.customPrices);
@@ -31,18 +36,33 @@ export function CatalogProvider({ children }: { children: React.ReactNode }) {
     let cancelled = false;
     setLoading(true);
     setError(null);
-    fetch("/api/catalog")
+    fetch(`/api/catalog?city=${encodeURIComponent(cityId)}`)
       .then(async (r) => {
         if (!r.ok) throw new Error((await r.json().catch(() => null))?.error ?? `Ошибка ${r.status}`);
         return r.json() as Promise<Catalog>;
       })
-      .then((c) => !cancelled && setBase(c))
+      .then((c) => {
+        if (cancelled) return;
+        setBase(c);
+        setBaseCity(cityId);
+      })
       .catch((e: Error) => !cancelled && setError(e.message || "Не удалось загрузить каталог"))
       .finally(() => !cancelled && setLoading(false));
     return () => {
       cancelled = true;
     };
-  }, [attempt]);
+  }, [attempt, cityId]);
+
+  // После смены города убираем из выбранных магазины, которых там нет; если ничего не осталось — берём основные сети города.
+  const hydrated = useApp((s) => s.hydrated);
+  const storeIds = useApp((s) => s.settings.storeIds);
+  const priorityStoreId = useApp((s) => s.settings.priorityStoreId);
+  const setSettings = useApp((s) => s.setSettings);
+  React.useEffect(() => {
+    if (!hydrated || !base || baseCity !== cityId) return;
+    const fix = reconcileStores(storeIds, priorityStoreId, [...base.stores.map((s) => s.id), ...customStores.map((s) => s.id)]);
+    if (fix) setSettings(fix);
+  }, [hydrated, base, baseCity, cityId, storeIds, priorityStoreId, customStores, setSettings]);
 
   const index = React.useMemo(() => {
     if (!base) return null;

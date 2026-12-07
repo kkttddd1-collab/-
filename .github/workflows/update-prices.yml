@@ -1,0 +1,58 @@
+name: Обновление цен по городам
+
+# Раз в неделю собирает цены с shopoclick.ru по всем городам (scripts/shopoclick/update_all.py), кладёт их в src/data/city-prices
+# и отправляет в main — после этого Vercel сам пересобирает сайт, а seed обновляет цены в базе.
+# Вручную: вкладка Actions → «Обновление цен по городам» → Run workflow (можно указать города через запятую).
+on:
+  schedule:
+    - cron: "17 2 * * 1" # понедельник, 02:17 UTC
+  workflow_dispatch:
+    inputs:
+      cities:
+        description: "Города через запятую (vrn,msk,…); пусто — все"
+        required: false
+        default: ""
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-prices
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: npm ci
+      - run: npx prisma generate
+      - name: Собрать цены
+        run: python3 scripts/shopoclick/update_all.py ${{ github.event.inputs.cities && format('--cities {0}', github.event.inputs.cities) || '' }}
+      - name: Проверить, что сайт соберётся
+        run: |
+          npx tsc --noEmit
+          npx vitest run tests/cities.test.ts tests/catalog-prices.test.ts
+      - name: Отправить обновление
+        run: |
+          git config user.name "prices-bot"
+          git config user.email "prices-bot@users.noreply.github.com"
+          git add src/data/city-prices
+          if git diff --cached --quiet; then
+            echo "Цены не изменились."
+            exit 0
+          fi
+          git commit -m "Цены по городам: еженедельное обновление"
+          for i in 1 2 3; do
+            git pull --rebase origin main && git push origin HEAD:main && exit 0
+            sleep 10
+          done
+          exit 1

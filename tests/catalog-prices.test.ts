@@ -2,10 +2,12 @@ import { describe, expect, it } from "vitest";
 import { buildDemoCatalog } from "@/data/catalog";
 import { CATALOG_PRICES } from "@/data/catalog-prices";
 import { PACKAGES } from "@/data/products";
-import { SHOPOCLICK_PRICES, SHOPOCLICK_PRICES_DATE } from "@/data/shopoclick-prices";
+import { CITY_PRICE_DATA } from "@/data/city-prices";
 import { DemoPriceProvider } from "@/services/price-providers";
 
-const catalog = buildDemoCatalog();
+const catalog = buildDemoCatalog("vrn");
+const SHOPOCLICK_PRICES_DATE = CITY_PRICE_DATA.vrn.date;
+const SHOPOCLICK_PRICES = CITY_PRICE_DATA.vrn.prices.map(([storeId, packageId, price]) => ({ storeId, packageId, price }));
 const demo = new DemoPriceProvider();
 
 describe("Реальные цены из каталогов", () => {

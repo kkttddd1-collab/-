@@ -174,6 +174,8 @@ export interface PlannerSettings {
   adultPortion: number;
   /** Коэффициент порции ребёнка. */
   childPortion: number;
+  /** Город, цены которого показываются (id из data/cities.json). Не задан — человек ещё не выбирал, показываем Воронеж. */
+  cityId?: string;
   storeIds: string[];
   priorityStoreId?: string;
   /** single — всё в одном магазине; split — каждый продукт там, где дешевле. */

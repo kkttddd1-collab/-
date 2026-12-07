@@ -6,6 +6,7 @@ import { signOut, useSession } from "next-auth/react";
 import * as React from "react";
 import { toast } from "sonner";
 import { RecipeImage, WithCatalog } from "@/components/common";
+import { CityCard } from "@/components/city-picker";
 import { PageHeader } from "@/components/layout/app-shell";
 import { PantryEditor } from "@/components/pantry-editor";
 import { PreferencesEditor } from "@/components/planner/preferences-editor";
@@ -101,6 +102,10 @@ function DefaultsCard() {
   React.useEffect(() => setBudget(String(settings.budget)), [settings.budget]);
   return (
     <Card icon={<Coins />} title="Бюджет и режим по умолчанию">
+      <div className="mb-4">
+        <Label>Город</Label>
+        <CityCard className="mt-1.5" />
+      </div>
       <div className="grid gap-4 sm:grid-cols-2">
         <div>
           <Label htmlFor="def-budget">Бюджет, ₽</Label>

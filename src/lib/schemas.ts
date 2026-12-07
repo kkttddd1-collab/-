@@ -19,6 +19,7 @@ const settingsShape = z
     children: z.number().int().min(0).max(12),
     adultPortion: z.number().min(0.5).max(2),
     childPortion: z.number().min(0.2).max(1.5),
+    cityId: z.string().max(30).optional(),
     storeIds: z.array(z.string().max(120)).min(1, "Выберите хотя бы один магазин").max(30),
     priorityStoreId: z.string().max(120).optional(),
     shoppingStrategy: z.enum(["single", "split"]),

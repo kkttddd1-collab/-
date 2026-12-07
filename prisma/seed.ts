@@ -1,8 +1,10 @@
 import { PrismaClient } from "@prisma/client";
 import { PACKAGES, PRODUCTS } from "../src/data/products";
 import { RECIPES } from "../src/data/recipes";
+import { CITIES } from "../src/data/cities";
 import { STORES } from "../src/data/stores";
 import { systemPricesFor } from "../src/services/price-providers";
+import { storesOfCity } from "../src/data/stores";
 
 const prisma = new PrismaClient();
 
@@ -30,18 +32,36 @@ async function main() {
     await prisma.productPackage.upsert({ where: { id: pk.id }, create: { id: pk.id, ...data }, update: data });
   }
 
-  console.log("Seed: магазины и демо-цены…");
+  console.log("Seed: магазины…");
   for (const s of STORES) {
     await prisma.store.upsert({
       where: { id: s.id },
       create: { id: s.id, name: s.name, color: s.color, note: s.note },
       update: { name: s.name, color: s.color, note: s.note },
     });
-    await prisma.storePrice.deleteMany({ where: { storeId: s.id, userId: null } });
-    await prisma.storePrice.createMany({
-      data: systemPricesFor(s.id).map((pr) => ({ storeId: s.id, packageId: pr.packageId, price: pr.price, source: pr.source })),
-    });
   }
+
+  // Системные цены по городам. Удаление и запись — одной транзакцией, чтобы в каталоге не появлялось «пустых» цен.
+  console.log("Seed: цены по городам…");
+  const rows = CITIES.flatMap((city) =>
+    storesOfCity(city.id).flatMap((s) =>
+      systemPricesFor(s.id, city.id).map((pr) => ({
+        storeId: s.id,
+        packageId: pr.packageId,
+        price: pr.price,
+        source: pr.source,
+        cityId: city.id,
+        // настоящая дата цены (а не день деплоя): у реальных — дата на сайте-источнике, у демо — дата демо-набора
+        updatedAt: new Date(pr.updatedAt),
+      })),
+    ),
+  );
+  const CHUNK = 4000;
+  await prisma.$transaction([
+    prisma.storePrice.deleteMany({ where: { userId: null } }),
+    ...Array.from({ length: Math.ceil(rows.length / CHUNK) }, (_, i) => prisma.storePrice.createMany({ data: rows.slice(i * CHUNK, (i + 1) * CHUNK) })),
+  ]);
+  console.log(`Seed: ${rows.length} цен в ${CITIES.length} городах.`);
 
   console.log("Seed: рецепты…");
   for (const r of RECIPES) {
@@ -69,7 +89,7 @@ async function main() {
       data: r.ingredients.map((i, position) => ({ recipeId: r.id, productId: i.productId, amount: i.amount, position })),
     });
   }
-  console.log(`Готово: ${PRODUCTS.length} продуктов, ${PACKAGES.length} упаковок, ${STORES.length} магазина, ${RECIPES.length} рецептов.`);
+  console.log(`Готово: ${PRODUCTS.length} продуктов, ${PACKAGES.length} упаковок, ${STORES.length} магазинов, ${RECIPES.length} рецептов.`);
 }
 
 main()

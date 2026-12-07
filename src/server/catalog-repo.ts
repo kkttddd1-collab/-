@@ -1,16 +1,20 @@
 import "server-only";
 import type { Catalog, CookMethod, Equipment, MealType, PrefCategory, Unit, Allergen, ProductTag } from "@/domain/types";
+import { DEFAULT_CITY_ID } from "@/data/cities";
 import { prisma } from "./db";
 
-/** Системный каталог (продукты, фасовки, магазины, цены, рецепты) из БД. */
-export async function getSystemCatalog(): Promise<Catalog> {
-  const [products, packages, stores, prices, recipes] = await Promise.all([
+/** Системный каталог (продукты, фасовки, магазины, цены, рецепты) из БД. Магазины и цены — для выбранного города. */
+export async function getSystemCatalog(cityId: string = DEFAULT_CITY_ID): Promise<Catalog> {
+  const [products, packages, allStores, prices, recipes] = await Promise.all([
     prisma.product.findMany({ orderBy: { name: "asc" } }),
     prisma.productPackage.findMany(),
     prisma.store.findMany({ where: { userId: null }, orderBy: { name: "asc" } }),
-    prisma.storePrice.findMany({ where: { userId: null } }),
+    prisma.storePrice.findMany({ where: { userId: null, cityId } }),
     prisma.recipe.findMany({ where: { userId: null }, include: { ingredients: { orderBy: { position: "asc" } } }, orderBy: { name: "asc" } }),
   ]);
+  // В городе есть только те магазины, по которым там загружены цены.
+  const cityStoreIds = new Set(prices.map((p) => p.storeId));
+  const stores = allStores.filter((s) => cityStoreIds.has(s.id));
   return {
     products: products.map((p) => ({
       id: p.id,

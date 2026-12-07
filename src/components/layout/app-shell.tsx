@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import { useSession } from "next-auth/react";
 import * as React from "react";
 import { AppearanceButton } from "@/components/appearance-editor";
+import { CityBanner, CityButton, PricesAttribution } from "@/components/city-picker";
 import { NavArt, type NavArtName } from "@/components/nav-art";
 import { useCatalog } from "@/components/providers/catalog-provider";
 import { ThemeToggle } from "@/components/providers/theme";
@@ -189,6 +190,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         <header className="sticky top-0 z-30 hidden items-center justify-between gap-4 border-b bg-background/95 px-6 backdrop-blur print:hidden lg:flex xl:px-10">
           <QuickLinks path={path} />
           <div className="flex items-center gap-1">
+            <CityButton />
             <SupportButton />
             <AppearanceButton className="px-2" />
             <ThemeToggle className="px-2" />
@@ -201,6 +203,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           <div className="flex h-12 items-center justify-between px-4">
             <Logo />
             <div className="flex items-center gap-0.5">
+              <CityButton />
               <SupportButton />
               <AppearanceButton className="px-2" />
               <ThemeToggle className="px-2" />
@@ -209,7 +212,11 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           </div>
         </header>
 
+        <CityBanner />
         <main key={path} className="page-enter mx-auto w-full max-w-6xl flex-1 px-4 pt-6 pb-6 print:max-w-none print:p-0 sm:px-6 lg:px-10 lg:pt-8 lg:pb-12">{children}</main>
+        <footer className="mx-auto w-full max-w-6xl px-4 pb-4 print:hidden sm:px-6 lg:px-10">
+          <PricesAttribution />
+        </footer>
         {/* Нижняя панель (телефон и планшет) */}
         <nav className="sticky bottom-0 z-40 border-t bg-background print:hidden lg:hidden" aria-label="Основная навигация" style={{ paddingBottom: "max(env(safe-area-inset-bottom), 0.875rem)" }}>
           <div className="relative mx-auto grid max-w-md grid-cols-5 px-3 pt-2 pb-2">

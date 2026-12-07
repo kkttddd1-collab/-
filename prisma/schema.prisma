@@ -176,9 +176,12 @@ model StorePrice {
   userId    String?
   user      User?          @relation(fields: [userId], references: [id], onDelete: Cascade)
   updatedAt DateTime       @updatedAt
+  /// Город, для которого действует цена: системные цены — id города (vrn, msk…), собственные цены пользователя — пустая строка (во всех городах).
+  cityId    String         @default("")
 
-  @@unique([storeId, packageId, userId])
+  @@unique([storeId, packageId, userId, cityId])
   @@index([storeId])
+  @@index([cityId])
 }
 
 /// Рецепт: каталожный (userId = null) или собственный рецепт пользователя.

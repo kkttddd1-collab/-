@@ -4,6 +4,7 @@ import { Camera, Crown, Plus, Star, Trash2, TrendingDown } from "lucide-react";
 import Link from "next/link";
 import * as React from "react";
 import { toast } from "sonner";
+import { CityCard } from "@/components/city-picker";
 import { WithCatalog } from "@/components/common";
 import { LogoUploader, StoreMark } from "@/components/store-mark";
 import { useCatalog } from "@/components/providers/catalog-provider";
@@ -85,6 +86,8 @@ function StoresView({ index }: { index: CatalogIndex }) {
           </Button>
         }
       />
+
+      <CityCard className="mb-4" />
 
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {[...stores]

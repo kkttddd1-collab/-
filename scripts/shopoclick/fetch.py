@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Сбор цен с vrn.shopoclick.ru для каталога «Корзины» (разовый запуск вручную).
+"""Сбор цен с shopoclick.ru (по одному городу за запуск) для каталога «Корзины».
 
 Что делает:
   1. читает sitemap сайта (robots.txt его разрешает) и подбирает страницы товаров по targets.py;
@@ -8,27 +8,34 @@
      сохраняет цену за кг/л/шт по каждому магазину (дальше build_ts.py усредняет бренды и пересчитывает на наши упаковки);
   4. пишет сырой результат в out.json (для проверки глазами).
 
-Запуск:  python3 scripts/shopoclick/fetch.py [--cache DIR] [--out out.json]
-Потом:   python3 scripts/shopoclick/build_ts.py out.json   → src/data/shopoclick-prices.ts
+Запуск:  python3 scripts/shopoclick/fetch.py --city vrn [--cache DIR] [--out out.json]
+Потом:   python3 scripts/shopoclick/build_ts.py --city vrn out.json   → src/data/city-prices/vrn.ts
+Города и адреса — в src/data/cities.json. Вся цепочка для всех городов — scripts/shopoclick/update_all.py.
 """
 import argparse, fcntl, json, math, os, re, statistics, subprocess, sys, time, hashlib
 
 sys.path.insert(0, os.path.dirname(__file__))
 from targets import T  # noqa: E402
 
-BASE = "https://vrn.shopoclick.ru"
+ROOT = os.path.join(os.path.dirname(__file__), "..", "..")
+CITIES = {c["id"]: c for c in json.load(open(os.path.join(ROOT, "src/data/cities.json"), encoding="utf-8"))}
 UA = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124 Safari/537.36"
 PER_PRODUCT = 6     # сколько подходящих страниц брать на продукт (чтобы у каждого магазина набралась цена)
 MAX_TRIES = 14      # сколько кандидатов открывать, пока не наберётся PER_PRODUCT подходящих
 
 ap = argparse.ArgumentParser()
-ap.add_argument("--cache", default="/tmp/shopoclick-cache")
+ap.add_argument("--city", default="vrn", help="id города из src/data/cities.json")
+ap.add_argument("--cache", default="", help="папка кэша страниц (по умолчанию /tmp/shopoclick-cache/<город>)")
 ap.add_argument("--out", default="out.json")
 ap.add_argument("--only", default="", help="через запятую: только эти продукты (для отладки)")
 ap.add_argument("--shard", default="0/1", help="i/n: брать каждый n-й продукт (параллельные процессы делят одну паузу между запросами)")
 args = ap.parse_args()
+BASE = "https://" + CITIES[args.city]["host"]
+args.cache = args.cache or f"/tmp/shopoclick-cache/{args.city}"
 os.makedirs(args.cache, exist_ok=True)
-LOCK = os.path.join(args.cache, ".pace")
+# одна общая пауза на все города и процессы: к сайту идёт не больше одного запроса в секунду
+LOCK = "/tmp/shopoclick-cache/.pace"
+os.makedirs(os.path.dirname(LOCK), exist_ok=True)
 
 
 def pace(min_gap: float = 1.1):
@@ -47,6 +54,14 @@ def pace(min_gap: float = 1.1):
         lk.truncate()
         lk.write(str(time.time()))
         lk.flush()
+
+
+def load_packages():
+    """Фасовки каталога (id, размер, базовая цена): из файла PACKAGES_JSON (его готовит update_all.py) или напрямую из исходников."""
+    f = os.environ.get("PACKAGES_JSON")
+    if f and os.path.exists(f):
+        return json.load(open(f, encoding="utf-8"))
+    return json.loads(subprocess.run(["npx", "tsx", os.path.join(os.path.dirname(__file__), "dump-packages.ts")], capture_output=True, text=True, check=True, cwd=ROOT).stdout)
 
 
 def get(path: str) -> str | None:
@@ -85,7 +100,7 @@ def slug_size(path: str):
 
 def parse_page(html: str):
     """→ (дата, [{'shop', 'price', 'ppu', 'name'}])"""
-    d = re.search(r"цены в магазинах Воронежа\s*<span class=\"pp-date\">на (\d\d\.\d\d\.\d{4})", html)
+    d = re.search(r"цены в магазинах [^<]*?\s*<span class=\"pp-date\">на (\d\d\.\d\d\.\d{4})", html)
     rows = []
     for tr in re.findall(r'<tr class="instock[^"]*"[^>]*>(.*?)</tr>', html, re.S):
         head = re.search(r'<tr class="instock[^"]*"([^>]*)>', "<tr class=\"instock\"" + "") if False else None
@@ -108,10 +123,10 @@ def parse_page(html: str):
 
 
 def main():
-    packs = json.loads(subprocess.run(["npx", "tsx", os.path.join(os.path.dirname(__file__), "dump-packages.ts")], capture_output=True, text=True, check=True, cwd=os.path.join(os.path.dirname(__file__), "..", "..")).stdout)
+    packs = load_packages()
     prods = {p["id"]: p for p in packs}
     paths = sitemap_paths()
-    print(f"в sitemap {len(paths)} страниц продуктов", flush=True)
+    print(f"[{args.city}] в sitemap {len(paths)} страниц продуктов", flush=True)
     result, report = {}, []
     only = set(filter(None, args.only.split(",")))
     si, sn = map(int, args.shard.split("/"))
@@ -124,11 +139,14 @@ def main():
         ref = max((k["size"] for k in prod["packages"] if not k["loose"]), default=None)
         cands = [p for p in paths if re.search(rx, p) and not (ex and re.search(ex, p))]
         if ref:
+            # страницы весовых товаров («картофель» без размера в адресе) дают цену за кг сразу — берём их первыми
+            weighed = [p for p in cands if not slug_size(p)]
             cands = [p for p in cands if slug_size(p)]
             # мелкие фасовки дороже за кг: берём размеры рядом с нашей упаковкой (если таких мало — все)
             near = [p for p in cands if 0.6 * ref <= slug_size(p) <= 1.7 * ref]
             cands = near if len(near) >= 2 else cands
             cands.sort(key=lambda p: abs(math.log(slug_size(p) / ref)))
+            cands = weighed + cands
         used = []
         for p in cands[:MAX_TRIES]:
             if len(used) >= PER_PRODUCT:

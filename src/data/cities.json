@@ -1,0 +1,19 @@
+[
+  { "id": "vrn", "name": "Воронеж", "host": "vrn.shopoclick.ru" },
+  { "id": "msk", "name": "Москва", "host": "shopoclick.ru" },
+  { "id": "spb", "name": "Санкт-Петербург", "host": "spb.shopoclick.ru" },
+  { "id": "kazan", "name": "Казань", "host": "kazan.shopoclick.ru" },
+  { "id": "nn", "name": "Нижний Новгород", "host": "nn.shopoclick.ru" },
+  { "id": "ros", "name": "Ростов-на-Дону", "host": "ros.shopoclick.ru" },
+  { "id": "krasnodar", "name": "Краснодар", "host": "krasnodar.shopoclick.ru" },
+  { "id": "ufa", "name": "Уфа", "host": "ufa.shopoclick.ru" },
+  { "id": "ekb", "name": "Екатеринбург", "host": "ekb.shopoclick.ru" },
+  { "id": "perm", "name": "Пермь", "host": "perm.shopoclick.ru" },
+  { "id": "chel", "name": "Челябинск", "host": "chel.shopoclick.ru" },
+  { "id": "volgograd", "name": "Волгоград", "host": "volgograd.shopoclick.ru" },
+  { "id": "samara", "name": "Самара", "host": "samara.shopoclick.ru" },
+  { "id": "omsk", "name": "Омск", "host": "omsk.shopoclick.ru" },
+  { "id": "nsk", "name": "Новосибирск", "host": "nsk.shopoclick.ru" },
+  { "id": "krasnoyarsk", "name": "Красноярск", "host": "krasnoyarsk.shopoclick.ru" },
+  { "id": "saratov", "name": "Саратов", "host": "saratov.shopoclick.ru" }
+]

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Из out.json (fetch.py) делает src/data/shopoclick-prices.ts: цены наших упаковок по магазинам.
+"""Из out.json (fetch.py) делает src/data/city-prices/<город>.ts: цены наших упаковок по магазинам города.
 
 Как считается цена продукта в магазине:
   • на каждой странице товара цены магазинов делятся на медиану этой страницы — так убирается влияние бренда;
@@ -7,9 +7,10 @@
     (медиана по страницам) — получается цена «обычного» товара в этом магазине за кг/л/шт;
   • цена упаковки = цена за единицу × размер упаковки; для весовых — цена за кг;
   • цены, отличающиеся от нашей базовой цены больше чем в 3 раза (в обе стороны), отбрасываются.
-Запуск: python3 scripts/shopoclick/build_ts.py out.json [--min-products 25]
+Запуск: python3 scripts/shopoclick/build_ts.py --city vrn out.json [--min-products 25] [--force]
+        python3 scripts/shopoclick/build_ts.py --index        (пересобрать index.ts и meta.ts по имеющимся файлам городов)
 """
-import json, os, statistics, subprocess, sys, collections
+import json, os, re, statistics, subprocess, sys, collections
 
 ROOT = os.path.join(os.path.dirname(__file__), "..", "..")
 # название магазина на сайте → (ключ, приоритет: меньше — важнее); «Магнит Моя цена» (формат-дискаунтер) не берём
@@ -18,11 +19,49 @@ STORE_MAP = {
     "Лента": ("lenta", 0), "Супер Лента": ("lenta", 1), "Перекресток": ("perekrestok", 0), "Ашан": ("ashan", 0), "Метро": ("metro", 0),
     "Окей": ("okey", 0), "Победа": ("pobeda", 0), "Бристоль": ("bristol", 0),
 }
-args = [a for a in sys.argv[1:] if not a.startswith("--")]
+OUT_DIR = os.path.join(ROOT, "src/data/city-prices")
+CITIES = {c["id"]: c for c in json.load(open(os.path.join(ROOT, "src/data/cities.json"), encoding="utf-8"))}
+
+
+def write_index():
+    """index.ts (все данные городов, только для сервера и сидирования) и meta.ts (даты и магазины — маленький, для интерфейса)."""
+    ids, meta = [], {}
+    for f in sorted(os.listdir(OUT_DIR)):
+        m = re.match(r"^([a-z]+)\.ts$", f)
+        if not m or m.group(1) in ("index", "meta", "types") or m.group(1) not in CITIES:
+            continue
+        ids.append(m.group(1))
+        txt = open(os.path.join(OUT_DIR, f), encoding="utf-8").read()
+        meta[m.group(1)] = (re.search(r'date: "([\d-]+)"', txt).group(1), json.loads(re.search(r"factors: (\{.*?\}),\n", txt).group(1)))
+    order = [c for c in CITIES if c in ids]  # порядок как в cities.json
+    head = "// Создаётся скриптом scripts/shopoclick/build_ts.py, вручную не править.\n"
+    open(os.path.join(OUT_DIR, "index.ts"), "w", encoding="utf-8").write(
+        head + 'import type { CityPriceData } from "./types";\n'
+        + "".join(f'import {c} from "./{c}";\n' for c in order)
+        + "\n/** Цены магазинов по городам (id города → данные). Подключается только на сервере и в seed. */\n"
+        + "export const CITY_PRICE_DATA: Record<string, CityPriceData> = { " + ", ".join(order) + " };\n"
+    )
+    open(os.path.join(OUT_DIR, "meta.ts"), "w", encoding="utf-8").write(
+        head
+        + "/** Дата цен города (ГГГГ-ММ-ДД). Города без данных в приложении не показываются. */\n"
+        + "export const CITY_PRICE_DATES: Record<string, string> = " + json.dumps({c: meta[c][0] for c in order}, ensure_ascii=False) + ";\n\n"
+        + "/** Магазины, у которых в городе есть реальные цены. */\n"
+        + "export const CITY_STORE_IDS: Record<string, string[]> = " + json.dumps({c: sorted(meta[c][1]) for c in order}, ensure_ascii=False) + ";\n"
+    )
+    print("индекс:", order, file=sys.stderr)
+
+
+if "--index" in sys.argv:
+    write_index()
+    sys.exit(0)
+
+city = sys.argv[sys.argv.index("--city") + 1]
+args = [a for i, a in enumerate(sys.argv[1:], 1) if not a.startswith("--") and sys.argv[i - 1] not in ("--city", "--min-products")]
 src = args[0]
 min_products = int(sys.argv[sys.argv.index("--min-products") + 1]) if "--min-products" in sys.argv else 25
 data = json.load(open(src))
-packs = {p["id"]: p for p in json.loads(subprocess.run(["npx", "tsx", os.path.join(os.path.dirname(__file__), "dump-packages.ts")], capture_output=True, text=True, check=True, cwd=ROOT).stdout)}
+_pj = os.environ.get("PACKAGES_JSON")
+packs = {p["id"]: p for p in (json.load(open(_pj, encoding="utf-8")) if _pj and os.path.exists(_pj) else json.loads(subprocess.run(["npx", "tsx", os.path.join(os.path.dirname(__file__), "dump-packages.ts")], capture_output=True, text=True, check=True, cwd=ROOT).stdout))}
 
 unknown = collections.Counter()
 rows = []          # (store, package_id, price, product_id)
@@ -73,50 +112,51 @@ print("не сопоставлены названия магазинов:", dict
 print(f"отброшено выбросов: {len(dropped)}", file=sys.stderr)
 for d in dropped[:40]:
     print("  ", d, file=sys.stderr)
-ALWAYS = {"pyaterochka", "magnit", "chizhik"}  # основные магазины приложения остаются, даже если реальных цен мало
-keep = {s for s, n in prodcount.items() if n >= min_products or s in ALWAYS}
+ALWAYS = {"pyaterochka", "magnit", "chizhik"}  # основные сети остаются и при небольшом числе реальных цен (порог ниже)
+keep = {s for s, n in prodcount.items() if n >= min_products or (s in ALWAYS and n >= 8)}
+if len(keep) < 2 or len({p for _, _, _, p in rows}) < 30:
+    print(f"[{city}] слишком мало данных ({len(keep)} магазинов, {len({p for _, _, _, p in rows})} продуктов) — файл не обновлён", file=sys.stderr)
+    sys.exit(2)
 base = {k["id"]: k["basePrice"] for p in packs.values() for k in p["packages"]}
 factors = {}
 for s in keep:
     r = [pr / base[pk] for st, pk, pr, _ in rows if st == s]
     factors[s] = round(statistics.median(r), 2)
 print("магазины в файле:", sorted(keep), "коэффициент к базовым ценам:", factors, file=sys.stderr)
+# защита от плохих данных: если новые цены резко отличаются от прошлых (сломалась вёрстка сайта, не загрузилась часть страниц),
+# старый файл остаётся. Чтобы всё равно записать — ключ --force.
+prev_path = os.path.join(OUT_DIR, f"{city}.ts")
+if os.path.exists(prev_path) and "--force" not in sys.argv:
+    prev = {(a, b): float(c) for a, b, c in re.findall(r'\["(\w+)", "(\w+)", ([\d.]+)\]', open(prev_path, encoding="utf-8").read())}
+    new = {(st, pk): pr for st, pk, pr, _ in rows if st in keep}
+    common = [k for k in new if k in prev]
+    ratio = statistics.median(new[k] / prev[k] for k in common) if common else 1
+    if prev and (len(new) < 0.7 * len(prev) or not (0.7 <= ratio <= 1.4)):
+        print(f"[{city}] новые цены резко отличаются от прошлых (было {len(prev)}, стало {len(new)}, медиана изменения ×{ratio:.2f}) — файл не обновлён (--force — записать всё равно)", file=sys.stderr)
+        sys.exit(3)
+
 date = max(dates, key=lambda d: d.split(".")[::-1]) if dates else data["fetchedAt"]
-iso = "-".join(date.split(".")[::-1])
+iso = "-".join(date.split(".")[::-1]) if "." in date else date
 out = [
-    'import type { StorePrice } from "@/domain/types";',
+    'import type { CityPriceData } from "./types";',
     "",
     "/**",
-    f" * Цены магазинов Воронежа с сайта vrn.shopoclick.ru на {date}. Автоматически собрано скриптом scripts/shopoclick (fetch.py + build_ts.py), вручную не править.",
+    f" * Цены магазинов города «{CITIES[city]['name']}» с сайта {CITIES[city]['host']} на {iso}. Собрано скриптом scripts/shopoclick (fetch.py + build_ts.py), вручную не править.",
     " * Сайт показывает обычные цены без акций; для каждой сети берётся один магазин города, поэтому в вашем магазине цена может отличаться.",
     " * Цена продукта — «типичный» товар категории (медиана по нескольким брендам), пересчитанный на нашу упаковку; у весовых товаров — цена за 1 кг.",
-    " * Запись: [магазин, упаковка нашего каталога, цена ₽].",
+    " * prices: [магазин, упаковка нашего каталога, цена ₽]; factors: уровень цен магазина к базовым ценам каталога (для демо-цен продуктов, которых нет на сайте).",
     " */",
-    'import { SHOPOCLICK_PRICES_DATE } from "./shopoclick-meta";',
-    "",
-    "export { SHOPOCLICK_PRICES_DATE };",
-    "",
-    "type E = [store: string, pkg: string, price: number];",
-    "",
-    "const E: E[] = [",
+    "const data: CityPriceData = {",
+    f'  date: "{iso}",',
+    "  factors: " + json.dumps(factors, sort_keys=True) + ",",
+    "  prices: [",
 ]
 for s in sorted(keep):
-    out.append(f"  // {s}")
+    out.append(f"    // {s}")
     for st, pk, pr, _ in sorted(r for r in rows if r[0] == s):
-        out.append(f'  ["{st}", "{pk}", {pr}],')
-out += [
-    "];",
-    "",
-    "export const SHOPOCLICK_PRICES: StorePrice[] = E.map(([storeId, packageId, price]) => ({ storeId, packageId, price, source: \"catalog\" as const, updatedAt: SHOPOCLICK_PRICES_DATE }));",
-    "",
-    "/** Коэффициент цен магазина к базовым ценам каталога (для демо-цен продуктов, которых нет на сайте). */",
-    "export const SHOPOCLICK_FACTORS: Record<string, number> = " + json.dumps(factors, sort_keys=True) + ";",
-    "",
-]
-open(os.path.join(ROOT, "src/data/shopoclick-prices.ts"), "w", encoding="utf-8").write("\n".join(out))
-# дата отдельным маленьким файлом: её показывает интерфейс, не загружая весь список цен в браузер
-open(os.path.join(ROOT, "src/data/shopoclick-meta.ts"), "w", encoding="utf-8").write(
-    "// Создаётся скриптом scripts/shopoclick/build_ts.py вместе с shopoclick-prices.ts.\n"
-    f'/** Дата цен с vrn.shopoclick.ru (ГГГГ-ММ-ДД). */\nexport const SHOPOCLICK_PRICES_DATE = "{iso}";\n'
-)
-print("записано src/data/shopoclick-prices.ts", len(rows), "цен", file=sys.stderr)
+        out.append(f'    ["{st}", "{pk}", {pr}],')
+out += ["  ],", "};", "", "export default data;", ""]
+os.makedirs(OUT_DIR, exist_ok=True)
+open(os.path.join(OUT_DIR, f"{city}.ts"), "w", encoding="utf-8").write("\n".join(out))
+write_index()
+print(f"записано src/data/city-prices/{city}.ts:", sum(1 for r in rows if r[0] in keep), "цен", file=sys.stderr)
