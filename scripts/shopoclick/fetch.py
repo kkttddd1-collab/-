@@ -125,6 +125,9 @@ def main():
         cands = [p for p in paths if re.search(rx, p) and not (ex and re.search(ex, p))]
         if ref:
             cands = [p for p in cands if slug_size(p)]
+            # мелкие фасовки дороже за кг: берём размеры рядом с нашей упаковкой (если таких мало — все)
+            near = [p for p in cands if 0.6 * ref <= slug_size(p) <= 1.7 * ref]
+            cands = near if len(near) >= 2 else cands
             cands.sort(key=lambda p: abs(math.log(slug_size(p) / ref)))
         used = []
         for p in cands[:MAX_TRIES]:
@@ -134,8 +137,9 @@ def main():
             if not html:
                 continue
             date, rows = parse_page(html)
-            names = " | ".join(r["name"] for r in rows)
-            if ok and not re.search(ok, names, re.I):
+            if ok:  # оставляем только строки, где название в магазине подходит (жирность, вид товара и т. п.)
+                rows = [r for r in rows if re.search(ok, r["name"], re.I)]
+            if not rows:
                 continue
             size = slug_size(p)
             per = {}

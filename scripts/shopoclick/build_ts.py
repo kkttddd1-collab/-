@@ -73,7 +73,8 @@ print("не сопоставлены названия магазинов:", dict
 print(f"отброшено выбросов: {len(dropped)}", file=sys.stderr)
 for d in dropped[:40]:
     print("  ", d, file=sys.stderr)
-keep = {s for s, n in prodcount.items() if n >= min_products}
+ALWAYS = {"pyaterochka", "magnit", "chizhik"}  # основные магазины приложения остаются, даже если реальных цен мало
+keep = {s for s, n in prodcount.items() if n >= min_products or s in ALWAYS}
 base = {k["id"]: k["basePrice"] for p in packs.values() for k in p["packages"]}
 factors = {}
 for s in keep:
@@ -91,7 +92,9 @@ out = [
     " * Цена продукта — «типичный» товар категории (медиана по нескольким брендам), пересчитанный на нашу упаковку; у весовых товаров — цена за 1 кг.",
     " * Запись: [магазин, упаковка нашего каталога, цена ₽].",
     " */",
-    f'export const SHOPOCLICK_PRICES_DATE = "{iso}";',
+    'import { SHOPOCLICK_PRICES_DATE } from "./shopoclick-meta";',
+    "",
+    "export { SHOPOCLICK_PRICES_DATE };",
     "",
     "type E = [store: string, pkg: string, price: number];",
     "",
@@ -111,4 +114,9 @@ out += [
     "",
 ]
 open(os.path.join(ROOT, "src/data/shopoclick-prices.ts"), "w", encoding="utf-8").write("\n".join(out))
+# дата отдельным маленьким файлом: её показывает интерфейс, не загружая весь список цен в браузер
+open(os.path.join(ROOT, "src/data/shopoclick-meta.ts"), "w", encoding="utf-8").write(
+    "// Создаётся скриптом scripts/shopoclick/build_ts.py вместе с shopoclick-prices.ts.\n"
+    f'/** Дата цен с vrn.shopoclick.ru (ГГГГ-ММ-ДД). */\nexport const SHOPOCLICK_PRICES_DATE = "{iso}";\n'
+)
 print("записано src/data/shopoclick-prices.ts", len(rows), "цен", file=sys.stderr)

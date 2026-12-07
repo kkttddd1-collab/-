@@ -82,7 +82,7 @@ T = {
     # масла, сахар, мёд, хлеб
     "sunflower_oil": (r"/maslo-podsolnechnoe/", None, r"подсолнеч"),
     "olive_oil": (r"/maslo-olivkovoe-i-prochie/maslo-olivkovoe", None, r"оливков"),
-    "sugar": (r"/bakaleya/sahar/", r"trostnik|pudr|rafinad", r"сахар"),
+    "sugar": (r"/bakaleya/sahar/", r"trostnik|pudr|rafinad", r"сахар(?!.*(рафинад|тростник|кусков|порцион|пудр))"),
     "honey": (r"/sladosti/med/", None, r"мед|мёд"),
     "lavash": (r"/hleb/lavash-", None, r"лаваш"),
     "bread": (r"/hleb/hleb-pshenichnyiy-", None, r"пшенич"),

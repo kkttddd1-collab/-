@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { buildDemoCatalog } from "@/data/catalog";
 import { CATALOG_PRICES } from "@/data/catalog-prices";
 import { PACKAGES } from "@/data/products";
+import { SHOPOCLICK_PRICES, SHOPOCLICK_PRICES_DATE } from "@/data/shopoclick-prices";
 import { DemoPriceProvider } from "@/services/price-providers";
 
 const catalog = buildDemoCatalog();
@@ -15,15 +16,23 @@ describe("Реальные цены из каталогов", () => {
       expect(p.price, p.packageId).toBeGreaterThan(0);
     }
   });
-  it("реальные цены заменяют демо-цены для той же упаковки и помечены источником «catalog»", () => {
-    for (const p of CATALOG_PRICES) {
+  const newer = new Set(SHOPOCLICK_PRICES.map((p) => `${p.storeId}|${p.packageId}`));
+  it("цены из каталогов акций заменяют демо-цены и помечены источником «catalog» (если их не перекрыли свежие цены shopoclick)", () => {
+    for (const p of CATALOG_PRICES.filter((x) => !newer.has(`${x.storeId}|${x.packageId}`))) {
       const found = catalog.prices.filter((x) => x.storeId === p.storeId && x.packageId === p.packageId);
       expect(found, `${p.storeId} ${p.packageId}`).toHaveLength(1);
       expect(found[0]).toMatchObject({ price: p.price, source: "catalog", updatedAt: "2026-11-30" });
     }
   });
+  it("свежие цены shopoclick перекрывают старые", () => {
+    for (const p of SHOPOCLICK_PRICES) {
+      const found = catalog.prices.filter((x) => x.storeId === p.storeId && x.packageId === p.packageId);
+      expect(found, `${p.storeId} ${p.packageId}`).toHaveLength(1);
+      expect(found[0]).toMatchObject({ price: p.price, source: "catalog", updatedAt: SHOPOCLICK_PRICES_DATE });
+    }
+  });
   it("остальные продукты сохраняют демо-цены", () => {
-    const real = new Set(CATALOG_PRICES.map((p) => `${p.storeId}|${p.packageId}`));
+    const real = new Set([...CATALOG_PRICES.map((p) => `${p.storeId}|${p.packageId}`), ...newer]);
     const other = catalog.prices.filter((p) => !real.has(`${p.storeId}|${p.packageId}`));
     expect(other.length).toBeGreaterThan(200);
     expect(other.every((p) => p.source === "demo")).toBe(true);

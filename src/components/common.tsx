@@ -6,6 +6,7 @@ import * as React from "react";
 import { useCatalog } from "@/components/providers/catalog-provider";
 import { Button } from "@/components/ui/button";
 import { Badge, Skeleton } from "@/components/ui/primitives";
+import { SHOPOCLICK_PRICES_DATE } from "@/data/shopoclick-meta";
 import type { CatalogIndex } from "@/domain/pricing";
 import type { PriceSource, Recipe } from "@/domain/types";
 import { DishArt } from "@/lib/dish-art";
@@ -39,7 +40,7 @@ export function DemoPricesNote({ className }: { className?: string }) {
     <div className={cn("flex gap-2 rounded-xl bg-warning-soft px-3 py-2.5 text-xs text-warning", className)}>
       <Info className="mt-0.5 size-4 shrink-0" />
       <p>
-        Цены Пятёрочки, Магнита и Чижика — <b>ориентиры</b>, а не цены с кассы. Для части продуктов указаны <b>цены из каталогов акций на 30.11.2026</b> (Нововоронеж, помечены «по каталогу акций»), для остальных — демонстрационные. Свои цены можно ввести вручную в разделе{" "}
+        Цены в магазинах — <b>ориентиры</b>, а не цены с кассы. Для большинства продуктов указаны <b>обычные цены (без акций) с сайта vrn.shopoclick.ru на {SHOPOCLICK_PRICES_DATE.split("-").reverse().join(".")}</b> (Воронеж, помечены «реальная цена с сайта»), для остальных — демонстрационные. Свои цены можно ввести вручную в разделе{" "}
         <Link href="/stores" className="underline font-medium">
           «Магазины»
         </Link>

@@ -87,7 +87,9 @@ function StoresView({ index }: { index: CatalogIndex }) {
       />
 
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-        {stores.map((s) => {
+        {[...stores]
+          .sort((a, b) => Number(settings.storeIds.includes(b.id)) - Number(settings.storeIds.includes(a.id)))
+          .map((s) => {
           const on = settings.storeIds.includes(s.id);
           const priority = settings.priorityStoreId === s.id;
           const storePrices = index.catalog.prices.filter((p) => p.storeId === s.id && p.price > 0);

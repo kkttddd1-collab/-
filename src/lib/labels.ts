@@ -119,5 +119,5 @@ export const PRICE_SOURCE_LABEL = {
   demo: "демо-цена",
   manual: "введено вручную",
   api: "из каталога магазина",
-  catalog: "по каталогу акций",
+  catalog: "реальная цена с сайта",
 } as const;
