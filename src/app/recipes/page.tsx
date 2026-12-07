@@ -1,6 +1,6 @@
 "use client";
 
-import { ChefHat, Clock, Flame, Heart, Leaf, Link2, Plus, Search, ShieldCheck } from "lucide-react";
+import { ChefHat, Clock, Feather, Flame, Heart, Leaf, Link2, Plus, Search, ShieldCheck } from "lucide-react";
 import Link from "next/link";
 import * as React from "react";
 import { RecipeImage, WithCatalog } from "@/components/common";
@@ -27,6 +27,7 @@ function RecipesView({ index }: { index: CatalogIndex }) {
   const [quick, setQuick] = React.useState(false);
   const [mine, setMine] = React.useState(false);
   const [pp, setPp] = React.useState(false);
+  const [gentle, setGentle] = React.useState(false);
 
   const list = React.useMemo(() => {
     const query = q.trim().toLowerCase();
@@ -37,10 +38,11 @@ function RecipesView({ index }: { index: CatalogIndex }) {
       .filter((r) => !quick || r.timeMin <= 30)
       .filter((r) => !mine || r.custom)
       .filter((r) => !pp || isHealthy(r, index.products))
+      .filter((r) => !gentle || r.gentle)
       .map((r) => ({ r, check: checkRecipe(r, { ...settings, maxTime: null }, index.products) }))
       .filter((x) => !onlySafe || x.check.allowed)
       .sort((a, b) => Number(!!b.r.custom) - Number(!!a.r.custom) || a.r.name.localeCompare(b.r.name, "ru"));
-  }, [q, meal, onlyFav, quick, mine, pp, onlySafe, index, favorites, settings]);
+  }, [q, meal, onlyFav, quick, mine, pp, gentle, onlySafe, index, favorites, settings]);
 
   return (
     <>
@@ -85,6 +87,9 @@ function RecipesView({ index }: { index: CatalogIndex }) {
           <Chip selected={pp} onClick={() => setPp((v) => !v)}>
             <Leaf /> Правильное питание
           </Chip>
+          <Chip selected={gentle} onClick={() => setGentle((v) => !v)} title="Мягкие для кишечника блюда: без жарки, жирного и острого, с клетчаткой">
+            <Feather /> Деликатное
+          </Chip>
           <Chip selected={onlySafe} onClick={() => setOnlySafe((v) => !v)}>
             <ShieldCheck /> Под мои ограничения
           </Chip>
@@ -126,6 +131,7 @@ function RecipesView({ index }: { index: CatalogIndex }) {
                     </div>
                     <div className="mt-1.5 flex flex-wrap gap-1">
                       {isHealthy(r, index.products) && <Badge tone="primary">ПП</Badge>}
+                      {r.gentle && <Badge tone="success">деликатное</Badge>}
                       {r.custom && <Badge tone="accent">мой рецепт</Badge>}
                     </div>
                     {!check.allowed && (

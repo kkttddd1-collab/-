@@ -45,6 +45,7 @@ export async function getSystemCatalog(): Promise<Catalog> {
       fat: r.fat,
       carbs: r.carbs,
       steps: r.steps,
+      gentle: r.gentle || undefined,
       ingredients: r.ingredients.map((i) => ({ productId: i.productId, amount: i.amount })),
     })),
   };

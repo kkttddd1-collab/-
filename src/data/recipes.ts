@@ -458,5 +458,15 @@ const BASE_RECIPES: Recipe[] = [
   ]),
 ];
 
-/** Весь каталог: базовые рецепты + рецепты правильного питания. */
-export const RECIPES: Recipe[] = [...BASE_RECIPES, ...PP_RECIPES, ...WEEKLY_RECIPES];
+/**
+ * Уже существующие рецепты, подходящие под «деликатное» меню (мягкое для кишечника: без жарки, жирного и острого,
+ * с клетчаткой). Новые деликатные рецепты помечаются прямо в партиях recipes-weekly.ts.
+ */
+const GENTLE_EXISTING = new Set([
+  "oatmeal_apple", "baked_apple", "baked_pumpkin", "kefir_banana", "cottage_kiwi", "w_cottage_pear_bowl", "baked_cottage_apple",
+  "light_chicken_soup", "w_fish_veg_soup", "w_turkey_cutlets_steam", "steamed_fish_cakes_broccoli",
+  "turkey_veg_bake", "cabbage_carrot_apple_salad", "pumpkin_seeds_yogurt",
+]);
+
+/** Весь каталог: базовые рецепты + рецепты правильного питания + еженедельные пополнения. */
+export const RECIPES: Recipe[] = [...BASE_RECIPES, ...PP_RECIPES, ...WEEKLY_RECIPES].map((r) => (GENTLE_EXISTING.has(r.id) ? { ...r, gentle: true } : r));

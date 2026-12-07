@@ -126,6 +126,8 @@ export interface Recipe {
   ingredients: RecipeIngredient[];
   steps: string[];
   custom?: boolean;
+  /** Деликатное блюдо: мягкое для кишечника (без жарки, жирного и острого, с клетчаткой). */
+  gentle?: boolean;
 }
 
 export interface Catalog {

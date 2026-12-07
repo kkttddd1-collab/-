@@ -79,6 +79,7 @@ const badgeTones = {
   primary: "bg-primary-soft text-brand",
   accent: "bg-accent-soft text-warning",
   danger: "bg-danger-soft text-danger",
+  success: "bg-success-soft text-success",
   warning: "bg-warning-soft text-warning",
   outline: "border text-muted-foreground",
 };

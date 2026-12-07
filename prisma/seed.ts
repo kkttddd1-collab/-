@@ -61,6 +61,7 @@ async function main() {
       fat: r.fat,
       carbs: r.carbs,
       steps: r.steps,
+      gentle: !!r.gentle,
     };
     await prisma.recipe.upsert({ where: { id: r.id }, create: { id: r.id, ...data }, update: data });
     await prisma.recipeIngredient.deleteMany({ where: { recipeId: r.id } });

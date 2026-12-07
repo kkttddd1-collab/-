@@ -199,6 +199,8 @@ model Recipe {
   fat       Float
   carbs     Float
   steps     String[]
+  /// Деликатное блюдо: мягкое для кишечника (без жарки, жирного и острого, с клетчаткой).
+  gentle    Boolean  @default(false)
   userId    String?
   user      User?    @relation(fields: [userId], references: [id], onDelete: Cascade)
 

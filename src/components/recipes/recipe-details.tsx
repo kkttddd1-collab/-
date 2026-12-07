@@ -63,6 +63,7 @@ export function RecipeDetails({
         {recipe.methods.map((m) => (
           <Badge key={m}>{METHOD_LABELS[m]}</Badge>
         ))}
+        {recipe.gentle && <Badge tone="success">Деликатное</Badge>}
         {recipe.custom && <Badge tone="accent">Мой рецепт</Badge>}
       </div>
 
