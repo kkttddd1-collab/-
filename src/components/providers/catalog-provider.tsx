@@ -58,11 +58,18 @@ export function CatalogProvider({ children }: { children: React.ReactNode }) {
   const storeIds = useApp((s) => s.settings.storeIds);
   const priorityStoreId = useApp((s) => s.settings.priorityStoreId);
   const setSettings = useApp((s) => s.setSettings);
+  const planStoreIds = useApp((s) => s.plan?.settings.storeIds);
+  const planPriorityId = useApp((s) => s.plan?.settings.priorityStoreId);
+  const updatePlan = useApp((s) => s.updatePlan);
   React.useEffect(() => {
     if (!hydrated || !base || baseCity !== cityId) return;
-    const fix = reconcileStores(storeIds, priorityStoreId, [...base.stores.map((s) => s.id), ...customStores.map((s) => s.id)]);
+    const available = [...base.stores.map((s) => s.id), ...customStores.map((s) => s.id)];
+    const fix = reconcileStores(storeIds, priorityStoreId, available);
     if (fix) setSettings(fix);
-  }, [hydrated, base, baseCity, cityId, storeIds, priorityStoreId, customStores, setSettings]);
+    // то же для настроек уже составленного меню (в нём свой список магазинов)
+    const planFix = planStoreIds ? reconcileStores(planStoreIds, planPriorityId, available) : null;
+    if (planFix) updatePlan((p) => ({ ...p, settings: { ...p.settings, ...planFix } }));
+  }, [hydrated, base, baseCity, cityId, storeIds, priorityStoreId, planStoreIds, planPriorityId, customStores, setSettings, updatePlan]);
 
   const index = React.useMemo(() => {
     if (!base) return null;
