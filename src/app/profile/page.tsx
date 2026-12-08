@@ -1,6 +1,6 @@
 "use client";
 
-import { Bell, BookOpen, GraduationCap, Coins, Heart, History, KeyRound, LogIn, LogOut, Refrigerator, ShieldAlert, ShieldCheck, Smartphone, UserRound, Users } from "lucide-react";
+import { Bell, GraduationCap, Coins, Heart, History, KeyRound, LogIn, LogOut, Refrigerator, ShieldAlert, ShieldCheck, Smartphone, UserRound, Users } from "lucide-react";
 import Link from "next/link";
 import { useSession } from "next-auth/react";
 import * as React from "react";
@@ -14,7 +14,7 @@ import { signOutAndClear } from "@/components/providers/sync-provider";
 import { PreferencesEditor } from "@/components/planner/preferences-editor";
 import { FamilyEditor } from "@/components/profile/family";
 import { MenuHistory } from "@/components/profile/history";
-import { Button } from "@/components/ui/button";
+import { Button, ButtonArt } from "@/components/ui/button";
 import { useTour } from "@/components/onboarding/tour";
 import { FamilyListCard } from "@/components/profile/family-list";
 import { NotificationsCard } from "@/components/profile/notifications-card";
@@ -195,7 +195,7 @@ function ProfileView({ index }: { index: CatalogIndex }) {
         <div className="flex flex-col gap-2 sm:flex-row">
           <Button asChild variant="outline" className="w-full sm:w-auto">
             <Link href="/help">
-              <BookOpen /> Как пользоваться
+              <ButtonArt name="recipes" /> Как пользоваться
             </Link>
           </Button>
           <Button asChild variant="outline" className="w-full sm:w-auto">

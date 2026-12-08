@@ -364,43 +364,47 @@ body {
     0 1px 0 hsl(var(--h) 40% 30% / calc(var(--sd) * 0.08)),
     0 10px 22px -16px var(--shadow-tint);
 }
-/* Главная кнопка: рамка-кольцо с зазором и свечение. Кольцо фокуса с клавиатуры остаётся от Tailwind. */
-.btn-primary {
-  outline: calc(var(--rp) * 0.5) solid color-mix(in srgb, var(--primary) 38%, transparent);
-  outline-offset: calc(var(--rp) * 0.5);
-}
-.btn-primary:not(:focus-visible) {
+/* Кнопки «тёплая рамка»: томатная или кремовая заливка, тёплый контур как у иконок, жёсткая тень, «продавливание» при нажатии.
+   «Кольцо вокруг главной кнопки» задаёт глубину тени, «свечение» — мягкий отсвет под ней, «толщина рамок» — толщину контура. */
+.btn-warm {
+  --depth: calc(var(--rp) * 0.75 * var(--ds, 1));
+  border: solid var(--icon-line);
+  border-width: calc(var(--bw) * 2);
   box-shadow:
-    inset 0 0 0 1px rgb(255 255 255 / 0.22),
-    0 8px 16px -8px color-mix(in srgb, var(--primary) calc(var(--sb) * 100%), transparent);
+    0 var(--depth) 0 var(--icon-line),
+    0 calc(var(--depth) + 6px) 14px -8px color-mix(in srgb, var(--primary) calc(var(--sb) * 100%), transparent);
 }
-.btn-primary:focus-visible {
-  outline-color: transparent;
+.btn-warm:active {
+  translate: 0 max(calc(var(--depth) - 1px), 0px);
+  scale: 1;
+  box-shadow: 0 1px 0 var(--icon-line);
 }
-/* Блик по крупной кнопке. */
-.btn-shine {
-  position: relative;
-  overflow: hidden;
+.btn-warm:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--primary) 60%, transparent);
+  outline-offset: 3px;
 }
-.btn-shine::after {
-  content: "";
-  position: absolute;
-  inset-block: 0;
-  left: -60%;
-  width: 38%;
-  background: linear-gradient(100deg, transparent, rgb(255 255 255 / 0.35), transparent);
-  transform: skewX(-18deg);
-  animation: shine 5.5s ease-in-out infinite;
-  pointer-events: none;
+/* Значок раздела внутри кнопки: на главной кнопке он сидит на кремовом кружке. */
+.btn-art {
+  display: inline-grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  flex: none;
 }
-@keyframes shine {
-  0%,
-  70% {
-    left: -60%;
-  }
-  100% {
-    left: 130%;
-  }
+.btn-art > svg {
+  width: 100%;
+  height: 100%;
+}
+.btn-warm.bg-primary .btn-art {
+  width: 30px;
+  height: 30px;
+  padding: 4px;
+  margin-left: -6px;
+  border-radius: 9999px;
+  background: #fff6e2;
+}
+.btn-warm:not(.bg-primary) .btn-art {
+  margin-left: -4px;
 }
 
 /* Полоса прогресса заполняется при появлении. */

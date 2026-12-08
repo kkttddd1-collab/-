@@ -1,12 +1,12 @@
 "use client";
 
-import { ArchiveRestore, ListChecks, Plus, Refrigerator, Trash2 } from "lucide-react";
+import { ArchiveRestore, ListChecks, Plus, Trash2 } from "lucide-react";
 import Link from "next/link";
 import * as React from "react";
 import { toast } from "sonner";
 import { StoreDot, WithCatalog } from "@/components/common";
 import { PageHeader } from "@/components/layout/app-shell";
-import { Button } from "@/components/ui/button";
+import { Button, ButtonArt } from "@/components/ui/button";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { Badge, Checkbox, EmptyState, Input, Label, Select } from "@/components/ui/primitives";
 import { visibleBuyItems, type BuyItem } from "@/domain/pantry-check";
@@ -176,7 +176,7 @@ function ToBuyView({ index }: { index: CatalogIndex }) {
             </Button>
             <Button variant="outline" asChild>
               <Link href="/profile">
-                <Refrigerator /> Холодильник
+                <ButtonArt name="fridge" /> Холодильник
               </Link>
             </Button>
           </>

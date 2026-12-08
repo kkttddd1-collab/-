@@ -1,6 +1,6 @@
 "use client";
 
-import { Archive, CheckCheck, ChefHat, FileSpreadsheet, ListChecks, Printer, Share2, Lightbulb, Pencil, Plus, RotateCcw, SlidersHorizontal, Trash2, Undo2 } from "lucide-react";
+import { Archive, CheckCheck, FileSpreadsheet, ListChecks, Printer, Share2, Lightbulb, Pencil, Plus, RotateCcw, Trash2, Undo2 } from "lucide-react";
 import Link from "next/link";
 import * as React from "react";
 import { toast } from "sonner";
@@ -13,7 +13,7 @@ import { downloadExcel } from "@/lib/export-excel";
 import { BudgetSummary } from "@/components/menu/budget-summary";
 import { ItemDialog } from "@/components/shopping/item-dialog";
 import { ManualItemDialog } from "@/components/shopping/manual-item-dialog";
-import { Button } from "@/components/ui/button";
+import { Button, ButtonArt } from "@/components/ui/button";
 import { Badge, Checkbox, EmptyState } from "@/components/ui/primitives";
 import type { BasketItem } from "@/domain/basket";
 import type { CatalogIndex } from "@/domain/pricing";
@@ -402,7 +402,7 @@ function ShoppingView({ index, plan }: { index: CatalogIndex; plan: MenuPlan }) 
             <div className="mt-3 flex flex-col gap-2">
               <Button size="sm" variant="soft" asChild>
                 <Link href="/cook?mode=leftovers">
-                  <ChefHat /> Что приготовить из остатков
+                  <ButtonArt name="cook" /> Что приготовить из остатков
                 </Link>
               </Button>
             </div>
@@ -433,7 +433,7 @@ export default function ShoppingPage() {
               action={
                 <Button asChild>
                   <Link href="/planner">
-                    <SlidersHorizontal /> Составить меню
+                    <ButtonArt name="planner" /> Составить меню
                   </Link>
                 </Button>
               }

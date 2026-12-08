@@ -1,6 +1,6 @@
 "use client";
 
-import { CalendarDays, Home, ListChecks, Refrigerator, User } from "lucide-react";
+import { User } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useSession } from "next-auth/react";
@@ -26,12 +26,12 @@ const MAIN: { href: string; label: string; art: NavArtName }[] = [
 ];
 
 /** Нижняя панель на телефоне: пять равных пунктов. «Составить меню» открывается с главной и из меню. */
-const BOTTOM = [
-  { href: "/", label: "Главная", icon: Home },
-  { href: "/menu", label: "Меню", icon: CalendarDays },
-  { href: "/pantry", label: "Холодильник", icon: Refrigerator },
-  { href: "/shopping", label: "Покупки", icon: ListChecks },
-  { href: "/profile", label: "Профиль", icon: User },
+const BOTTOM: { href: string; label: string; art: NavArtName }[] = [
+  { href: "/", label: "Главная", art: "home" },
+  { href: "/menu", label: "Меню", art: "menu" },
+  { href: "/pantry", label: "Холодильник", art: "fridge" },
+  { href: "/shopping", label: "Покупки", art: "list" },
+  { href: "/profile", label: "Профиль", art: "profile" },
 ];
 
 /** Остальные разделы — строка ссылок в шапке на компьютере; на телефоне они на главной странице («Что ещё можно»). */
@@ -254,7 +254,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   aria-current={active ? "page" : undefined}
                   className={cn("press relative grid min-w-0 justify-items-center gap-1 rounded-[10px] px-0 py-2 text-[10px] leading-3", active ? "text-brand" : "text-muted-foreground")}
                 >
-                  <n.icon className="nav-icon size-5" strokeWidth={1.5} />
+                  <NavArt name={n.art} className="nav-icon size-6" />
                   <span className="max-w-full truncate">{n.label}</span>
                 </Link>
               );

@@ -3,12 +3,12 @@
 import { GuestNotice } from "@/components/guest-notice";
 import { InstallBanner } from "@/components/install-banner";
 import { NavArt, type NavArtName } from "@/components/nav-art";
-import { ArrowRight, CalendarDays, ListChecks, Refrigerator, SlidersHorizontal, Wallet } from "lucide-react";
+import { ArrowRight, CalendarDays, ListChecks, Wallet } from "lucide-react";
 import Link from "next/link";
 import * as React from "react";
 import { RecipeImage, StoreDot, WithCatalog } from "@/components/common";
 import { BudgetSummary } from "@/components/menu/budget-summary";
-import { Button } from "@/components/ui/button";
+import { Button, ButtonArt } from "@/components/ui/button";
 import { entryView } from "@/domain/entry-custom";
 import { dishCost, type CatalogIndex } from "@/domain/pricing";
 import { effectiveBudget } from "@/domain/scaling";
@@ -30,12 +30,12 @@ function EmptyHero() {
         <div className="mt-6 flex flex-wrap gap-2">
           <Button size="lg" asChild>
             <Link href="/planner">
-              <SlidersHorizontal /> Составить меню
+              <ButtonArt name="planner" /> Составить меню
             </Link>
           </Button>
           <Button size="lg" variant="secondary" asChild>
             <Link href="/pantry">
-              <Refrigerator /> Холодильник
+              <ButtonArt name="fridge" /> Холодильник
             </Link>
           </Button>
         </div>
@@ -91,7 +91,7 @@ function Today({ index }: { index: CatalogIndex }) {
               <div className="mt-5 flex flex-wrap justify-center gap-2 sm:justify-start">
                 <Button size="lg" asChild>
                   <Link href="/planner">
-                    <SlidersHorizontal /> Составить новое меню
+                    <ButtonArt name="planner" /> Составить новое меню
                   </Link>
                 </Button>
                 <Button size="lg" variant="outline" asChild>

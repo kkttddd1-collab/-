@@ -1,6 +1,6 @@
 "use client";
 
-import { ChefHat, ChevronDown, Plus, Refrigerator, Search, Trash2 } from "lucide-react";
+import { ChevronDown, Plus, Refrigerator, Search, Trash2 } from "lucide-react";
 import Link from "next/link";
 import * as React from "react";
 import { toast } from "sonner";
@@ -8,7 +8,7 @@ import { WithCatalog } from "@/components/common";
 import { PageHeader } from "@/components/layout/app-shell";
 import { PantryEditor } from "@/components/pantry-editor";
 import { PantryItemDialog } from "@/components/pantry/pantry-item-dialog";
-import { Button } from "@/components/ui/button";
+import { Button, ButtonArt } from "@/components/ui/button";
 import { Checkbox, EmptyState, Input } from "@/components/ui/primitives";
 import { groupOf, isFree, linkCandidates, type LinkCandidate } from "@/domain/pantry-link";
 import type { CatalogIndex } from "@/domain/pricing";
@@ -132,7 +132,7 @@ function PantryView({ index }: { index: CatalogIndex }) {
             )}
             <Button asChild>
               <Link href="/cook">
-                <ChefHat /> Что приготовить
+                <ButtonArt name="cook" /> Что приготовить
               </Link>
             </Button>
           </>

@@ -1,6 +1,6 @@
 "use client";
 
-import { Heart, Loader2, RotateCcw, SlidersHorizontal } from "lucide-react";
+import { Heart, Loader2, RotateCcw } from "lucide-react";
 import { useRouter } from "next/navigation";
 import * as React from "react";
 import { toast } from "sonner";
@@ -18,7 +18,7 @@ import {
   StoresSection,
   type Errors,
 } from "@/components/planner/sections";
-import { Button } from "@/components/ui/button";
+import { Button, ButtonArt } from "@/components/ui/button";
 import { Card } from "@/components/ui/card-section";
 import { generatePlan } from "@/domain/generator";
 import type { CatalogIndex } from "@/domain/pricing";
@@ -139,7 +139,7 @@ function PlannerForm({ index }: { index: CatalogIndex }) {
               <Row k="Аллергенов" v={String(settings.allergens.length + settings.customAllergies.length)} />
             </dl>
             <Button size="lg" className="mt-5 w-full" onClick={submit} disabled={busy}>
-              {busy ? <Loader2 className="animate-spin" /> : <SlidersHorizontal />} Составить меню
+              {busy ? <Loader2 className="animate-spin" /> : <ButtonArt name="planner" />} Составить меню
             </Button>
           </div>
         </aside>
@@ -156,7 +156,7 @@ function PlannerForm({ index }: { index: CatalogIndex }) {
             )}
           </div>
           <Button size="lg" onClick={submit} disabled={busy}>
-            {busy ? <Loader2 className="animate-spin" /> : <SlidersHorizontal />} Составить меню
+            {busy ? <Loader2 className="animate-spin" /> : <ButtonArt name="planner" />} Составить меню
           </Button>
         </div>
       </div>

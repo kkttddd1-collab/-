@@ -6,7 +6,7 @@ import { cn } from "@/lib/utils";
  * (томатно-красный навес, зелень, жёлтый, плетёная корзина). Контур и светлая заливка берутся из
  * переменных `--icon-line` и `--icon-soft` (в тёмной теме они меняются), цвета деталей постоянные.
  */
-export type NavArtName = "home" | "menu" | "list" | "fridge" | "planner" | "recipes" | "cook" | "leftovers" | "buy" | "stores";
+export type NavArtName = "home" | "menu" | "list" | "fridge" | "planner" | "recipes" | "cook" | "leftovers" | "buy" | "stores" | "profile";
 
 const LINE = "var(--icon-line)";
 const SOFT = "var(--icon-soft)";
@@ -153,6 +153,15 @@ function Shapes({ name }: { name: NavArtName }) {
           <path d="M4 22h40l-3.6 18.5c-.4 2-2 3.3-4.1 3.3H11.7c-2.1 0-3.7-1.3-4.1-3.3L4 22Z" fill={WICKER} />
           <Line d="M16 28v10M24 28v10M32 28v10" color={WICKER_DARK} />
           <rect x="2" y="19.5" width="44" height="5" rx="2.5" fill={WICKER} />
+        </>
+      );
+    case "profile":
+      // Человек в красном фартуке
+      return (
+        <>
+          <path d="M8 43c0-9 7-14 16-14s16 5 16 14Z" fill={RED} />
+          <circle cx="24" cy="17" r="8" fill={SOFT} />
+          <Line d="M24 29v6" color={LINE} />
         </>
       );
     case "stores":

@@ -1,6 +1,6 @@
 "use client";
 
-import { AlertTriangle, CalendarDays, ListChecks, Plus, RefreshCw, SlidersHorizontal, Trash2, Share2 } from "lucide-react";
+import { AlertTriangle, CalendarDays, Plus, RefreshCw, Trash2, Share2 } from "lucide-react";
 import Link from "next/link";
 import * as React from "react";
 import { toast } from "sonner";
@@ -11,7 +11,7 @@ import { shareText } from "@/lib/share";
 import { AddDishDialog } from "@/components/menu/add-dish-dialog";
 import { BudgetSummary } from "@/components/menu/budget-summary";
 import { DishCard, dayTitle } from "@/components/menu/dish-card";
-import { Button } from "@/components/ui/button";
+import { Button, ButtonArt } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/primitives";
 import { planPurchaseCost, regenerateDay } from "@/domain/generator";
 import { scalePortions } from "@/domain/plan-ops";
@@ -112,12 +112,12 @@ function MenuView({ index, plan }: { index: CatalogIndex; plan: MenuPlan }) {
             </Button>
             <Button variant="outline" asChild>
               <Link href="/planner">
-                <SlidersHorizontal /> Новое меню
+                <ButtonArt name="planner" /> Новое меню
               </Link>
             </Button>
             <Button asChild>
               <Link href="/shopping">
-                <ListChecks /> Список покупок
+                <ButtonArt name="list" /> Список покупок
               </Link>
             </Button>
           </>
@@ -266,7 +266,7 @@ export default function MenuPage() {
               action={
                 <Button asChild>
                   <Link href="/planner">
-                    <SlidersHorizontal /> Составить меню
+                    <ButtonArt name="planner" /> Составить меню
                   </Link>
                 </Button>
               }

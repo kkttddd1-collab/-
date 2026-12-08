@@ -1,11 +1,11 @@
 "use client";
 
-import { ChefHat, Clock, Feather, Flame, Heart, Leaf, Link2, Plus, Search, ShieldCheck } from "lucide-react";
+import { Clock, Feather, Flame, Heart, Leaf, Link2, Plus, Search, ShieldCheck } from "lucide-react";
 import Link from "next/link";
 import * as React from "react";
 import { RecipeImage, WithCatalog } from "@/components/common";
 import { PageHeader } from "@/components/layout/app-shell";
-import { Button } from "@/components/ui/button";
+import { Button, ButtonArt } from "@/components/ui/button";
 import { Badge, Chip, EmptyState, Input } from "@/components/ui/primitives";
 import { checkRecipe } from "@/domain/filters";
 import { isHealthy } from "@/domain/healthy";
@@ -53,7 +53,7 @@ function RecipesView({ index }: { index: CatalogIndex }) {
           <>
             <Button variant="outline" asChild>
               <Link href="/cook">
-                <ChefHat /> Что приготовить сегодня?
+                <ButtonArt name="cook" /> Что приготовить сегодня?
               </Link>
             </Button>
             <Button variant="outline" asChild>

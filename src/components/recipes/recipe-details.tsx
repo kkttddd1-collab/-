@@ -1,12 +1,12 @@
 "use client";
 
-import { ChefHat, Clock, Flame, Heart, Users } from "lucide-react";
+import { Clock, Flame, Heart, Users } from "lucide-react";
 import Link from "next/link";
 import * as React from "react";
 import { RecipeImage } from "@/components/common";
 import { PantryCheck } from "./pantry-check";
 
-import { Button } from "@/components/ui/button";
+import { Button, ButtonArt } from "@/components/ui/button";
 import { Badge, Stepper } from "@/components/ui/primitives";
 import { dishCost, type CatalogIndex } from "@/domain/pricing";
 import type { Recipe } from "@/domain/types";
@@ -125,7 +125,7 @@ export function RecipeDetails({
 
       <Button asChild size="lg" className="w-full">
         <Link href={`/recipes/${recipe.id}/cook?s=${servings}`}>
-          <ChefHat /> Режим готовки
+          <ButtonArt name="cook" /> Режим готовки
         </Link>
       </Button>
 
