@@ -28,6 +28,8 @@ export async function PUT(req: Request) {
   if (!parsed.success) return zodError(parsed.error);
   try {
     await saveUserData(userId, parsed.data);
+    // Старая вкладка сохраняет всё целиком: поднимаем версию, чтобы остальные устройства подтянули изменения.
+    await prisma.profile.update({ where: { userId }, data: { rev: { increment: 1 } } });
     return NextResponse.json({ ok: true, savedAt: new Date().toISOString() });
   } catch (e) {
     console.error("saveUserData", e);

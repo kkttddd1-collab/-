@@ -44,6 +44,12 @@ model Profile {
   storeLogos Json    @default("{}")
   /// Продукты «Что дома», введённые вручную (не из каталога): [{ productId, name, unit, amount, expiresAt }].
   customPantry Json  @default("[]")
+  /// Живая синхронизация между устройствами: номер версии (растёт при каждой сохранённой правке).
+  rev       Int      @default(0)
+  /// Текущее меню и список покупок: { plan, shopping, planAt }. Остальное лежит в таблицах и колонках выше.
+  live      Json?
+  /// Какие устройства сейчас открыты: { id устройства: когда последний раз был на связи (мс) }.
+  devices   Json?
   updatedAt DateTime @updatedAt
 }
 

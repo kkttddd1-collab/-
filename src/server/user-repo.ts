@@ -28,18 +28,43 @@ function logosFromJson(v: unknown, map: (id: string) => string): UserData["store
 }
 
 const ns = (userId: string, id: string) => `${userId}__${id}`;
-const unns = (id: string) => id.slice(id.indexOf("__") + 2);
+/** id без префикса пользователя (id, созданные до префикса, остаются как есть). */
+const unns = (id: string) => (id.includes("__") ? id.slice(id.indexOf("__") + 2) : id);
 
-export async function loadUserData(userId: string): Promise<UserData> {
+/** Клиент базы данных: обычный или внутри транзакции. */
+export type Db = Prisma.TransactionClient;
+
+/** Разделы личных данных — чтобы при правке записывать только изменённые. */
+export type Slice = "settings" | "family" | "pantry" | "buyList" | "storeLogos" | "stores" | "prices" | "recipes" | "favorites";
+
+/** Справочники каталога меняются только при выкладке — держим их в памяти, а не читаем при каждой записи. */
+let refCache: { at: number; productIds: Set<string>; packageIds: Set<string>; systemStoreIds: Set<string>; systemRecipeIds: Set<string> } | null = null;
+async function catalogRefs(db: Db) {
+  if (refCache && Date.now() - refCache.at < 5 * 60_000) return refCache;
+  const [productIds, packageIds, systemStoreIds, systemRecipeIds] = await Promise.all([
+    db.product.findMany({ select: { id: true } }).then((r) => new Set(r.map((x) => x.id))),
+    db.productPackage.findMany({ select: { id: true } }).then((r) => new Set(r.map((x) => x.id))),
+    db.store.findMany({ where: { userId: null }, select: { id: true } }).then((r) => new Set(r.map((x) => x.id))),
+    db.recipe.findMany({ where: { userId: null }, select: { id: true } }).then((r) => new Set(r.map((x) => x.id))),
+  ]);
+  return (refCache = { at: Date.now(), productIds, packageIds, systemStoreIds, systemRecipeIds });
+}
+
+/** Блокировка на время записи данных пользователя: два устройства не перезапишут друг друга. Работает и если профиля ещё нет. */
+export async function lockUser(db: Db, userId: string): Promise<void> {
+  await db.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${userId}))`;
+}
+
+export async function loadUserData(userId: string, db: Db = prisma): Promise<UserData> {
   const [profile, family, prefs, pantry, favs, stores, prices, recipes] = await Promise.all([
-    prisma.profile.findUnique({ where: { userId } }),
-    prisma.familyMember.findMany({ where: { userId } }),
-    prisma.userFoodPreference.findMany({ where: { userId } }),
-    prisma.pantryItem.findMany({ where: { userId } }),
-    prisma.favoriteRecipe.findMany({ where: { userId } }),
-    prisma.store.findMany({ where: { userId } }),
-    prisma.storePrice.findMany({ where: { userId } }),
-    prisma.recipe.findMany({ where: { userId }, include: { ingredients: { orderBy: { position: "asc" } } } }),
+    db.profile.findUnique({ where: { userId } }),
+    db.familyMember.findMany({ where: { userId }, orderBy: { id: "asc" } }),
+    db.userFoodPreference.findMany({ where: { userId } }),
+    db.pantryItem.findMany({ where: { userId } }),
+    db.favoriteRecipe.findMany({ where: { userId } }),
+    db.store.findMany({ where: { userId } }),
+    db.storePrice.findMany({ where: { userId } }),
+    db.recipe.findMany({ where: { userId }, include: { ingredients: { orderBy: { position: "asc" } } } }),
   ]);
 
   const parsed = storedSettingsSchema.safeParse({ ...INITIAL_SETTINGS, ...((profile?.settings as object) ?? {}) });
@@ -53,7 +78,7 @@ export async function loadUserData(userId: string): Promise<UserData> {
   return {
     settings,
     appearance: rawAppearance ? parseAppearance(rawAppearance) : undefined,
-    family: family.map((f) => ({ id: f.id, name: f.name, isChild: f.isChild, portion: f.portion })),
+    family: family.map((f) => ({ id: unns(f.id), name: f.name, isChild: f.isChild, portion: f.portion })),
     pantry: [
       ...pantry.map((p) => ({ productId: p.productId, amount: p.amount, expiresAt: p.expiresAt?.toISOString().slice(0, 10) })),
       ...freePantryFromJson(profile?.customPantry),
@@ -89,88 +114,112 @@ export async function loadUserData(userId: string): Promise<UserData> {
   };
 }
 
-/** Полностью сохраняет пользовательские данные (одна транзакция). */
-export async function saveUserData(userId: string, data: UserData): Promise<void> {
-  const [productIds, packageIds, systemStoreIds, systemRecipeIds] = await Promise.all([
-    prisma.product.findMany({ select: { id: true } }).then((r) => new Set(r.map((x) => x.id))),
-    prisma.productPackage.findMany({ select: { id: true } }).then((r) => new Set(r.map((x) => x.id))),
-    prisma.store.findMany({ where: { userId: null }, select: { id: true } }).then((r) => new Set(r.map((x) => x.id))),
-    prisma.recipe.findMany({ where: { userId: null }, select: { id: true } }).then((r) => new Set(r.map((x) => x.id))),
-  ]);
-  const customStoreIds = new Set(data.customStores.map((s) => s.id));
-  const customRecipeIds = new Set(data.customRecipes.map((r) => r.id));
-  const storeRef = (id: string) => (customStoreIds.has(id) ? ns(userId, id) : systemStoreIds.has(id) ? id : null);
-  const recipeRef = (id: string) => (customRecipeIds.has(id) ? ns(userId, id) : systemRecipeIds.has(id) ? id : null);
+/**
+ * Сохраняет пользовательские данные. Без `only` — всё целиком (старый путь), иначе только перечисленные разделы.
+ * Если передана транзакция `tx`, запись идёт в ней, иначе открывается своя.
+ */
+export async function saveUserData(userId: string, data: UserData, opts: { only?: ReadonlySet<Slice>; tx?: Db } = {}): Promise<void> {
+  const want = (...slices: Slice[]) => !opts.only || slices.some((s) => opts.only!.has(s));
+  const run = async (tx: Db) => {
+    const needRefs = want("settings", "pantry", "stores", "prices", "recipes", "favorites");
+    const { productIds, packageIds, systemStoreIds, systemRecipeIds } = needRefs ? await catalogRefs(tx) : ({} as Awaited<ReturnType<typeof catalogRefs>>);
+    const customStoreIds = new Set(data.customStores.map((s) => s.id));
+    const customRecipeIds = new Set(data.customRecipes.map((r) => r.id));
+    const storeRef = (id: string) => (customStoreIds.has(id) ? ns(userId, id) : systemStoreIds?.has(id) ? id : null);
+    const recipeRef = (id: string) => (customRecipeIds.has(id) ? ns(userId, id) : systemRecipeIds?.has(id) ? id : null);
 
-  const { preferences, ...rest } = data.settings;
-  // Оформление лежит в том же JSON профиля, отдельно от настроек меню (миграция БД не нужна).
-  const settingsJson = { ...rest, preferences: {}, ...(data.appearance ? { appearance: data.appearance } : {}) } as unknown as Prisma.InputJsonValue;
-
-  await prisma.$transaction(async (tx) => {
+    const { preferences, ...rest } = data.settings;
+    // Оформление лежит в том же JSON профиля, отдельно от настроек меню (миграция БД не нужна).
+    const settingsJson = { ...rest, preferences: {}, ...(data.appearance ? { appearance: data.appearance } : {}) } as unknown as Prisma.InputJsonValue;
     const buyJson = data.buyList as unknown as Prisma.InputJsonValue;
     // Свои продукты (вне каталога) хранятся в профиле, продукты каталога — в таблице запасов.
     const freeJson = data.pantry.filter((p) => p.productId.startsWith("free_") && p.name && p.unit && p.amount > 0) as unknown as Prisma.InputJsonValue;
     // Для своих магазинов ключ логотипа — тот же «<userId>__id», что и у самого магазина.
     const logosJson = Object.fromEntries(Object.entries(data.storeLogos).map(([k, v]) => [customStoreIds.has(k) ? ns(userId, k) : k, v])) as unknown as Prisma.InputJsonValue;
-    await tx.profile.upsert({ where: { userId }, create: { userId, settings: settingsJson, buyList: buyJson, storeLogos: logosJson, customPantry: freeJson }, update: { settings: settingsJson, buyList: buyJson, storeLogos: logosJson, customPantry: freeJson } });
+    const update: Prisma.ProfileUpdateInput = {
+      ...(want("settings") ? { settings: settingsJson } : {}),
+      ...(want("buyList") ? { buyList: buyJson } : {}),
+      ...(want("storeLogos", "stores") ? { storeLogos: logosJson } : {}),
+      ...(want("pantry") ? { customPantry: freeJson } : {}),
+    };
+    await tx.profile.upsert({ where: { userId }, create: { userId, settings: settingsJson, buyList: buyJson, storeLogos: logosJson, customPantry: freeJson }, update });
 
-    await tx.familyMember.deleteMany({ where: { userId } });
-    if (data.family.length)
-      await tx.familyMember.createMany({ data: data.family.map((f) => ({ userId, name: f.name, isChild: f.isChild, portion: f.portion })) });
-
-    await tx.userFoodPreference.deleteMany({ where: { userId } });
-    const prefRows = Object.entries(preferences)
-      .filter(([pid, v]) => productIds.has(pid) && v !== "neutral")
-      .map(([productId, preference]) => ({ userId, productId, preference }));
-    if (prefRows.length) await tx.userFoodPreference.createMany({ data: prefRows });
-
-    await tx.pantryItem.deleteMany({ where: { userId } });
-    const pantryRows = data.pantry
-      .filter((p) => productIds.has(p.productId) && p.amount > 0)
-      .map((p) => ({ userId, productId: p.productId, amount: p.amount, expiresAt: p.expiresAt ? new Date(p.expiresAt) : null }));
-    if (pantryRows.length) await tx.pantryItem.createMany({ data: pantryRows, skipDuplicates: true });
-
-    // Свои магазины и цены
-    await tx.storePrice.deleteMany({ where: { userId } });
-    await tx.store.deleteMany({ where: { userId } });
-    for (const s of data.customStores) {
-      await tx.store.create({ data: { id: ns(userId, s.id), name: s.name, color: s.color, note: s.note, userId } });
+    if (want("family")) {
+      await tx.familyMember.deleteMany({ where: { userId } });
+      // id хранится с префиксом пользователя: он стабилен между сохранениями, и устройства различают участников.
+      if (data.family.length) await tx.familyMember.createMany({ data: data.family.map((f) => ({ id: ns(userId, f.id), userId, name: f.name, isChild: f.isChild, portion: f.portion })), skipDuplicates: true });
     }
-    const priceRows = data.customPrices
-      .map((p) => ({ storeId: storeRef(p.storeId), packageId: p.packageId, price: p.price, source: "manual" as const, userId }))
-      .filter((p): p is typeof p & { storeId: string } => p.storeId !== null && packageIds.has(p.packageId));
-    if (priceRows.length) await tx.storePrice.createMany({ data: priceRows, skipDuplicates: true });
 
-    // Свои рецепты
-    await tx.favoriteRecipe.deleteMany({ where: { userId } });
-    await tx.recipe.deleteMany({ where: { userId } });
-    for (const r of data.customRecipes) {
-      const ings = r.ingredients.filter((i) => productIds.has(i.productId));
-      if (!ings.length) continue;
-      await tx.recipe.create({
-        data: {
-          id: ns(userId, r.id),
-          userId,
-          name: r.name,
-          emoji: r.emoji || "🍽️",
-          imageUrl: r.imageUrl ?? null,
-          mealTypes: r.mealTypes,
-          timeMin: r.timeMin,
-          methods: r.methods,
-          equipment: r.equipment ?? [],
-          kcal: r.kcal,
-          protein: r.protein,
-          fat: r.fat,
-          carbs: r.carbs,
-          steps: r.steps,
-          ingredients: { create: ings.map((i, position) => ({ productId: i.productId, amount: i.amount, position })) },
-        },
-      });
+    if (want("settings")) {
+      await tx.userFoodPreference.deleteMany({ where: { userId } });
+      const prefRows = Object.entries(preferences)
+        .filter(([pid, v]) => productIds.has(pid) && v !== "neutral")
+        .map(([productId, preference]) => ({ userId, productId, preference }));
+      if (prefRows.length) await tx.userFoodPreference.createMany({ data: prefRows });
     }
-    const favRows = data.favorites
-      .map((id) => recipeRef(id))
-      .filter((id): id is string => id !== null)
-      .map((recipeId) => ({ userId, recipeId }));
-    if (favRows.length) await tx.favoriteRecipe.createMany({ data: favRows, skipDuplicates: true });
+
+    if (want("pantry")) {
+      await tx.pantryItem.deleteMany({ where: { userId } });
+      const pantryRows = data.pantry
+        .filter((p) => productIds.has(p.productId) && p.amount > 0)
+        .map((p) => ({ userId, productId: p.productId, amount: p.amount, expiresAt: p.expiresAt ? new Date(p.expiresAt) : null }));
+      if (pantryRows.length) await tx.pantryItem.createMany({ data: pantryRows, skipDuplicates: true });
+    }
+
+    // Свои магазины и цены: цены ссылаются на магазины, поэтому при правке магазинов пересоздаются и они.
+    if (want("stores", "prices")) {
+      await tx.storePrice.deleteMany({ where: { userId } });
+      if (want("stores")) {
+        await tx.store.deleteMany({ where: { userId } });
+        for (const s of data.customStores) {
+          await tx.store.create({ data: { id: ns(userId, s.id), name: s.name, color: s.color, note: s.note, userId } });
+        }
+      }
+      const priceRows = data.customPrices
+        .map((p) => ({ storeId: storeRef(p.storeId), packageId: p.packageId, price: p.price, source: "manual" as const, userId }))
+        .filter((p): p is typeof p & { storeId: string } => p.storeId !== null && packageIds.has(p.packageId));
+      if (priceRows.length) await tx.storePrice.createMany({ data: priceRows, skipDuplicates: true });
+    }
+
+    // Свои рецепты: избранное ссылается на рецепты, поэтому при правке рецептов пересоздаётся и оно.
+    if (want("recipes", "favorites")) {
+      await tx.favoriteRecipe.deleteMany({ where: { userId } });
+      if (want("recipes")) {
+        await tx.recipe.deleteMany({ where: { userId } });
+        for (const r of data.customRecipes) {
+          const ings = r.ingredients.filter((i) => productIds.has(i.productId));
+          if (!ings.length) continue;
+          await tx.recipe.create({
+            data: {
+              id: ns(userId, r.id),
+              userId,
+              name: r.name,
+              emoji: r.emoji || "🍽️",
+              imageUrl: r.imageUrl ?? null,
+              mealTypes: r.mealTypes,
+              timeMin: r.timeMin,
+              methods: r.methods,
+              equipment: r.equipment ?? [],
+              kcal: r.kcal,
+              protein: r.protein,
+              fat: r.fat,
+              carbs: r.carbs,
+              steps: r.steps,
+              ingredients: { create: ings.map((i, position) => ({ productId: i.productId, amount: i.amount, position })) },
+            },
+          });
+        }
+      }
+      const favRows = data.favorites
+        .map((id) => recipeRef(id))
+        .filter((id): id is string => id !== null)
+        .map((recipeId) => ({ userId, recipeId }));
+      if (favRows.length) await tx.favoriteRecipe.createMany({ data: favRows, skipDuplicates: true });
+    }
+  };
+  if (opts.tx) return run(opts.tx);
+  await prisma.$transaction(async (tx) => {
+    await lockUser(tx, userId);
+    await run(tx);
   });
 }

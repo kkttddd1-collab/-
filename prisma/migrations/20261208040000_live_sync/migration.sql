@@ -1,0 +1,4 @@
+-- AlterTable
+ALTER TABLE "Profile" ADD COLUMN "rev" INTEGER NOT NULL DEFAULT 0,
+ADD COLUMN "live" JSONB,
+ADD COLUMN "devices" JSONB;
