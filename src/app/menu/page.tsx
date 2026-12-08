@@ -170,7 +170,7 @@ function MenuView({ index, plan }: { index: CatalogIndex; plan: MenuPlan }) {
               ≈ {formatMoney(stats.cost)} · {stats.kcal} ккал на человека
             </p>
           </div>
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2">
             <Button
               variant="outline"
               size="sm"

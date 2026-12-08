@@ -53,12 +53,13 @@ function Logo({ large }: { large?: boolean }) {
     <Link
       href="/"
       aria-label="Самобранка: на главную"
-      className={cn("press inline-flex items-center rounded-xl leading-none transition-colors hover:text-brand", large ? "gap-2.5" : "h-10 gap-2")}
+      className={cn("press inline-flex items-center rounded-xl leading-none transition-colors hover:text-brand", large ? "gap-2.5" : "h-10 gap-2 max-[379px]:gap-1.5")}
     >
-      <BrandMark size={large ? 50 : 34} />
+      {/* На узких телефонах (iPhone SE и mini, старые Android) знак и слово чуть меньше, чтобы все кнопки справа помещались. */}
+      <BrandMark size={large ? 50 : 34} className={large ? undefined : "max-[379px]:size-7 max-[359px]:size-[26px]"} />
       <span className="flex min-w-0 flex-col">
-        <span className={cn("font-wordmark", large ? "text-[26px]" : "text-[22px]")}>Самобранка</span>
-        <span className={cn("whitespace-nowrap font-normal text-muted-foreground", large ? "mt-1.5 text-[12.5px]" : "mt-1 text-[10.5px]")}>меню и покупки на неделю</span>
+        <span className={cn("font-wordmark", large ? "text-[26px]" : "text-[22px] max-[379px]:text-[18px] max-[359px]:text-[17px]")}>Самобранка</span>
+        <span className={cn("whitespace-nowrap font-normal text-muted-foreground", large ? "mt-1.5 text-[12.5px]" : "mt-1 text-[10.5px] max-[379px]:text-[9.5px] max-[359px]:hidden")}>меню и покупки на неделю</span>
       </span>
     </Link>
   );
@@ -219,13 +220,13 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
         {/* Шапка (телефон): название и профиль, ниже ссылки */}
         <header className="sticky top-0 z-30 border-b bg-background/95 backdrop-blur print:hidden lg:hidden">
-          <div className="flex h-12 items-center justify-between px-4">
+          <div className="flex h-12 items-center justify-between px-4 max-[379px]:px-3 max-[359px]:px-2.5">
             <Logo />
             <div className="flex items-center gap-0.5">
-              <CityButton />
-              <SupportButton />
-              <AppearanceButton className="px-2" />
-              <ThemeToggle className="px-2" />
+              <CityButton className="max-[399px]:px-1.5 max-[359px]:px-1" />
+              <SupportButton className="max-[399px]:size-8" />
+              <AppearanceButton className="px-2 max-[399px]:px-1.5 max-[359px]:px-1" />
+              <ThemeToggle className="px-2 max-[399px]:px-1.5 max-[359px]:px-1" />
               <Avatar active={profileActive} />
             </div>
           </div>
