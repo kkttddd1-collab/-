@@ -33,6 +33,10 @@
   --brand: hsl(var(--h) 66% var(--l));
   --primary-soft: hsl(var(--h) 45% 92%);
   --dish-bg: hsl(var(--h) 45% 92%);
+  /* Иконки разделов (nav-art.tsx): тёплый контур и светлая заливка; яркие детали там задают цвета логотипа */
+  --icon-line: #5a3a1e;
+  --icon-soft: #fff1d6;
+  --icon-pan: #5a4a42;
   /* Вторичные смысловые цвета: только для статусов */
   --accent: #b5530d;
   --accent-soft: #f3e8da;
@@ -59,6 +63,9 @@
   --brand: hsl(var(--h) 80% 74%);
   --primary-soft: hsl(var(--h) 20% 15%);
   --dish-bg: hsl(var(--h) 20% 15%);
+  --icon-line: #f2e0c4;
+  --icon-soft: #3a2d20;
+  --icon-pan: #8a7468;
   --accent: #f0a15a;
   --accent-soft: #28231b;
   --success: #4cc38a;

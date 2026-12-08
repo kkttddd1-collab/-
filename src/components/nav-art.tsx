@@ -2,114 +2,169 @@ import * as React from "react";
 import { cn } from "@/lib/utils";
 
 /**
- * Собственные двухцветные иллюстрации разделов: контур — цвет текста, заливка — мягкий оттенок акцента.
- * Цвета берутся из CSS-переменных, поэтому следуют выбранному в «Оформлении» цвету и тёмной теме.
+ * Иконки разделов в стиле логотипа: тёплый контур, светлая заливка и яркие детали из цветов значка
+ * (томатно-красный навес, зелень, жёлтый, плетёная корзина). Контур и светлая заливка берутся из
+ * переменных `--icon-line` и `--icon-soft` (в тёмной теме они меняются), цвета деталей постоянные.
  */
 export type NavArtName = "home" | "menu" | "list" | "fridge" | "planner" | "recipes" | "cook" | "leftovers" | "buy" | "stores";
 
-const SOFT = "fill-[color-mix(in_srgb,var(--primary)_22%,var(--card))]";
-const SOLID = "fill-[color-mix(in_srgb,var(--primary)_55%,var(--card))]";
+const LINE = "var(--icon-line)";
+const SOFT = "var(--icon-soft)";
+const PAN = "var(--icon-pan)";
+const RED = "#d63b2b";
+const GREEN = "#5ea23a";
+const GREEN_DARK = "#3b7a2a";
+const YELLOW = "#f4b83a";
+const WICKER = "#e0b06a";
+const WICKER_DARK = "#b9823a";
+
+/** Тонкая линия без заливки: строчки текста, пар, галочки. */
+function Line({ d, color = LINE, w = 2 }: { d: string; color?: string; w?: number }) {
+  return <path d={d} fill="none" stroke={color} strokeWidth={w} />;
+}
+
+/** Навес с красно-кремовыми полосами и зубчатым краем, как на значке. */
+const AWNING = { x: 3, y: 7, w: 42, h: 13, n: 5 };
+const AWNING_SW = AWNING.w / AWNING.n;
+const AWNING_D = `M${AWNING.x} ${AWNING.y + AWNING.h}L${AWNING.x + 4} ${AWNING.y}H${AWNING.x + AWNING.w - 4}L${AWNING.x + AWNING.w} ${AWNING.y + AWNING.h}${"a" + AWNING_SW / 2 + " " + AWNING_SW / 2 + " 0 0 1 " + -AWNING_SW + " 0"}`.concat(
+  Array.from({ length: AWNING.n - 1 }, () => `a${AWNING_SW / 2} ${AWNING_SW / 2} 0 0 1 ${-AWNING_SW} 0`).join(""),
+  "Z",
+);
+
+function Awning() {
+  const id = React.useId().replace(/:/g, "");
+  return (
+    <>
+      <clipPath id={id}>
+        <path d={AWNING_D} />
+      </clipPath>
+      <path d={AWNING_D} fill={SOFT} />
+      <g clipPath={`url(#${id})`}>
+        {[0, 2, 4].map((i) => (
+          <rect key={i} x={AWNING.x + i * AWNING_SW} y={AWNING.y - 2} width={AWNING_SW} height={AWNING.h + AWNING_SW / 2 + 4} fill={RED} stroke="none" />
+        ))}
+      </g>
+      <path d={AWNING_D} fill="none" />
+    </>
+  );
+}
 
 function Shapes({ name }: { name: NavArtName }) {
   switch (name) {
     case "home":
-      // Домик
+      // Дом с красной крышей
       return (
         <>
-          <path d="M5 23 24 7l19 16" />
-          <path d="M10 20v21h28V20" className={SOFT} />
-          <rect x="20" y="28" width="9" height="13" rx="2" className={SOLID} />
-          <circle cx="33" cy="26" r="2" className="fill-card" />
+          <rect x="9" y="22" width="30" height="20" rx="2" fill={SOFT} />
+          <rect x="31" y="9" width="5" height="10" rx="1.2" fill={RED} />
+          <path d="M3 25 24 7l21 18Z" fill={RED} />
+          <rect x="20" y="30" width="9" height="12" rx="2" fill={WICKER} />
+          <circle cx="26.6" cy="36.5" r="1" fill={LINE} />
+          <rect x="12" y="28" width="5" height="5" rx="1.2" fill={SOFT} />
+          <rect x="32" y="28" width="5" height="5" rx="1.2" fill={SOFT} />
         </>
       );
     case "menu":
-      // Карточка меню с листиком
+      // Карточка меню с красной шапкой и листиком
       return (
         <>
-          <rect x="9" y="5" width="30" height="38" rx="5" className={SOFT} />
-          <path d="M16 14h16M16 21h16M16 28h9" />
-          <path d="M29 36c0-4 3-6 7-6 0 4-3 6-7 6Z" className={SOLID} />
+          <rect x="8" y="5" width="28" height="38" rx="5" fill={SOFT} />
+          <path d="M8 10a5 5 0 0 1 5-5h18a5 5 0 0 1 5 5v5H8Z" fill={RED} />
+          <Line d="M14 23h16M14 30h16M14 37h8" />
+          <path d="M28 43c0-6 3-10 10-11 0 6-3 10-10 11Z" fill={GREEN} />
+          <Line d="M29.5 41c2.5-2.5 4.5-5 6-7" color={GREEN_DARK} w={1.6} />
         </>
       );
     case "list":
-      // Список с галочками
+      // Список с галочками на дощечке с зажимом
       return (
         <>
-          <rect x="10" y="8" width="28" height="35" rx="5" className={SOFT} />
-          <rect x="18" y="4" width="12" height="7" rx="2" className="fill-card" />
-          <path d="M16 21l3 3 5-6M16 33l3 3 5-6M29 22h5M29 34h5" />
+          <rect x="9" y="7" width="30" height="36" rx="5" fill={SOFT} />
+          <rect x="17" y="3" width="14" height="8" rx="3" fill={WICKER} />
+          <Line d="M15 22l3 3 5-6" color={GREEN} w={3} />
+          <Line d="M28 22h6" />
+          <Line d="M15 33l3 3 5-6" color={RED} w={3} />
+          <Line d="M28 34h6" />
         </>
       );
     case "fridge":
-      // Холодильник
+      // Холодильник с красными ручками
       return (
         <>
-          <rect x="13" y="4" width="22" height="39" rx="5" className={SOFT} />
-          <path d="M13 19h22" />
-          <path d="M18 10v5M18 24v8" strokeWidth="3.5" />
-          <path d="M17 43v2M31 43v2" />
+          <Line d="M17 43v3M31 43v3" />
+          <rect x="12" y="3" width="24" height="40" rx="5" fill={SOFT} />
+          <Line d="M12 18h24" />
+          <rect x="16" y="8" width="3" height="6" rx="1.5" fill={RED} />
+          <rect x="16" y="22" width="3" height="10" rx="1.5" fill={RED} />
+          <circle cx="29" cy="11" r="2.4" fill={YELLOW} />
         </>
       );
     case "planner":
       // Календарь с тарелкой
       return (
         <>
-          <rect x="4" y="7" width="40" height="36" rx="7" className={SOFT} />
-          <path d="M4 18h40" />
-          <path d="M14 3v8M34 3v8" />
-          <circle cx="24" cy="31" r="8" className="fill-card" />
-          <circle cx="24" cy="31" r="4" className={SOLID} />
+          <rect x="5" y="8" width="38" height="35" rx="7" fill={SOFT} />
+          <path d="M5 15a7 7 0 0 1 7-7h24a7 7 0 0 1 7 7v3H5Z" fill={RED} />
+          <Line d="M15 4v7M33 4v7" />
+          <circle cx="24" cy="32" r="8" fill={SOFT} />
+          <circle cx="24" cy="32" r="4" fill={YELLOW} />
         </>
       );
     case "recipes":
       // Открытая книга с листиком
       return (
         <>
-          <path d="M24 12c-4-3-10-4-18-3v28c8-1 14 0 18 3 4-3 10-4 18-3V9c-8-1-14 0-18 3Z" className={SOFT} />
-          <path d="M24 12v28" />
-          <path d="M11 17h8M11 23h8M29 17h8" />
-          <path d="M31 31c0-5 4-8 8-8 0 5-3 8-8 8Z" className={SOLID} />
+          <path d="M5 36c8-1 14 0 19 3 5-3 11-4 19-3v4c-8-1-14 0-19 3-5-3-11-4-19-3Z" fill={WICKER} />
+          <path d="M24 12c-4-3-10-4-18-3v27c8-1 14 0 18 3 4-3 10-4 18-3V9c-8-1-14 0-18 3Z" fill={SOFT} />
+          <Line d="M24 12v27" />
+          <Line d="M11 17h8M11 23h8M29 17h8" />
+          <path d="M30 33c0-5 4-8 9-8 0 5-3 8-9 8Z" fill={GREEN} />
         </>
       );
     case "cook":
-      // Сковорода с паром
+      // Сковорода с овощами и паром
       return (
         <>
-          <path d="M16 6c-2 3 2 4 0 7M24 4c-2 3 2 4 0 7M32 6c-2 3 2 4 0 7" />
-          <path d="M6 22h30v6c0 7-6 12-15 12S6 35 6 28v-6Z" className={SOFT} />
-          <path d="M36 25h9" strokeWidth="3.5" />
-          <circle cx="16" cy="29" r="3.5" className="fill-card" />
-          <circle cx="16" cy="29" r="1.5" className={SOLID} />
+          <Line d="M17 6c-2 3 2 4 0 7M25 4c-2 3 2 4 0 7M33 6c-2 3 2 4 0 7" />
+          <rect x="34" y="23" width="12" height="5" rx="2.5" fill={WICKER} />
+          <circle cx="14" cy="21" r="6" fill={RED} />
+          <circle cx="27" cy="21" r="5" fill={GREEN} />
+          <path d="M4 22h32v6c0 7-7 12-16 12S4 35 4 28v-6Z" fill={PAN} />
         </>
       );
     case "leftovers":
-      // Кастрюля с крышкой
+      // Красная кастрюля с крышкой
       return (
         <>
-          <path d="M7 22h34v12c0 5-4 8-9 8H16c-5 0-9-3-9-8V22Z" className={SOFT} />
-          <path d="M5 22h38" />
-          <path d="M20 17c0-3 2-4 4-4s4 1 4 4" />
-          <path d="M7 28H3M41 28h4" />
-          <path d="M18 31h12" className="opacity-60" />
+          <rect x="2" y="25" width="6" height="5" rx="2.5" fill={LINE} />
+          <rect x="40" y="25" width="6" height="5" rx="2.5" fill={LINE} />
+          <path d="M7 22h34v12c0 5-4 8-9 8H16c-5 0-9-3-9-8V22Z" fill={RED} />
+          <path d="M5 22c0-5 8-8 19-8s19 3 19 8Z" fill={SOFT} />
+          <circle cx="24" cy="11.5" r="2.8" fill={LINE} />
         </>
       );
     case "buy":
       // Корзина с продуктами
       return (
         <>
-          <path d="M14 20 19 8M34 20 29 8" />
-          <circle cx="19" cy="17" r="4.5" className={SOLID} />
-          <path d="M5 20h38l-4 20c-.4 2-2 3-4 3H13c-2 0-3.6-1-4-3L5 20Z" className={SOFT} />
-          <path d="M17 27v8M24 27v8M31 27v8" className="opacity-70" />
+          <circle cx="15" cy="15" r="6.5" fill={RED} />
+          <circle cx="26" cy="12" r="5.5" fill={YELLOW} />
+          <path d="M31 21c-1-7 3-12 10-12 1 7-3 12-10 12Z" fill={GREEN} />
+          <path d="M4 22h40l-3.6 18.5c-.4 2-2 3.3-4.1 3.3H11.7c-2.1 0-3.7-1.3-4.1-3.3L4 22Z" fill={WICKER} />
+          <Line d="M16 28v10M24 28v10M32 28v10" color={WICKER_DARK} />
+          <rect x="2" y="19.5" width="44" height="5" rx="2.5" fill={WICKER} />
         </>
       );
     case "stores":
-      // Магазин с навесом
+      // Прилавок под полосатым навесом
       return (
         <>
-          <path d="M6 20v21h36V20" className="fill-card" />
-          <path d="M3 20 8 8h32l5 12c0 3-2.5 5-5 5s-5-2-5-5c0 3-2.5 5-5 5s-5-2-5-5c0 3-2.5 5-5 5s-5-2-5-5c0 3-2.5 5-5 5s-5-2-5-5Z" className={SOFT} />
-          <rect x="19" y="29" width="10" height="12" rx="2" className={SOLID} />
+          <rect x="7" y="20" width="34" height="22" rx="2" fill={SOFT} />
+          <rect x="7" y="33" width="34" height="9" rx="2" fill={WICKER} />
+          <circle cx="15" cy="30" r="3.6" fill={RED} />
+          <circle cx="24" cy="29" r="3.6" fill={GREEN} />
+          <circle cx="33" cy="30" r="3.6" fill={YELLOW} />
+          <Awning />
         </>
       );
   }
@@ -122,8 +177,8 @@ export function NavArt({ name, className }: { name: NavArtName; className?: stri
       aria-hidden
       focusable="false"
       fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
+      stroke={LINE}
+      strokeWidth="2.2"
       strokeLinecap="round"
       strokeLinejoin="round"
       className={cn("size-6 shrink-0", className)}
