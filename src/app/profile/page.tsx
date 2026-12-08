@@ -1,6 +1,6 @@
 "use client";
 
-import { Bell, BookOpen, GraduationCap, Coins, Heart, History, KeyRound, LogIn, LogOut, Refrigerator, ShieldAlert, ShieldCheck, UserRound, Users } from "lucide-react";
+import { Bell, BookOpen, GraduationCap, Coins, Heart, History, KeyRound, LogIn, LogOut, Refrigerator, ShieldAlert, ShieldCheck, Smartphone, UserRound, Users } from "lucide-react";
 import Link from "next/link";
 import { useSession } from "next-auth/react";
 import * as React from "react";
@@ -196,6 +196,11 @@ function ProfileView({ index }: { index: CatalogIndex }) {
           <Button asChild variant="outline" className="w-full sm:w-auto">
             <Link href="/help">
               <BookOpen /> Как пользоваться
+            </Link>
+          </Button>
+          <Button asChild variant="outline" className="w-full sm:w-auto">
+            <Link href="/help#install">
+              <Smartphone /> Поставить на экран «Домой»
             </Link>
           </Button>
           <Button variant="outline" onClick={() => useTour.getState().start()} className="w-full sm:w-auto">

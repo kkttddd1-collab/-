@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import type * as React from "react";
+import { InstallSteps } from "@/components/install-steps";
 import { PageHeader } from "@/components/layout/app-shell";
 import { NavArt, type NavArtName } from "@/components/nav-art";
 
@@ -12,9 +14,23 @@ interface Section {
   lead: string;
   steps: string[];
   link?: { href: string; label: string };
+  /** Картинки или другие вставки под шагами. */
+  extra?: React.ReactNode;
 }
 
 const SECTIONS: Section[] = [
+  {
+    id: "install",
+    title: "Поставить на экран «Домой»",
+    lead: "Чтобы значок был на рабочем столе, как у обычного приложения.",
+    steps: [
+      "iPhone и iPad: откройте сайт в Safari, нажмите «Поделиться» (квадрат со стрелкой вверх), пролистайте меню до «На экран “Домой”» и нажмите «Добавить». Подробно, с картинками, ниже.",
+      "Android (Chrome): откройте меню «⋮» справа от адресной строки и выберите «Установить приложение» или «Добавить на главный экран».",
+      "Компьютер (Chrome, Edge): в правой части адресной строки нажмите значок установки.",
+      "После этого открывайте «Самобранку» с рабочего стола: она запускается на весь экран, без адресной строки. Уведомления на iPhone работают только так.",
+    ],
+    extra: <InstallSteps className="mt-4 border-t pt-4" />,
+  },
   {
     id: "planner",
     art: "planner",
@@ -181,6 +197,7 @@ export default function HelpPage() {
                   </li>
                 ))}
               </ol>
+              {s.extra}
               {s.link && (
                 <Link href={s.link.href} className="press mt-3 inline-block text-sm font-medium text-brand underline-offset-2 hover:underline">
                   {s.link.label} →

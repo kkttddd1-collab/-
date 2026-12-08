@@ -5,9 +5,11 @@ import { usePathname } from "next/navigation";
 import * as React from "react";
 import { create } from "zustand";
 import { BrandMark } from "@/components/brand-mark";
+import { SafariBarArt } from "@/components/install-steps";
 import { NavArt } from "@/components/nav-art";
 import { StepVisual } from "@/components/recipes/step-visual";
 import { Button } from "@/components/ui/button";
+import { needsInstallHelp, readInstallEnv } from "@/lib/install-env";
 import { cn } from "@/lib/utils";
 import { useApp } from "@/store/app-store";
 
@@ -18,7 +20,17 @@ export const useTour = create<{ replay: boolean; start: () => void; end: () => v
   end: () => set({ replay: false }),
 }));
 
-const SLIDES: { icon: React.ReactNode; title: string; text: string; art?: React.ReactNode }[] = [
+type Slide = { icon: React.ReactNode; title: string; text: string; art?: React.ReactNode };
+
+/** Слайд только для iPhone и iPad: как поставить сайт на экран «Домой» (Safari → «Поделиться» → «На экран “Домой”» → «Добавить»). */
+const INSTALL_SLIDE: Slide = {
+  icon: <BrandMark size={72} className="rounded-2xl shadow-none" />,
+  title: "Поставьте на экран «Домой»",
+  text: "В Safari нажмите «Поделиться» (квадрат со стрелкой вверх), пролистайте меню до «На экран “Домой”» и нажмите «Добавить». Значок появится на рабочем столе, и сайт будет открываться как приложение. Подробнее: «Как пользоваться» в профиле.",
+  art: <SafariBarArt />,
+};
+
+const SLIDES: Slide[] = [
   {
     icon: <BrandMark size={72} className="rounded-2xl shadow-none" />,
     title: "Добро пожаловать",
@@ -66,6 +78,10 @@ export function Tour() {
   const setDone = useApp((s) => s.setTourDone);
   const { replay, end } = useTour();
   const [i, setI] = React.useState(0);
+  const [ios, setIos] = React.useState(false);
+  React.useEffect(() => setIos(needsInstallHelp(readInstallEnv())), []);
+  // Слайд про «Домой» идёт сразу после приветствия и только там, где он нужен: на iPhone и iPad, пока сайт не поставлен на экран.
+  const slides = React.useMemo(() => (ios ? [SLIDES[0], INSTALL_SLIDE, ...SLIDES.slice(1)] : SLIDES), [ios]);
   const primary = React.useRef<HTMLButtonElement>(null);
 
   const open = replay || (hydrated && !done && !hasPlan && !/\/cook$/.test(path) && !/^\/(login|register)/.test(path));
@@ -80,16 +96,16 @@ export function Tour() {
     primary.current?.focus();
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") close();
-      if (e.key === "ArrowRight") setI((v) => Math.min(v + 1, SLIDES.length - 1));
+      if (e.key === "ArrowRight") setI((v) => Math.min(v + 1, slides.length - 1));
       if (e.key === "ArrowLeft") setI((v) => Math.max(v - 1, 0));
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [open, close]);
+  }, [open, close, slides.length]);
 
   if (!open) return null;
-  const s = SLIDES[i];
-  const last = i === SLIDES.length - 1;
+  const s = slides[Math.min(i, slides.length - 1)];
+  const last = i >= slides.length - 1;
 
   return (
     <div className="fade-in fixed inset-0 z-[60] flex items-end justify-center bg-black/50 p-3 backdrop-blur-[2px] sm:items-center" role="dialog" aria-modal="true" aria-label="Обучение">
@@ -113,7 +129,7 @@ export function Tour() {
         </div>
 
         <div className="flex items-center gap-1.5 px-6" role="tablist" aria-label="Шаги обучения">
-          {SLIDES.map((_, k) => (
+          {slides.map((_, k) => (
             <button key={k} type="button" role="tab" aria-selected={k === i} aria-label={`Шаг ${k + 1}`} onClick={() => setI(k)} className={cn("h-2 cursor-pointer rounded-full transition-all duration-300", k === i ? "w-6 bg-primary" : "w-2 bg-border")} />
           ))}
         </div>

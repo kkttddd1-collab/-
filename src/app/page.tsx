@@ -1,6 +1,7 @@
 "use client";
 
 import { GuestNotice } from "@/components/guest-notice";
+import { InstallBanner } from "@/components/install-banner";
 import { NavArt, type NavArtName } from "@/components/nav-art";
 import { ArrowRight, CalendarDays, ListChecks, Refrigerator, SlidersHorizontal, Wallet } from "lucide-react";
 import Link from "next/link";
@@ -185,6 +186,7 @@ export default function HomePage() {
   const hydrated = useApp((s) => s.hydrated);
   return (
     <div className="space-y-8">
+      <InstallBanner />
       {hydrated && plan && <GuestNotice />}
       {hydrated && !plan && <EmptyHero />}
       {hydrated && plan && <WithCatalog>{(index) => <Today index={index} />}</WithCatalog>}

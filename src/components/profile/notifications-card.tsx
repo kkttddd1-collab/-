@@ -104,7 +104,7 @@ export function NotificationsCard() {
   if (supported === false)
     return (
       <p className="text-sm text-muted-foreground">
-        Этот браузер не поддерживает уведомления. На iPhone откройте сайт с экрана «Домой» (Поделиться → На экран «Домой»), на Android — в Chrome.
+        Этот браузер не поддерживает уведомления. На iPhone откройте сайт с экрана «Домой» (в Safari: Поделиться → На экран «Домой» → Добавить), на Android — в Chrome.
       </p>
     );
   if (server && !server.configured) return <p className="text-sm text-muted-foreground">Уведомления на сервере пока не настроены.</p>;
