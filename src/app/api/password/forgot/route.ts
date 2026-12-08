@@ -30,7 +30,7 @@ export async function POST(req: Request) {
       const token = await createResetToken(user.id, "user");
       const ok = await sendMail(
         email,
-        "Умная корзина: смена пароля",
+        "Самобранка: смена пароля",
         `Здравствуйте!\n\nЧтобы задать новый пароль, откройте ссылку (она действует 24 часа и работает один раз):\n${siteUrl()}/reset-password?token=${token}\n\nЕсли вы не просили сменить пароль, просто проигнорируйте это письмо — пароль останется прежним.`,
       );
       if (!ok) await queueForOwner(email);

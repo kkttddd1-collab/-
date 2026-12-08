@@ -7,10 +7,10 @@ self.addEventListener("push", (event) => {
   try {
     data = event.data ? event.data.json() : {};
   } catch {
-    data = { title: "Умная корзина", body: event.data ? event.data.text() : "" };
+    data = { title: "Самобранка", body: event.data ? event.data.text() : "" };
   }
   event.waitUntil(
-    self.registration.showNotification(data.title || "Умная корзина", {
+    self.registration.showNotification(data.title || "Самобранка", {
       body: data.body || "",
       icon: "/icon.png",
       badge: "/icon.png",

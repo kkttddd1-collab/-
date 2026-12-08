@@ -119,6 +119,13 @@ body {
   letter-spacing: -0.005em;
 }
 
+/* Слово «Самобранка» в логотипе */
+.font-wordmark {
+  font-family: var(--font-playfair), var(--font-serif);
+  font-weight: 600;
+  letter-spacing: 0;
+}
+
 * {
   border-color: var(--border);
 }

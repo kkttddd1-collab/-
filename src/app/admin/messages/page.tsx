@@ -52,7 +52,7 @@ export default async function AdminMessagesPage() {
             <p className="mt-2 whitespace-pre-wrap break-words text-sm">{m.message}</p>
             <div className="mt-2 text-sm">
               {m.email ? (
-                <a className="font-medium text-brand underline" href={`mailto:${m.email}?subject=${encodeURIComponent("Умная корзина: ответ на ваше сообщение")}`}>
+                <a className="font-medium text-brand underline" href={`mailto:${m.email}?subject=${encodeURIComponent("Самобранка: ответ на ваше сообщение")}`}>
                   Ответить: {m.email}
                 </a>
               ) : (

@@ -1,11 +1,12 @@
 "use client";
 
-import { CalendarDays, Home, ListChecks, Refrigerator, ShoppingBasket, User } from "lucide-react";
+import { CalendarDays, Home, ListChecks, Refrigerator, User } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useSession } from "next-auth/react";
 import * as React from "react";
 import { AppearanceButton } from "@/components/appearance-editor";
+import { BrandMark } from "@/components/brand-mark";
 import { CityBanner, CityButton, PricesAttribution } from "@/components/city-picker";
 import { NavArt, type NavArtName } from "@/components/nav-art";
 import { useCatalog } from "@/components/providers/catalog-provider";
@@ -51,13 +52,11 @@ function Logo({ large }: { large?: boolean }) {
   return (
     <Link
       href="/"
-      aria-label="Корзина: на главную"
-      className={cn("font-display press inline-flex items-center rounded-xl leading-none transition-colors hover:text-brand", large ? "gap-3 text-[34px]" : "h-10 gap-2 text-2xl")}
+      aria-label="Самобранка: на главную"
+      className={cn("press inline-flex items-center rounded-xl leading-none transition-colors hover:text-brand", large ? "gap-2.5 text-[26px]" : "h-10 gap-2 text-[22px]")}
     >
-      <span className={cn("grid shrink-0 place-items-center border border-primary/20 bg-primary-soft text-brand", large ? "size-[50px] rounded-[15px]" : "size-8 rounded-[10px]")}>
-        <ShoppingBasket className={large ? "size-[30px]" : "size-5"} strokeWidth={1.75} />
-      </span>
-      Корзина
+      <BrandMark size={large ? 50 : 34} />
+      <span className="font-wordmark">Самобранка</span>
     </Link>
   );
 }

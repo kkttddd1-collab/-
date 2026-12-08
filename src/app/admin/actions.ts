@@ -21,8 +21,8 @@ export async function createResetLink(rawEmail: string): Promise<ResetLinkResult
   const base = siteUrl() ?? (host ? `${host.startsWith("localhost") ? "http" : "https"}://${host}` : null);
   if (!base) return { ok: false, error: "Не удалось определить адрес сайта" };
   const url = `${base}/reset-password?token=${await createResetToken(user.id, "admin")}`;
-  const body = `Здравствуйте!\n\nВот ссылка, по которой можно задать новый пароль для «Умной корзины» (действует 24 часа, работает один раз):\n${url}\n\nВаши меню и настройки сохранятся.`;
-  return { ok: true, url, mailto: `mailto:${email}?subject=${encodeURIComponent("Умная корзина: смена пароля")}&body=${encodeURIComponent(body)}` };
+  const body = `Здравствуйте!\n\nВот ссылка, по которой можно задать новый пароль для «Самобранки» (действует 24 часа, работает один раз):\n${url}\n\nВаши меню и настройки сохранятся.`;
+  return { ok: true, url, mailto: `mailto:${email}?subject=${encodeURIComponent("Самобранка: смена пароля")}&body=${encodeURIComponent(body)}` };
 }
 
 export type TestMailResult = { ok: true; to: string } | { ok: false; error: string };
@@ -33,6 +33,6 @@ export async function sendTestMail(): Promise<TestMailResult> {
   if (!isAdminEmail(to) || !to) return { ok: false, error: "Нет доступа" };
   if (!mailConfigured()) return { ok: false, error: "Почта не настроена: задайте переменные в Vercel (см. README)" };
   if (!(await rateLimit(`testmail:${to}`, 5, 600))) return { ok: false, error: "Слишком часто. Подождите несколько минут." };
-  const ok = await sendMail(to, "Умная корзина: проверка почты", "Если вы читаете это письмо, отправка писем с сайта настроена правильно. Теперь ссылки для смены пароля будут приходить пользователям сами.");
+  const ok = await sendMail(to, "Самобранка: проверка почты", "Если вы читаете это письмо, отправка писем с сайта настроена правильно. Теперь ссылки для смены пароля будут приходить пользователям сами.");
   return ok ? { ok: true, to } : { ok: false, error: "Не удалось отправить. Проверьте ключи в Vercel (Environment Variables) и журнал функции." };
 }

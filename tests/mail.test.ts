@@ -28,7 +28,7 @@ describe("выбор провайдера почты", () => {
   });
   it("подпись отправителя для SMTP: свой MAIL_FROM или имя сервиса + ящик", async () => {
     const { smtpFrom } = await import("@/server/mail");
-    expect(smtpFrom({ SMTP_USER: "a@gmail.com" })).toBe("Умная корзина <a@gmail.com>");
+    expect(smtpFrom({ SMTP_USER: "a@gmail.com" })).toBe("Самобранка <a@gmail.com>");
     expect(smtpFrom({ SMTP_USER: "a@gmail.com", MAIL_FROM: "Корзина <x@y.ru>" })).toBe("Корзина <x@y.ru>");
   });
 });
@@ -62,7 +62,7 @@ describe("отправка", () => {
     const { sendMail } = await import("@/server/mail");
     expect(await sendMail("u@example.com", "Тема", "Текст")).toBe(true);
     expect(createTransport.mock.calls[0][0]).toMatchObject({ host: "smtp.gmail.com", port: 465, secure: true, auth: { user: "owner@gmail.com", pass: "abcd efgh ijkl mnop" } });
-    expect(sendMailMock).toHaveBeenCalledWith({ from: "Умная корзина <owner@gmail.com>", to: "u@example.com", subject: "Тема", text: "Текст" });
+    expect(sendMailMock).toHaveBeenCalledWith({ from: "Самобранка <owner@gmail.com>", to: "u@example.com", subject: "Тема", text: "Текст" });
     sendMailMock.mockRejectedValueOnce(new Error("Invalid login"));
     expect(await sendMail("u@example.com", "Тема", "Текст")).toBe(false);
   });

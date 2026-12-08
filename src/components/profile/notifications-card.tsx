@@ -126,7 +126,7 @@ export function NotificationsCard() {
     run(async () => {
       setProblem(null);
       if (!server?.publicKey) throw new Error("Сервер: уведомления ещё не настроены на сайте");
-      if (Notification.permission === "denied") throw new Error("Разрешение: уведомления запрещены. Откройте Настройки телефона → Уведомления → Умная корзина → «Разрешить уведомления»");
+      if (Notification.permission === "denied") throw new Error("Разрешение: уведомления запрещены. Откройте Настройки телефона → Уведомления → Самобранка → «Разрешить уведомления»");
       if (Notification.permission !== "granted") {
         const perm = await step("Разрешение", () => withTimeout(Notification.requestPermission(), 60000));
         if (perm !== "granted") throw new Error("Разрешение: вы не разрешили уведомления. Нажмите «Включить» ещё раз и выберите «Разрешить»");

@@ -22,7 +22,7 @@ export function mailConfigured(): boolean {
 
 /** Подпись «от кого» для SMTP: свой MAIL_FROM или имя сервиса + адрес почтового ящика. */
 export function smtpFrom(env: Record<string, string | undefined> = process.env): string {
-  return env.MAIL_FROM?.trim() || `Умная корзина <${env.SMTP_USER}>`;
+  return env.MAIL_FROM?.trim() || `Самобранка <${env.SMTP_USER}>`;
 }
 
 function smtpTransport(env: Record<string, string | undefined> = process.env) {

@@ -1,9 +1,10 @@
 "use client";
 
-import { CalendarDays, ChefHat, ListChecks, Palette, Refrigerator, ShoppingBasket, X } from "lucide-react";
+import { CalendarDays, ChefHat, ListChecks, Palette, Refrigerator, X } from "lucide-react";
 import { usePathname } from "next/navigation";
 import * as React from "react";
 import { create } from "zustand";
+import { BrandMark } from "@/components/brand-mark";
 import { NavArt } from "@/components/nav-art";
 import { StepVisual } from "@/components/recipes/step-visual";
 import { Button } from "@/components/ui/button";
@@ -19,9 +20,9 @@ export const useTour = create<{ replay: boolean; start: () => void; end: () => v
 
 const SLIDES: { icon: React.ReactNode; title: string; text: string; art?: React.ReactNode }[] = [
   {
-    icon: <ShoppingBasket className="size-10" />,
+    icon: <BrandMark size={72} className="rounded-2xl shadow-none" />,
     title: "Добро пожаловать",
-    text: "«Корзина» составит меню под ваш бюджет и соберёт список покупок. Покажем за минуту, как всё устроено. Подробная инструкция есть в профиле: «Как пользоваться».",
+    text: "«Самобранка» составит меню под ваш бюджет и соберёт список покупок. Покажем за минуту, как всё устроено. Подробная инструкция есть в профиле: «Как пользоваться».",
   },
   {
     icon: <NavArt name="planner" className="size-14" />,
