@@ -219,20 +219,22 @@ body {
     transform: none;
   }
 }
+/* Окно по центру экрана держится на отдельном свойстве `translate` (классы -translate-x/y-1/2 в dialog.tsx).
+   Поэтому в кадрах нельзя снова смещать на -50%: смещения сложатся, и окно сначала окажется вне центра. */
 @keyframes dialog-pop {
   from {
     opacity: 0;
-    transform: translate(-50%, -48%) scale(0.96);
+    transform: translateY(8px) scale(0.96);
   }
   to {
     opacity: 1;
-    transform: translate(-50%, -50%) scale(1);
+    transform: none;
   }
 }
 @keyframes dialog-pop-out {
   to {
     opacity: 0;
-    transform: translate(-50%, -48%) scale(0.97);
+    transform: translateY(4px) scale(0.97);
   }
 }
 
