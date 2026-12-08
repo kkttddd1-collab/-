@@ -53,10 +53,13 @@ function Logo({ large }: { large?: boolean }) {
     <Link
       href="/"
       aria-label="Самобранка: на главную"
-      className={cn("press inline-flex items-center rounded-xl leading-none transition-colors hover:text-brand", large ? "gap-2.5 text-[26px]" : "h-10 gap-2 text-[22px]")}
+      className={cn("press inline-flex items-center rounded-xl leading-none transition-colors hover:text-brand", large ? "gap-2.5" : "h-10 gap-2")}
     >
       <BrandMark size={large ? 50 : 34} />
-      <span className="font-wordmark">Самобранка</span>
+      <span className="flex min-w-0 flex-col">
+        <span className={cn("font-wordmark", large ? "text-[26px]" : "text-[22px]")}>Самобранка</span>
+        <span className={cn("whitespace-nowrap font-normal text-muted-foreground", large ? "mt-1.5 text-[12.5px]" : "mt-1 text-[10.5px]")}>меню и покупки на неделю</span>
+      </span>
     </Link>
   );
 }
