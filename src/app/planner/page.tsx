@@ -144,7 +144,7 @@ function PlannerForm({ index }: { index: CatalogIndex }) {
           </div>
         </aside>
       </div>
-      <div className="sticky bottom-[calc(5.2rem+max(env(safe-area-inset-bottom)-0.875rem,0px))] z-30 -mx-4 mt-6 border-y bg-card/95 px-4 py-3 backdrop-blur sm:-mx-6 lg:hidden">
+      <div className="sticky bottom-[calc(var(--bottom-nav-h)-4px)] z-30 -mx-4 mt-6 border-y bg-card/95 px-4 py-3 backdrop-blur sm:-mx-6 lg:hidden">
         <div className="mx-auto flex max-w-lg items-center gap-3">
           <div className="min-w-0 flex-1 text-xs text-muted-foreground">
             <div className="text-base font-medium text-foreground tabular">{formatMoney(effectiveBudget(settings))}</div>

@@ -205,7 +205,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </div>
       </aside>
 
-      <div className="flex min-h-dvh min-w-0 flex-1 flex-col">
+      <div className="flex min-h-dvh min-w-0 flex-1 flex-col pb-[var(--bottom-nav-h)] print:pb-0 lg:pb-0">
         {/* Шапка (компьютер): ссылки слева, тема и профиль справа */}
         <header className="sticky top-0 z-30 hidden items-center justify-between gap-4 border-b bg-background/95 px-6 backdrop-blur print:hidden lg:flex xl:px-10">
           <QuickLinks path={path} />
@@ -237,8 +237,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         <footer className="mx-auto w-full max-w-6xl px-4 pb-4 print:hidden sm:px-6 lg:px-10">
           <PricesAttribution />
         </footer>
-        {/* Нижняя панель (телефон и планшет) */}
-        <nav className="sticky bottom-0 z-40 border-t bg-background print:hidden lg:hidden" aria-label="Основная навигация" style={{ paddingBottom: "max(env(safe-area-inset-bottom), 0.875rem)" }}>
+        {/* Нижняя панель (телефон и планшет). Закреплена через fixed, а не sticky: на iPhone липкая панель отстаёт от прокрутки,
+            «плавает» и пропадает. Место под неё отдано отступом колонки (--bottom-nav-h). */}
+        <nav className="fixed inset-x-0 bottom-0 z-40 border-t bg-background print:hidden lg:hidden" aria-label="Основная навигация" style={{ paddingBottom: "max(env(safe-area-inset-bottom), 0.875rem)", transform: "translateZ(0)" }}>
           <div className="relative mx-auto grid max-w-md grid-cols-5 px-3 pt-2 pb-2">
             <span
               aria-hidden
