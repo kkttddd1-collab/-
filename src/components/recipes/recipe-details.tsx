@@ -1,9 +1,10 @@
 "use client";
 
-import { Clock, Flame, Heart, Users } from "lucide-react";
+import { Heart, Users } from "lucide-react";
 import Link from "next/link";
 import * as React from "react";
 import { RecipeImage } from "@/components/common";
+import { MetaArt } from "@/components/meta-art";
 import { PantryCheck } from "./pantry-check";
 
 import { Button, ButtonArt } from "@/components/ui/button";
@@ -41,14 +42,17 @@ export function RecipeDetails({
 
   return (
     <div className="space-y-5">
-      <div className="relative overflow-hidden rounded-2xl">
-        <RecipeImage recipe={recipe} size="lg" className="aspect-[16/9] w-full" />
+      <div className="card-menu relative overflow-hidden rounded-2xl">
+        <span aria-hidden className="awning" />
+        <div className="dish-stage">
+          <RecipeImage recipe={recipe} size="lg" className="aspect-[16/9] w-full" />
+        </div>
         <button
           type="button"
           onClick={() => toggleFavorite(recipe.id)}
           aria-pressed={fav}
           aria-label={fav ? "Убрать из избранного" : "В избранное"}
-          className="absolute right-3 top-3 grid size-10 place-items-center rounded-lg bg-card/90 cursor-pointer"
+          className="frame absolute right-3 top-5 z-10 grid size-10 place-items-center rounded-lg bg-card cursor-pointer"
         >
           <Heart className={cn("size-5", fav ? "fill-danger text-danger" : "text-muted-foreground")} />
         </button>
@@ -56,18 +60,28 @@ export function RecipeDetails({
 
       <div className="flex flex-wrap gap-2">
         {recipe.mealTypes.map((m) => (
-          <Badge key={m} tone="primary">
+          <Badge key={m} tone="primary" className="frame px-2.5 py-1 text-[13px]">
             {MEAL_LABELS[m]}
           </Badge>
         ))}
         {recipe.methods.map((m) => (
-          <Badge key={m}>{METHOD_LABELS[m]}</Badge>
+          <Badge key={m} className="frame px-2.5 py-1 text-[13px]">
+            {METHOD_LABELS[m]}
+          </Badge>
         ))}
-        {recipe.gentle && <Badge tone="success">Деликатное</Badge>}
-        {recipe.custom && <Badge tone="accent">Мой рецепт</Badge>}
+        {recipe.gentle && (
+          <Badge tone="success" className="frame px-2.5 py-1 text-[13px]">
+            Деликатное
+          </Badge>
+        )}
+        {recipe.custom && (
+          <Badge tone="accent" className="frame px-2.5 py-1 text-[13px]">
+            Мой рецепт
+          </Badge>
+        )}
       </div>
 
-      <div className="grid grid-cols-4 gap-2 rounded-2xl bg-muted p-3 text-center">
+      <div className="frame grid grid-cols-4 gap-2 rounded-2xl bg-[var(--icon-soft)] p-3 text-center">
         {[
           ["Ккал", recipe.kcal],
           ["Белки", `${recipe.protein} г`],
@@ -75,7 +89,7 @@ export function RecipeDetails({
           ["Углев.", `${recipe.carbs} г`],
         ].map(([k, v]) => (
           <div key={k}>
-            <div className="text-base font-medium tabular">{v}</div>
+            <div className="font-display text-xl text-brand tabular">{v}</div>
             <div className="text-xs text-muted-foreground">{k}</div>
           </div>
         ))}
@@ -85,10 +99,10 @@ export function RecipeDetails({
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-4 text-sm text-muted-foreground">
           <span className="flex items-center gap-1.5">
-            <Clock className="size-4" /> {recipe.timeMin} мин
+            <MetaArt name="clock" className="size-5" /> {recipe.timeMin} мин
           </span>
           <span className="flex items-center gap-1.5">
-            <Flame className="size-4" /> {Math.round(recipe.kcal * servings)} ккал всего
+            <MetaArt name="flame" className="size-5" /> {Math.round(recipe.kcal * servings)} ккал всего
           </span>
         </div>
         <div className="flex items-center gap-2">
@@ -98,23 +112,25 @@ export function RecipeDetails({
       </div>
 
       <div>
-        <div className="mb-2 flex items-baseline justify-between">
-          <h3 className="font-medium">Ингредиенты</h3>
-          <span className="text-sm text-muted-foreground">
+        <h3 className="menu-h font-display text-lg">Ингредиенты</h3>
+        <p className="mb-3 mt-2 flex items-center gap-1.5 text-sm text-muted-foreground">
+          <MetaArt name="coin" className="size-5" />
+          <span>
             ≈ <b className="text-foreground tabular">{formatMoney(cost)}</b> · {formatMoney(cost / Math.max(servings, 0.5))}/порция
           </span>
-        </div>
-        <ul className="divide-y rounded-xl border">
+        </p>
+        <ul className="frame rounded-xl bg-[var(--icon-soft)] py-1.5">
           {recipe.ingredients.map((ing) => {
             const pid = overrides[ing.productId] ?? ing.productId;
             const p = index.products.get(pid);
             const replaced = pid !== ing.productId;
             return (
-              <li key={ing.productId} className="flex items-center justify-between gap-3 px-3 py-2 text-sm">
+              <li key={ing.productId} className="flex items-baseline gap-2 px-3.5 py-1.5 text-sm">
                 <span>
                   {p?.name ?? pid}
                   {replaced && <span className="block text-xs text-muted-foreground">вместо «{index.products.get(ing.productId)?.name}»</span>}
                 </span>
+                <i aria-hidden className="leader" />
                 <span className="shrink-0 font-medium tabular">{p ? formatQty(ing.amount * servings, p.unit) : ing.amount}</span>
               </li>
             );
@@ -133,12 +149,12 @@ export function RecipeDetails({
 
       {recipe.steps.length > 0 && (
         <div>
-          <h3 className="mb-2 font-medium">Пошаговый рецепт</h3>
-          <ol className="space-y-3">
+          <h3 className="menu-h mb-3 font-display text-lg">Пошаговый рецепт</h3>
+          <ol className="space-y-3.5">
             {recipe.steps.map((step, i) => (
               <li key={i} className="flex gap-3 text-sm">
-                <span className="grid size-6 shrink-0 place-items-center rounded-full bg-primary-soft text-xs font-medium text-brand">{i + 1}</span>
-                <span className="pt-0.5 leading-relaxed">{step}</span>
+                <span className="font-display w-6 shrink-0 text-center text-[28px] leading-none text-brand">{i + 1}</span>
+                <span className="pt-1 leading-relaxed">{step}</span>
               </li>
             ))}
           </ol>

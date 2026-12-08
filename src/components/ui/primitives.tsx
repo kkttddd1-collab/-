@@ -185,10 +185,11 @@ export function Chip({
   tone?: "primary" | "danger" | "accent";
   className?: string;
 } & Omit<React.ButtonHTMLAttributes<HTMLButtonElement>, "onClick">) {
+  // Выбранный фильтр: главный — томатная заливка, «опасный» и «акцентный» — мягкая заливка со своей рамкой.
   const tones = {
-    primary: "border-primary bg-primary-soft text-brand",
-    danger: "border-danger bg-danger-soft text-danger",
-    accent: "border-accent bg-accent-soft text-warning",
+    primary: "bg-primary text-primary-foreground",
+    danger: "bg-danger-soft text-danger [--chip-on:var(--danger)]",
+    accent: "bg-accent-soft text-warning [--chip-on:var(--accent)]",
   };
   return (
     <button
@@ -196,8 +197,8 @@ export function Chip({
       aria-pressed={selected}
       onClick={onClick}
       className={cn(
-        "inline-flex items-center gap-1.5 rounded-[10px] border px-3 py-2.5 text-sm transition-colors cursor-pointer sm:py-1.5 [&_svg]:size-3.5",
-        selected ? tones[tone] : "border-border bg-card text-foreground hover:bg-muted",
+        "chip-frame inline-flex items-center gap-1.5 rounded-[10px] px-3 py-2.5 text-sm transition-colors cursor-pointer sm:py-1.5 [&_svg]:size-3.5",
+        selected ? tones[tone] : "bg-card text-foreground hover:bg-primary-soft",
         className,
       )}
       {...rest}

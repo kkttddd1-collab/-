@@ -1,10 +1,11 @@
 "use client";
 
-import { Clock, Feather, Flame, Heart, Leaf, Link2, Plus, Search, ShieldCheck } from "lucide-react";
+import { Clock, Feather, Heart, Leaf, Link2, Plus, Search, ShieldCheck } from "lucide-react";
 import Link from "next/link";
 import * as React from "react";
 import { RecipeImage, WithCatalog } from "@/components/common";
 import { PageHeader } from "@/components/layout/app-shell";
+import { MetaArt } from "@/components/meta-art";
 import { Button, ButtonArt } from "@/components/ui/button";
 import { Badge, Chip, EmptyState, Input } from "@/components/ui/primitives";
 import { checkRecipe } from "@/domain/filters";
@@ -115,24 +116,41 @@ function RecipesView({ index }: { index: CatalogIndex }) {
             const fav = favorites.includes(r.id);
             const cost = dishCost(index, r, 1, settings.storeIds, check.overrides);
             return (
-              <article key={r.id} className="group relative overflow-hidden rounded-2xl border bg-card">
+              <article key={r.id} className="card-menu group relative overflow-hidden rounded-2xl bg-card">
+                <span aria-hidden className="awning" />
                 <Link href={`/recipes/${r.id}`} className="block">
-                  <RecipeImage recipe={r} className="aspect-[4/3] w-full" />
+                  <div className="dish-stage">
+                    <RecipeImage recipe={r} className="aspect-[4/3] w-full" />
+                  </div>
                   <div className="p-3">
                     <h2 className="font-display line-clamp-2 text-[15px] leading-5 group-hover:text-brand">{r.name}</h2>
                     <div className="mt-1.5 flex flex-wrap gap-x-2.5 gap-y-1 text-xs text-muted-foreground">
                       <span className="flex items-center gap-1">
-                        <Clock className="size-3" /> {r.timeMin} мин
+                        <MetaArt name="clock" /> {r.timeMin} мин
                       </span>
                       <span className="flex items-center gap-1">
-                        <Flame className="size-3" /> {r.kcal}
+                        <MetaArt name="flame" /> {r.kcal}
                       </span>
-                      <span className="tabular">≈ {formatMoney(cost)}/порц.</span>
+                      <span className="flex items-center gap-1 tabular">
+                        <MetaArt name="coin" /> ≈ {formatMoney(cost)}/порц.
+                      </span>
                     </div>
                     <div className="mt-1.5 flex flex-wrap gap-1">
-                      {isHealthy(r, index.products) && <Badge tone="primary">ПП</Badge>}
-                      {r.gentle && <Badge tone="success">деликатное</Badge>}
-                      {r.custom && <Badge tone="accent">мой рецепт</Badge>}
+                      {isHealthy(r, index.products) && (
+                        <Badge tone="primary" className="frame">
+                          ПП
+                        </Badge>
+                      )}
+                      {r.gentle && (
+                        <Badge tone="success" className="frame">
+                          деликатное
+                        </Badge>
+                      )}
+                      {r.custom && (
+                        <Badge tone="accent" className="frame">
+                          мой рецепт
+                        </Badge>
+                      )}
                     </div>
                     {!check.allowed && (
                       <Badge tone="danger" className="mt-1.5">
@@ -146,7 +164,7 @@ function RecipesView({ index }: { index: CatalogIndex }) {
                   onClick={() => toggleFavorite(r.id)}
                   aria-pressed={fav}
                   aria-label={fav ? `Убрать «${r.name}» из избранного` : `Добавить «${r.name}» в избранное`}
-                  className="absolute right-2 top-2 grid size-9 place-items-center rounded-lg bg-card/90 cursor-pointer"
+                  className="frame absolute right-2 top-4 z-10 grid size-9 place-items-center rounded-lg bg-card cursor-pointer"
                 >
                   <Heart className={cn("size-4", fav ? "fill-danger text-danger" : "text-muted-foreground")} />
                 </button>

@@ -27,7 +27,7 @@ export function PantryCheck({ recipe, index, servings, overrides }: { recipe: Re
   const listCount = visibleBuyItems(buyList).length;
 
   return (
-    <div className="rounded-2xl border bg-card p-4">
+    <div className="frame rounded-2xl bg-card p-4">
       <div className="mb-3 flex items-center gap-2 font-medium">
         <Refrigerator className="size-5 text-brand" /> Холодильник
       </div>

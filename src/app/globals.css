@@ -37,6 +37,13 @@
   --icon-line: #5a3a1e;
   --icon-soft: #fff1d6;
   --icon-pan: #5a4a42;
+  /* Рецепты: полосатый навес и кремовая «сцена» под блюдом */
+  --awn-a: #d63b2b;
+  --awn-b: #f6dfae;
+  --stage-1: #fff3d6;
+  --stage-2: #f6dfae;
+  --scallop-lg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='12'%3E%3Cpath d='M0 0h28v5a7 7 0 0 1-14 0 7 7 0 0 1-14 0z'/%3E%3C/svg%3E");
+  --scallop-sm: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='8'%3E%3Cpath d='M0 0h20v3a5 5 0 0 1-10 0 5 5 0 0 1-10 0z'/%3E%3C/svg%3E");
   /* Вторичные смысловые цвета: только для статусов */
   --accent: #b5530d;
   --accent-soft: #f3e8da;
@@ -66,6 +73,9 @@
   --icon-line: #f2e0c4;
   --icon-soft: #3a2d20;
   --icon-pan: #8a7468;
+  --awn-b: #f2e0c4;
+  --stage-1: #3d3022;
+  --stage-2: #33281c;
   --accent: #f0a15a;
   --accent-soft: #28231b;
   --success: #4cc38a;
@@ -405,6 +415,76 @@ body {
 }
 .btn-warm:not(.bg-primary) .btn-art {
   margin-left: -4px;
+}
+
+/* ───────── Рецепты: «меню ресторана» ───────── */
+/* Полосатый зубчатый навес, как на значке: красные и кремовые полосы с волнистым краем. */
+.awning {
+  position: absolute;
+  inset: 0 0 auto 0;
+  z-index: 1;
+  height: 12px;
+  pointer-events: none;
+  background: linear-gradient(90deg, var(--awn-b) 50%, var(--awn-a) 50%) 0 0 / 28px 100%;
+  -webkit-mask: var(--scallop-lg) repeat-x 0 0 / 28px 12px;
+  mask: var(--scallop-lg) repeat-x 0 0 / 28px 12px;
+}
+/* Заголовок раздела с мелкой каймой-навесом под ним. */
+.menu-h::after {
+  content: "";
+  display: block;
+  height: 8px;
+  margin-top: 6px;
+  background: linear-gradient(90deg, var(--awn-b) 50%, var(--awn-a) 50%) 0 0 / 20px 100%;
+  -webkit-mask: var(--scallop-sm) repeat-x 0 0 / 20px 8px;
+  mask: var(--scallop-sm) repeat-x 0 0 / 20px 8px;
+}
+/* Кремовая «сцена» под блюдом: рисунок блюда прозрачный и показывает её. */
+.dish-stage {
+  --dish-bg: transparent;
+  position: relative;
+  background: radial-gradient(circle at 50% 55%, var(--stage-1), var(--stage-2));
+}
+/* Карточка блюда и блок рецепта: тёплая рамка и небольшая жёсткая тень снизу. */
+.card-menu {
+  border: calc(var(--bw) * 1.5) solid color-mix(in srgb, var(--icon-line) 38%, var(--border));
+  box-shadow:
+    0 2px 0 color-mix(in srgb, var(--icon-line) 28%, transparent),
+    0 12px 22px -16px var(--shadow-tint);
+}
+@media (hover: hover) {
+  .card-menu {
+    transition:
+      translate 0.2s var(--ease-out),
+      box-shadow 0.2s var(--ease-out);
+  }
+  .card-menu:hover {
+    translate: 0 -2px;
+    box-shadow:
+      0 4px 0 color-mix(in srgb, var(--icon-line) 38%, transparent),
+      0 14px 24px -16px var(--shadow-tint);
+  }
+}
+/* Мелкие плашки (значки «ПП», «Обед», сердечко): тонкая тёплая рамка. */
+.frame {
+  border: calc(var(--bw) * 1.5) solid color-mix(in srgb, var(--icon-line) 42%, transparent);
+}
+/* Фильтры-«таблетки»: тонкая рамка и лёгкая тень; выбранный темнее и с плотным контуром. */
+.chip-frame {
+  border: calc(var(--bw) * 1.5) solid color-mix(in srgb, var(--icon-line) 45%, transparent);
+  box-shadow: 0 1.5px 0 color-mix(in srgb, var(--icon-line) 28%, transparent);
+}
+.chip-frame[aria-pressed="true"] {
+  border-color: var(--chip-on, var(--icon-line));
+  box-shadow: 0 1.5px 0 var(--chip-on, var(--icon-line));
+}
+/* Строки ингредиентов как в меню: название, точки, количество. */
+.leader {
+  flex: 1;
+  min-width: 12px;
+  align-self: end;
+  margin-bottom: 0.35em;
+  border-bottom: 2px dotted color-mix(in srgb, var(--foreground) 32%, transparent);
 }
 
 /* Полоса прогресса заполняется при появлении. */
