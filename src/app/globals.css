@@ -383,16 +383,17 @@ body {
    «Кольцо вокруг главной кнопки» задаёт глубину тени, «свечение» — мягкий отсвет под ней, «толщина рамок» — толщину контура. */
 .btn-warm {
   --depth: calc(var(--rp) * 0.75 * var(--ds, 1));
-  border: solid var(--icon-line);
+  /* Цвет контура и «ступеньки»: по умолчанию тёплый коричневый; у опасных кнопок (удаление) задаётся красным через --btn-line. */
+  border: solid var(--btn-line, var(--icon-line));
   border-width: calc(var(--bw) * 2);
   box-shadow:
-    0 var(--depth) 0 var(--icon-line),
+    0 var(--depth) 0 var(--btn-line, var(--icon-line)),
     0 calc(var(--depth) + 6px) 14px -8px color-mix(in srgb, var(--primary) calc(var(--sb) * 100%), transparent);
 }
 .btn-warm:active {
   translate: 0 max(calc(var(--depth) - 1px), 0px);
   scale: 1;
-  box-shadow: 0 1px 0 var(--icon-line);
+  box-shadow: 0 1px 0 var(--btn-line, var(--icon-line));
 }
 .btn-warm:focus-visible {
   outline: 3px solid color-mix(in srgb, var(--primary) 60%, transparent);

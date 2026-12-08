@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowLeft, Trash2 } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import * as React from "react";
@@ -21,7 +21,7 @@ import type { MealType, Recipe } from "@/domain/types";
 import { MEAL_LABELS } from "@/lib/labels";
 import { useApp } from "@/store/app-store";
 
-function AddToMenu({ recipe, index }: { recipe: Recipe; index: CatalogIndex }) {
+function AddToMenu({ recipe, index, className }: { recipe: Recipe; index: CatalogIndex; className?: string }) {
   const plan = useApp((s) => s.plan);
   const updatePlan = useApp((s) => s.updatePlan);
   const [open, setOpen] = React.useState(false);
@@ -35,7 +35,7 @@ function AddToMenu({ recipe, index }: { recipe: Recipe; index: CatalogIndex }) {
   });
   return (
     <>
-      <Button size="sm" onClick={() => setOpen(true)} disabled={allergy} title={allergy ? "Содержит аллерген из ваших ограничений" : undefined}>
+      <Button size="sm" className={className} onClick={() => setOpen(true)} disabled={allergy} title={allergy ? "Содержит аллерген из ваших ограничений" : undefined}>
         <ButtonArt name="planner" /> В меню
       </Button>
       <Dialog open={open} onOpenChange={setOpen}>
@@ -94,31 +94,12 @@ function RecipePageView({ index, id }: { index: CatalogIndex; id: string }) {
         <Button variant="ghost" size="sm" onClick={() => router.back()}>
           <ArrowLeft /> Назад
         </Button>
-        <div className="flex gap-2">
-          {recipe.custom && (
-            <>
-              <Button variant="outline" size="sm" asChild>
-                <Link href={`/recipes/new?id=${recipe.id}`}>
-                  <ButtonArt name="edit" /> Изменить
-                </Link>
-              </Button>
-              <Button
-                variant="danger"
-                size="sm"
-                onClick={() => {
-                  if (!confirm("Удалить рецепт?")) return;
-                  removeRecipe(recipe.id);
-                  toast("Рецепт удалён");
-                  router.push("/recipes");
-                }}
-              >
-                <Trash2 /> Удалить
-              </Button>
-            </>
-          )}
+        <div className="grid w-full grid-cols-2 gap-2.5 sm:flex sm:w-auto">
+          <AddToMenu recipe={recipe} index={index} className="w-full sm:w-auto" />
           <Button
             variant="outline"
             size="sm"
+            className="w-full sm:w-auto"
             onClick={() =>
               shareText(
                 recipe.name,
@@ -134,7 +115,28 @@ function RecipePageView({ index, id }: { index: CatalogIndex; id: string }) {
           >
             <ButtonArt name="share" /> Поделиться
           </Button>
-          <AddToMenu recipe={recipe} index={index} />
+          {recipe.custom && (
+            <>
+              <Button variant="outline" size="sm" asChild className="w-full sm:w-auto">
+                <Link href={`/recipes/new?id=${recipe.id}`}>
+                  <ButtonArt name="edit" /> Изменить
+                </Link>
+              </Button>
+              <Button
+                variant="danger"
+                size="sm"
+                className="w-full sm:w-auto"
+                onClick={() => {
+                  if (!confirm("Удалить рецепт?")) return;
+                  removeRecipe(recipe.id);
+                  toast("Рецепт удалён");
+                  router.push("/recipes");
+                }}
+              >
+                <ButtonArt name="trash" /> Удалить
+              </Button>
+            </>
+          )}
         </div>
       </div>
       <h1 className="font-display mb-4 text-2xl leading-tight lg:text-3xl">{recipe.name}</h1>

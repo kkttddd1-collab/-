@@ -1,6 +1,6 @@
 "use client";
 
-import { Camera, Crown, Plus, Star, Trash2, TrendingDown } from "lucide-react";
+import { Camera, Crown, Plus, Star, TrendingDown } from "lucide-react";
 import Link from "next/link";
 import * as React from "react";
 import { toast } from "sonner";
@@ -12,7 +12,7 @@ import { PageHeader } from "@/components/layout/app-shell";
 import { AddStoreDialog } from "@/components/stores/add-store-dialog";
 import { PriceImportDialog } from "@/components/stores/price-import-dialog";
 import { PriceEditor } from "@/components/stores/price-editor";
-import { Button } from "@/components/ui/button";
+import { Button, ButtonArt } from "@/components/ui/button";
 import { Badge, Segmented, Switch } from "@/components/ui/primitives";
 import { computeNeeds } from "@/domain/aggregate";
 import { compareStores } from "@/domain/compare";
@@ -130,7 +130,7 @@ function StoresView({ index }: { index: CatalogIndex }) {
                       }
                     }}
                   >
-                    <Trash2 /> Удалить
+                    <ButtonArt name="trash" /> Удалить
                   </Button>
                 )}
               </div>

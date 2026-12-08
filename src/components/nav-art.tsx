@@ -6,7 +6,7 @@ import { cn } from "@/lib/utils";
  * (томатно-красный навес, зелень, жёлтый, плетёная корзина). Контур и светлая заливка берутся из
  * переменных `--icon-line` и `--icon-soft` (в тёмной теме они меняются), цвета деталей постоянные.
  */
-export type NavArtName = "home" | "menu" | "list" | "fridge" | "planner" | "recipes" | "cook" | "leftovers" | "buy" | "stores" | "profile" | "share" | "edit";
+export type NavArtName = "home" | "menu" | "list" | "fridge" | "planner" | "recipes" | "cook" | "leftovers" | "buy" | "stores" | "profile" | "share" | "edit" | "trash" | "refresh" | "add";
 
 const LINE = "var(--icon-line)";
 const SOFT = "var(--icon-soft)";
@@ -185,6 +185,31 @@ function Shapes({ name }: { name: NavArtName }) {
           <path d="M22.4 40.2 24 44l1.6-3.8Z" fill={LINE} stroke="none" />
         </g>
       );
+    case "trash":
+      // Плетёная корзина-ведро с красной крышкой
+      return (
+        <>
+          <rect x="19" y="4" width="10" height="6" rx="2.4" fill={RED} />
+          <path d="M11 16h26l-2.4 25a3.2 3.2 0 0 1-3.2 2.9H16.6a3.2 3.2 0 0 1-3.2-2.9Z" fill={WICKER} />
+          <Line d="M19.5 22v15M24 22v15M28.5 22v15" color={WICKER_DARK} w={2.2} />
+          <rect x="6" y="10" width="36" height="7" rx="3.5" fill={RED} />
+        </>
+      );
+    case "refresh":
+      // Две круговые стрелки: зелёная и жёлтая
+      return (
+        <>
+          <path d="M10.84 19.21A14 14 0 0 1 37.16 19.21" stroke={LINE} strokeWidth="8" />
+          <path d="M37.16 28.79A14 14 0 0 1 10.84 28.79" stroke={LINE} strokeWidth="8" />
+          <path d="M10.84 19.21A14 14 0 0 1 37.16 19.21" stroke={GREEN} strokeWidth="4.2" />
+          <path d="M37.16 28.79A14 14 0 0 1 10.84 28.79" stroke={YELLOW} strokeWidth="4.2" />
+          <path d="M42.3 17.3 39 25l-7-3.9Z" fill={GREEN} />
+          <path d="M5.7 30.7 9 23l7 3.9Z" fill={YELLOW} />
+        </>
+      );
+    case "add":
+      // Красный плюс
+      return <path d="M20 8h8a2 2 0 0 1 2 2v8h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-8v8a2 2 0 0 1-2 2h-8a2 2 0 0 1-2-2v-8h-8a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h8v-8a2 2 0 0 1 2-2Z" fill={RED} />;
     case "stores":
       // Прилавок под полосатым навесом
       return (

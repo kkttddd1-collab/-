@@ -14,7 +14,7 @@ export const buttonVariants = cva(
         outline: "btn-warm bg-[var(--icon-soft)] text-foreground hover:bg-primary-soft sm:hover:-translate-y-0.5",
         ghost: "hover:bg-muted",
         soft: "bg-primary-soft text-brand hover:bg-primary-soft/70",
-        danger: "bg-danger-soft text-danger hover:bg-danger-soft/70",
+        danger: "btn-warm [--btn-line:var(--danger)] bg-danger-soft text-danger hover:bg-danger-soft/70 sm:hover:-translate-y-0.5",
         link: "text-brand underline-offset-4 hover:underline px-0 h-auto",
       },
       size: {

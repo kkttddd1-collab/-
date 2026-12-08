@@ -1,6 +1,6 @@
 "use client";
 
-import { AlertTriangle, CalendarDays, Plus, RefreshCw, Trash2, Share2 } from "lucide-react";
+import { AlertTriangle, CalendarDays } from "lucide-react";
 import Link from "next/link";
 import * as React from "react";
 import { toast } from "sonner";
@@ -86,10 +86,23 @@ function MenuView({ index, plan }: { index: CatalogIndex; plan: MenuPlan }) {
         title="Моё меню"
         description={`${plan.days.length} ${plural(plan.days.length, "день", "дня", "дней")} · создано ${new Date(plan.createdAt).toLocaleDateString("ru-RU")}`}
         actions={
-          <>
+          <div className="grid w-full grid-cols-2 gap-2.5 max-[350px]:grid-cols-1 sm:w-[24rem] xl:flex xl:w-auto xl:flex-wrap">
+            <Button asChild className="w-full px-3 xl:w-auto xl:px-4">
+              <Link href="/shopping">
+                <ButtonArt name="list" /> Список покупок
+              </Link>
+            </Button>
+            <Button variant="outline" asChild className="w-full px-3 xl:w-auto xl:px-4">
+              <Link href="/planner">
+                <ButtonArt name="planner" /> Новое меню
+              </Link>
+            </Button>
+            <Button variant="outline" className="w-full px-3 xl:w-auto xl:px-4" onClick={() => shareText("Меню", menuShareText(plan, (id) => index.recipes.get(id)?.name))}>
+              <ButtonArt name="share" /> Поделиться
+            </Button>
             <Button
-              variant="ghost"
-              className="text-danger hover:bg-danger-soft"
+              variant="danger"
+              className="w-full px-3 xl:w-auto xl:px-4"
               onClick={async () => {
                 if (!confirm("Удалить это меню и список покупок? Вернуть их будет нельзя.")) return;
                 // Меню автоматически сохраняется в историю аккаунта — убираем и оттуда, иначе оно вернётся.
@@ -105,22 +118,9 @@ function MenuView({ index, plan }: { index: CatalogIndex; plan: MenuPlan }) {
                 toast.success("Меню удалено");
               }}
             >
-              <Trash2 /> Удалить
+              <ButtonArt name="trash" /> Удалить
             </Button>
-            <Button variant="outline" onClick={() => shareText("Меню", menuShareText(plan, (id) => index.recipes.get(id)?.name))}>
-              <Share2 /> Поделиться
-            </Button>
-            <Button variant="outline" asChild>
-              <Link href="/planner">
-                <ButtonArt name="planner" /> Новое меню
-              </Link>
-            </Button>
-            <Button asChild>
-              <Link href="/shopping">
-                <ButtonArt name="list" /> Список покупок
-              </Link>
-            </Button>
-          </>
+          </div>
         }
       />
 
@@ -170,19 +170,20 @@ function MenuView({ index, plan }: { index: CatalogIndex; plan: MenuPlan }) {
               ≈ {formatMoney(stats.cost)} · {stats.kcal} ккал на человека
             </p>
           </div>
-          <div className="flex flex-wrap gap-2">
+          <div className="grid w-full grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] gap-2.5 max-[350px]:grid-cols-1 sm:flex sm:w-auto">
             <Button
               variant="outline"
               size="sm"
+              className="w-full px-2.5 sm:w-auto sm:px-3"
               onClick={() => {
                 updatePlan((p) => regenerateDay(p, current.index, index, { favorites, pantry, seed: Date.now() }));
                 toast.success(`День ${current.index + 1} обновлён, корзина пересчитана`);
               }}
             >
-              <RefreshCw /> Перегенерировать день
+              <ButtonArt name="refresh" /> Перегенерировать день
             </Button>
-            <Button variant="soft" size="sm" onClick={() => setAdding(true)}>
-              <Plus /> Добавить блюдо
+            <Button size="sm" className="w-full px-2.5 sm:w-auto sm:px-3" onClick={() => setAdding(true)}>
+              <ButtonArt name="add" /> Добавить блюдо
             </Button>
           </div>
         </div>
