@@ -1,13 +1,13 @@
 "use client";
 
-import { ArrowLeft, CalendarPlus, Pencil, Share2, Trash2 } from "lucide-react";
+import { ArrowLeft, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import * as React from "react";
 import { toast } from "sonner";
 import { WithCatalog } from "@/components/common";
 import { RecipeDetails } from "@/components/recipes/recipe-details";
-import { Button } from "@/components/ui/button";
+import { Button, ButtonArt } from "@/components/ui/button";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { EmptyState, Label, Segmented, Select } from "@/components/ui/primitives";
 import { checkRecipe, isAllergenic, reasonText } from "@/domain/filters";
@@ -35,8 +35,8 @@ function AddToMenu({ recipe, index }: { recipe: Recipe; index: CatalogIndex }) {
   });
   return (
     <>
-      <Button onClick={() => setOpen(true)} disabled={allergy} title={allergy ? "Содержит аллерген из ваших ограничений" : undefined}>
-        <CalendarPlus /> В меню
+      <Button size="sm" onClick={() => setOpen(true)} disabled={allergy} title={allergy ? "Содержит аллерген из ваших ограничений" : undefined}>
+        <ButtonArt name="planner" /> В меню
       </Button>
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent title="Добавить в меню">
@@ -99,7 +99,7 @@ function RecipePageView({ index, id }: { index: CatalogIndex; id: string }) {
             <>
               <Button variant="outline" size="sm" asChild>
                 <Link href={`/recipes/new?id=${recipe.id}`}>
-                  <Pencil /> Изменить
+                  <ButtonArt name="edit" /> Изменить
                 </Link>
               </Button>
               <Button
@@ -132,7 +132,7 @@ function RecipePageView({ index, id }: { index: CatalogIndex; id: string }) {
               )
             }
           >
-            <Share2 /> Поделиться
+            <ButtonArt name="share" /> Поделиться
           </Button>
           <AddToMenu recipe={recipe} index={index} />
         </div>

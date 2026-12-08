@@ -397,8 +397,8 @@ body {
 .btn-art {
   display: inline-grid;
   place-items: center;
-  width: 26px;
-  height: 26px;
+  width: calc(var(--art, 30px) - 4px);
+  height: calc(var(--art, 30px) - 4px);
   flex: none;
 }
 .btn-art > svg {
@@ -406,9 +406,9 @@ body {
   height: 100%;
 }
 .btn-warm.bg-primary .btn-art {
-  width: 30px;
-  height: 30px;
-  padding: 4px;
+  width: var(--art, 30px);
+  height: var(--art, 30px);
+  padding: calc(var(--art, 30px) * 0.13);
   margin-left: -6px;
   border-radius: 9999px;
   background: #fff6e2;

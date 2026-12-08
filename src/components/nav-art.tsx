@@ -6,7 +6,7 @@ import { cn } from "@/lib/utils";
  * (томатно-красный навес, зелень, жёлтый, плетёная корзина). Контур и светлая заливка берутся из
  * переменных `--icon-line` и `--icon-soft` (в тёмной теме они меняются), цвета деталей постоянные.
  */
-export type NavArtName = "home" | "menu" | "list" | "fridge" | "planner" | "recipes" | "cook" | "leftovers" | "buy" | "stores" | "profile";
+export type NavArtName = "home" | "menu" | "list" | "fridge" | "planner" | "recipes" | "cook" | "leftovers" | "buy" | "stores" | "profile" | "share" | "edit";
 
 const LINE = "var(--icon-line)";
 const SOFT = "var(--icon-soft)";
@@ -163,6 +163,27 @@ function Shapes({ name }: { name: NavArtName }) {
           <circle cx="24" cy="17" r="8" fill={SOFT} />
           <Line d="M24 29v6" color={LINE} />
         </>
+      );
+    case "share":
+      // Три кружка-продукта, соединённые линиями
+      return (
+        <>
+          <Line d="M16 22l16-9M16 26l16 9" w={2.4} />
+          <circle cx="11" cy="24" r="6.5" fill={RED} />
+          <circle cx="37" cy="11" r="6" fill={YELLOW} />
+          <circle cx="37" cy="37" r="6" fill={GREEN} />
+        </>
+      );
+    case "edit":
+      // Карандаш с красным ластиком
+      return (
+        <g transform="rotate(45 24 24)">
+          <rect x="19" y="3" width="10" height="7" rx="3" fill={RED} />
+          <rect x="19" y="10" width="10" height="4" fill={SOFT} />
+          <rect x="19" y="14" width="10" height="20" fill={YELLOW} />
+          <path d="M19 34h10l-5 10Z" fill={WICKER} />
+          <path d="M22.4 40.2 24 44l1.6-3.8Z" fill={LINE} stroke="none" />
+        </g>
       );
     case "stores":
       // Прилавок под полосатым навесом
