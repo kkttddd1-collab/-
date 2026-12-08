@@ -3,7 +3,7 @@ import { INITIAL_SETTINGS } from "@/domain/defaults";
 import { stable, type LiveDoc } from "@/domain/live-doc";
 import type { MenuPlan, PantryItem, PlannerSettings, Recipe, Store, StorePrice } from "@/domain/types";
 import type { BuyItem } from "@/domain/pantry-check";
-import { type Appearance, DEFAULT_APPEARANCE } from "@/lib/appearance";
+import { type Appearance, DEFAULT_APPEARANCE, isLegacyDefaultAppearance } from "@/lib/appearance";
 
 /** Ключ в localStorage: последний согласованный с сервером снимок (чтобы правки, сделанные без связи, пережили перезагрузку). */
 export const SYNC_BASE_KEY = "smart-cart-sync";
@@ -52,7 +52,8 @@ export function docOfState(s: LiveSlices): LiveDoc {
 export function normalizeServerDoc(d: LiveDoc): LiveDoc {
   const out: LiveDoc = { ...d };
   if (d.settings !== undefined) out.settings = { ...INITIAL_SETTINGS, ...d.settings };
-  if (d.appearance !== undefined) out.appearance = d.appearance && Object.keys(d.appearance).length ? d.appearance : (DEFAULT_APPEARANCE as unknown as Record<string, unknown>);
+  if (d.appearance !== undefined)
+    out.appearance = d.appearance && Object.keys(d.appearance).length && !isLegacyDefaultAppearance(d.appearance) ? d.appearance : (DEFAULT_APPEARANCE as unknown as Record<string, unknown>);
   if (d.shopping !== undefined) out.shopping = { ...NO_SHOPPING, ...d.shopping };
   return out;
 }

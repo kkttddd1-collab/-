@@ -4,10 +4,10 @@
 
 :root {
   /* Настройки оформления: меняются в окне «Оформление» (src/lib/appearance.ts). Здесь значения по умолчанию. */
-  --h: 342; /* оттенок акцента */
+  --h: 6; /* оттенок акцента: томатный, как навес на значке */
   --l: 36%; /* яркость акцента */
-  --bh: 342; /* оттенок фона */
-  --bs: 38%; /* насыщенность фона */
+  --bh: 40; /* оттенок фона: кремовый, как на значке */
+  --bs: 42%; /* насыщенность фона */
   --bl: 95.5%; /* яркость фона (светлая тема) */
   --bld: 8.5%; /* яркость фона (тёмная тема) */
   --bw: 1px; /* толщина рамок */
@@ -18,7 +18,7 @@
   --r: 18px; /* скругление карточек */
   --rb: 12px; /* скругление кнопок и полей */
 
-  /* Тёплый розово-винный фон, белые карточки, три роли текста */
+  /* Тёплый кремовый фон, белые карточки, три роли текста */
   --background: hsl(var(--bh) var(--bs) var(--bl));
   --foreground: hsl(var(--bh) 30% 10%);
   --card: #ffffff;
@@ -95,7 +95,7 @@
   --color-warning-soft: var(--warning-soft);
   --color-ring: var(--ring);
   --font-sans: var(--font-onest), ui-sans-serif, system-ui, sans-serif;
-  --font-serif: var(--font-literata), Georgia, ui-serif, serif;
+  --font-serif: var(--font-playfair), Georgia, ui-serif, serif;
   --radius-xl: var(--rb);
   --radius-2xl: var(--r);
 }
@@ -112,16 +112,17 @@ body {
   font-feature-settings: "tnum" 0;
 }
 
-/* Заголовки страниц, названия блюд и разделов набраны антиквой, остальное — гротеском */
+/* Заголовки страниц, названия блюд и разделов набраны тем же шрифтом, что и слово «Самобранка», остальное — гротеском */
 .font-display {
   font-family: var(--font-serif);
-  font-weight: 500;
-  letter-spacing: -0.005em;
+  font-weight: 600;
+  letter-spacing: 0;
+  font-variant-numeric: lining-nums;
 }
 
 /* Слово «Самобранка» в логотипе */
 .font-wordmark {
-  font-family: var(--font-playfair), var(--font-serif);
+  font-family: var(--font-serif);
   font-weight: 600;
   letter-spacing: 0;
 }
@@ -136,7 +137,7 @@ body {
 }
 
 .tabular {
-  font-variant-numeric: tabular-nums;
+  font-variant-numeric: lining-nums tabular-nums;
 }
 
 .scrollbar-none {

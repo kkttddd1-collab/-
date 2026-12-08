@@ -1,14 +1,13 @@
 import { Analytics } from "@vercel/analytics/next";
 import type { Metadata, Viewport } from "next";
-import { Literata, Onest, Playfair_Display } from "next/font/google";
+import { Onest, Playfair_Display } from "next/font/google";
 import { AppShell } from "@/components/layout/app-shell";
 import { Providers } from "@/components/providers";
 import { themeScript } from "@/components/providers/theme";
 import "./globals.css";
 
 const onest = Onest({ subsets: ["latin", "cyrillic"], weight: ["400", "500"], variable: "--font-onest", display: "swap" });
-const literata = Literata({ subsets: ["latin", "cyrillic"], weight: ["400", "500"], variable: "--font-literata", display: "swap" });
-/** Только для слова «Самобранка» в логотипе. */
+/** Слово «Самобранка» в логотипе и все заголовки (класс font-display). */
 const playfair = Playfair_Display({ subsets: ["latin", "cyrillic"], weight: ["600"], variable: "--font-playfair", display: "swap" });
 
 export const metadata: Metadata = {
@@ -22,14 +21,14 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#f6eeee" },
-    { media: "(prefers-color-scheme: dark)", color: "#1a1315" },
+    { media: "(prefers-color-scheme: light)", color: "#f8f5ef" },
+    { media: "(prefers-color-scheme: dark)", color: "#191712" },
   ],
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="ru" suppressHydrationWarning className={`${onest.variable} ${literata.variable} ${playfair.variable}`}>
+    <html lang="ru" suppressHydrationWarning className={`${onest.variable} ${playfair.variable}`}>
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>

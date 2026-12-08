@@ -14,7 +14,7 @@ import type {
   Store,
   StorePrice,
 } from "@/domain/types";
-import { type Appearance, DEFAULT_APPEARANCE, parseAppearance } from "@/lib/appearance";
+import { type Appearance, DEFAULT_APPEARANCE, isLegacyDefaultAppearance, parseAppearance } from "@/lib/appearance";
 import { SYNC_BASE_KEY } from "@/lib/live-state";
 import type { UserData } from "@/lib/schemas";
 import {
@@ -464,10 +464,11 @@ export const useApp = create<AppState>()(
     }),
     {
       name: "smart-cart",
-      version: 3,
-      // До v3 остатки, добавленные в холодильник, учитывались отдельно на телефоне; теперь — в общем списке покупок.
+      version: 4,
+      // До v4 стандартным было свекольное оформление; у кого оно не менялось, переводим на томатное. До v3 остатки, добавленные в холодильник, учитывались отдельно на телефоне; теперь — в общем списке покупок.
       migrate: (persisted, version) => {
         const st = persisted as {
+          appearance?: unknown;
           shopping?: {
             leftoverAdded?: Record<string, number>;
             leftoverApplied?: Record<string, number>;
@@ -479,6 +480,7 @@ export const useApp = create<AppState>()(
             st.shopping.leftoverApplied = { ...st.shopping.leftoverAdded };
           delete st.leftoverApplied;
         }
+        if (version < 4 && isLegacyDefaultAppearance(st.appearance)) st.appearance = DEFAULT_APPEARANCE;
         return st as never;
       },
       storage: createJSONStorage(() => localStorage),

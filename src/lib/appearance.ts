@@ -29,7 +29,11 @@ export interface Appearance {
   rad: number;
 }
 
-export const DEFAULT_APPEARANCE: Appearance = { h: 342, link: true, bh: 342, bs: 38, bt: 50, bw: 1, bacc: 0, sd: 60, sb: 60, rp: 4, rad: 18 };
+/** Стандартный вид «Самобранки»: томатный акцент и кремовый фон, как на значке. Значения повторены в `:root` в globals.css (их сверяет тест). */
+export const DEFAULT_APPEARANCE: Appearance = { h: 6, link: false, bh: 40, bs: 42, bt: 50, bw: 1, bacc: 0, sd: 60, sb: 60, rp: 4, rad: 18 };
+
+/** Прежний стандартный вид (свекольный на розоватом фоне), пока сайт не перекрасили под значок. */
+export const LEGACY_DEFAULT_APPEARANCE: Appearance = { h: 342, link: true, bh: 342, bs: 38, bt: 50, bw: 1, bacc: 0, sd: 60, sb: 60, rp: 4, rad: 18 };
 
 /** Диапазоны ползунков (минимум, максимум, шаг). */
 export const APPEARANCE_RANGES = {
@@ -47,7 +51,7 @@ const num = (min: number, max: number, def: number) => z.number().min(min).max(m
 
 export const appearanceSchema = z.object({
   h: num(0, 360, DEFAULT_APPEARANCE.h),
-  link: z.boolean().catch(true),
+  link: z.boolean().catch(DEFAULT_APPEARANCE.link),
   bh: num(0, 360, DEFAULT_APPEARANCE.bh),
   bs: num(0, 60, DEFAULT_APPEARANCE.bs),
   bt: num(0, 100, DEFAULT_APPEARANCE.bt),
@@ -63,6 +67,19 @@ export const appearanceSchema = z.object({
 export function parseAppearance(raw: unknown): Appearance {
   const p = appearanceSchema.safeParse(raw && typeof raw === "object" ? raw : {});
   return p.success ? p.data : DEFAULT_APPEARANCE;
+}
+
+/**
+ * Оформление, оставшееся прежним стандартным: человек его не менял, поэтому при перекраске переводим его на новое.
+ * Тот, кто выбрал цвет сам (хотя бы «Свекольный» в новой версии), остаётся при своём: у него другие значения фона.
+ */
+export function isLegacyDefaultAppearance(raw: unknown): boolean {
+  if (!raw || typeof raw !== "object") return false;
+  const obj = raw as Record<string, unknown>;
+  const keys = Object.keys(LEGACY_DEFAULT_APPEARANCE) as (keyof Appearance)[];
+  if (!keys.every((k) => k in obj)) return false;
+  const a = parseAppearance(raw);
+  return keys.every((k) => a[k] === LEGACY_DEFAULT_APPEARANCE[k]);
 }
 
 export function isDefaultAppearance(a: Appearance): boolean {

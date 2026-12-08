@@ -10,6 +10,7 @@ import { cn } from "@/lib/utils";
 import { useApp } from "@/store/app-store";
 
 const COLORS: [string, number][] = [
+  ["Томатный", 6],
   ["Свекольный", 342],
   ["Сливовый", 305],
   ["Изумрудный", 152],
@@ -19,6 +20,7 @@ const COLORS: [string, number][] = [
 ];
 
 const BACKGROUNDS: [string, number, number][] = [
+  ["Сливочный", 40, 42],
   ["Молочный", 40, 22],
   ["Мятный", 150, 26],
   ["Небесный", 205, 30],

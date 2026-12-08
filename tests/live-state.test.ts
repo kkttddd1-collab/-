@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { INITIAL_SETTINGS } from "@/domain/defaults";
 import { diffDoc, emptyDoc, isEmptyPatch, stable, type LiveDoc } from "@/domain/live-doc";
 import type { MenuPlan } from "@/domain/types";
-import { DEFAULT_APPEARANCE } from "@/lib/appearance";
+import { DEFAULT_APPEARANCE, LEGACY_DEFAULT_APPEARANCE } from "@/lib/appearance";
 import { docOfState, normalizeServerDoc, planSignature, stateChanges, type LiveSlices } from "@/lib/live-state";
 
 const plan = (id: string): MenuPlan => ({ id, createdAt: "2026-12-01T10:00:00Z", days: [{ index: 0, entries: [] }], settings: INITIAL_SETTINGS, warnings: [] }) as unknown as MenuPlan;
@@ -47,6 +47,11 @@ describe("документ с сервера в виде, привычном п�
     const n = normalizeServerDoc({ ...emptyDoc(), settings: { budget: 1234 }, appearance: {} });
     expect(n.settings).toEqual({ ...INITIAL_SETTINGS, budget: 1234 });
     expect(n.appearance).toEqual(DEFAULT_APPEARANCE);
+  });
+  it("прежнее стандартное оформление с сервера становится новым, выбранное человеком остаётся", () => {
+    expect(normalizeServerDoc({ ...emptyDoc(), appearance: { ...LEGACY_DEFAULT_APPEARANCE } }).appearance).toEqual(DEFAULT_APPEARANCE);
+    const own = { ...DEFAULT_APPEARANCE, h: 222 };
+    expect(normalizeServerDoc({ ...emptyDoc(), appearance: own }).appearance).toEqual(own);
   });
   it("после применения серверного документа устройство с ним совпадает: правки нет, цикла «отправил — получил» не будет", () => {
     const server = normalizeServerDoc({ ...emptyDoc(), plan: plan("p1"), shopping: { overrides: {}, checked: { milk: true }, manual: [] }, favorites: ["r1"], settings: { budget: 900 } });

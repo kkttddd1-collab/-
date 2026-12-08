@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { accentLightness, appearanceVars, contrastWithWhite, DEFAULT_APPEARANCE, hslToRgb, isDefaultAppearance, parseAppearance } from "@/lib/appearance";
+import { readFileSync } from "node:fs";
+import { accentLightness, appearanceVars, contrastWithWhite, DEFAULT_APPEARANCE, hslToRgb, isDefaultAppearance, isLegacyDefaultAppearance, LEGACY_DEFAULT_APPEARANCE, parseAppearance } from "@/lib/appearance";
 
 describe("оформление сайта", () => {
   it("белый текст на кнопке читается (≥ 4,5:1) при любом оттенке акцента", () => {
@@ -36,7 +37,7 @@ describe("оформление сайта", () => {
   });
 
   it("фон следует за акцентом, пока включена связь, и живёт отдельно после выключения", () => {
-    expect(appearanceVars({ ...DEFAULT_APPEARANCE, h: 152 })["--bh"]).toBe("152");
+    expect(appearanceVars({ ...DEFAULT_APPEARANCE, h: 152, link: true })["--bh"]).toBe("152");
     expect(appearanceVars({ ...DEFAULT_APPEARANCE, h: 152, link: false, bh: 40 })["--bh"]).toBe("40");
   });
 
@@ -46,5 +47,26 @@ describe("оформление сайта", () => {
     expect(v["--bld"]).toBe("8.5%");
     expect(v["--r"]).toBe("18px");
     expect(v["--rb"]).toBe("12px");
+  });
+
+  it("стандартные значения в globals.css совпадают с DEFAULT_APPEARANCE (иначе стандартный вид разойдётся с собственным кодом)", () => {
+    const css = readFileSync("src/app/globals.css", "utf8");
+    const root = css.slice(css.indexOf(":root {"), css.indexOf("}", css.indexOf(":root {")));
+    const v = appearanceVars(DEFAULT_APPEARANCE);
+    for (const k of ["--h", "--l", "--bh", "--bs", "--bl", "--bld", "--bw", "--bacc", "--sd", "--sb", "--rp", "--r", "--rb"]) {
+      const m = root.match(new RegExp(`${k}:\\s*([^;]+);`));
+      expect(m, k).not.toBeNull();
+      expect(m![1].trim(), k).toBe(v[k]);
+    }
+  });
+
+  it("прежнее стандартное оформление распознаётся и переводится на новое, а выбранное самим человеком нет", () => {
+    expect(isLegacyDefaultAppearance(LEGACY_DEFAULT_APPEARANCE)).toBe(true);
+    expect(isLegacyDefaultAppearance(DEFAULT_APPEARANCE)).toBe(false);
+    expect(isLegacyDefaultAppearance({ ...LEGACY_DEFAULT_APPEARANCE, h: 200 })).toBe(false);
+    // «Свекольный» из нового окна: тот же оттенок, но фон отдельный, так что это сознательный выбор.
+    expect(isLegacyDefaultAppearance({ ...DEFAULT_APPEARANCE, h: 342 })).toBe(false);
+    expect(isLegacyDefaultAppearance({})).toBe(false);
+    expect(isLegacyDefaultAppearance(null)).toBe(false);
   });
 });
