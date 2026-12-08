@@ -3,7 +3,9 @@
 import { headers } from "next/headers";
 import { auth } from "@/auth";
 import { prisma } from "@/server/db";
+import { mailConfigured, sendMail } from "@/server/mail";
 import { createResetToken, siteUrl } from "@/server/password-reset";
+import { rateLimit } from "@/server/rate-limit";
 import { isAdminEmail } from "@/server/stats";
 
 export type ResetLinkResult = { ok: true; url: string; mailto: string } | { ok: false; error: string };
@@ -21,4 +23,16 @@ export async function createResetLink(rawEmail: string): Promise<ResetLinkResult
   const url = `${base}/reset-password?token=${await createResetToken(user.id, "admin")}`;
   const body = `Здравствуйте!\n\nВот ссылка, по которой можно задать новый пароль для «Умной корзины» (действует 24 часа, работает один раз):\n${url}\n\nВаши меню и настройки сохранятся.`;
   return { ok: true, url, mailto: `mailto:${email}?subject=${encodeURIComponent("Умная корзина: смена пароля")}&body=${encodeURIComponent(body)}` };
+}
+
+export type TestMailResult = { ok: true; to: string } | { ok: false; error: string };
+
+/** Пробное письмо владельцу на его собственный адрес — чтобы проверить настройку почты, не дожидаясь реального сброса пароля. */
+export async function sendTestMail(): Promise<TestMailResult> {
+  const to = (await auth())?.user?.email;
+  if (!isAdminEmail(to) || !to) return { ok: false, error: "Нет доступа" };
+  if (!mailConfigured()) return { ok: false, error: "Почта не настроена: задайте переменные в Vercel (см. README)" };
+  if (!(await rateLimit(`testmail:${to}`, 5, 600))) return { ok: false, error: "Слишком часто. Подождите несколько минут." };
+  const ok = await sendMail(to, "Умная корзина: проверка почты", "Если вы читаете это письмо, отправка писем с сайта настроена правильно. Теперь ссылки для смены пароля будут приходить пользователям сами.");
+  return ok ? { ok: true, to } : { ok: false, error: "Не удалось отправить. Проверьте ключи в Vercel (Environment Variables) и журнал функции." };
 }

@@ -21,9 +21,12 @@ export async function POST(req: Request) {
     return jsonError(429, "Слишком много запросов. Попробуйте через час.");
   }
   const byMail = mailConfigured() && siteUrl() !== null;
-  const user = await prisma.user.findUnique({ where: { email }, select: { id: true } });
-  if (user) {
-    if (byMail) {
+  // Всё, что зависит от существования аккаунта, делаем после ответа: время ответа одинаково для любого адреса.
+  after(async () => {
+    try {
+      const user = await prisma.user.findUnique({ where: { email }, select: { id: true } });
+      if (!user) return;
+      if (!byMail) return await queueForOwner(email);
       const token = await createResetToken(user.id, "user");
       const ok = await sendMail(
         email,
@@ -31,10 +34,10 @@ export async function POST(req: Request) {
         `Здравствуйте!\n\nЧтобы задать новый пароль, откройте ссылку (она действует 24 часа и работает один раз):\n${siteUrl()}/reset-password?token=${token}\n\nЕсли вы не просили сменить пароль, просто проигнорируйте это письмо — пароль останется прежним.`,
       );
       if (!ok) await queueForOwner(email);
-    } else {
-      await queueForOwner(email);
+    } catch (e) {
+      console.error("forgot", e instanceof Error ? e.message : "error");
     }
-  }
+  });
   return NextResponse.json({ ok: true, byMail });
 }
 
@@ -44,5 +47,5 @@ async function queueForOwner(email: string) {
   const dup = await prisma.supportMessage.findFirst({ where: { email, readAt: null, message: { startsWith: RESET_REQUEST_MARK } }, select: { id: true } });
   if (dup) return;
   await prisma.supportMessage.create({ data: { email, message: text, page: "/forgot-password" } });
-  after(() => notifyAdminsOfSupport(text, email).catch(() => {}));
+  await notifyAdminsOfSupport(text, email).catch(() => {});
 }

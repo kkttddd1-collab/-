@@ -2,7 +2,9 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { PageHeader } from "@/components/layout/app-shell";
 import { auth } from "@/auth";
+import { mailProvider } from "@/server/mail";
 import { countUnreadSupport, isAdminEmail, loadStats } from "@/server/stats";
+import { TestMailButton } from "./mail-test";
 
 export const dynamic = "force-dynamic";
 
@@ -66,6 +68,17 @@ export default async function AdminPage() {
             </li>
           ))}
         </ul>
+      </section>
+      <section className="mt-6 rounded-2xl border bg-card p-4">
+        <h2 className="font-display text-lg">Почта для сброса пароля</h2>
+        <p className="text-sm text-muted-foreground">
+          {mailProvider() === "resend"
+            ? "Настроена через Resend: письма со ссылкой уходят сами."
+            : mailProvider() === "smtp"
+              ? "Настроена через SMTP (Gmail): письма со ссылкой уходят сами."
+              : "Не настроена: заявки на сброс приходят вам в «Сообщения». Как подключить — в README, раздел «Письма»."}
+        </p>
+        {mailProvider() && <TestMailButton />}
       </section>
       <p className="mt-4 text-xs text-muted-foreground">Тестовые адреса (@t.io, @example.com, @test.local, @e2e.local) в числах не учитываются.</p>
       <p className="mt-1 text-xs text-muted-foreground">Обновлено {new Date(s.generatedAt).toLocaleString("ru-RU")}</p>
