@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/server/db";
+import { pruneVisits } from "@/server/presence";
 import { sendPush } from "@/server/push";
 
 export const dynamic = "force-dynamic";
@@ -30,5 +31,10 @@ export async function GET(req: Request) {
       url: "/cook",
     });
   }
-  return NextResponse.json({ users: byUser.size, sent });
+  // Заодно чистим журнал заходов старше срока хранения (90 дней); сбой очистки напоминания не ломает.
+  const pruned = await pruneVisits().catch((e) => {
+    console.error("pruneVisits", e instanceof Error ? e.message : "error");
+    return 0;
+  });
+  return NextResponse.json({ users: byUser.size, sent, pruned });
 }

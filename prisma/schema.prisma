@@ -3,7 +3,7 @@ generator client {
 }
 
 datasource db {
-  provider = "postgresql"
+  provider  = "postgresql"
   url       = env("DATABASE_URL")
   directUrl = env("DIRECT_URL")
 }
@@ -11,14 +11,17 @@ datasource db {
 // ───────── Пользователи ─────────
 
 model User {
-  id           String   @id @default(cuid())
-  email        String   @unique
-  name         String?
-  passwordHash String
-  createdAt    DateTime @default(now())
+  id                String    @id @default(cuid())
+  email             String    @unique
+  name              String?
+  passwordHash      String
+  createdAt         DateTime  @default(now())
   /// Когда пароль меняли в последний раз: вход, выполненный до этого момента, считается недействительным.
   passwordChangedAt DateTime?
+  /// Последний заход на сайт (с точностью до ~5 минут): виден только владельцу в админке.
+  lastSeenAt        DateTime?
 
+  visits      Visit[]
   resets      PasswordReset[]
   profile     Profile?
   preferences UserFoodPreference[]
@@ -35,22 +38,22 @@ model User {
 
 /// Настройки по умолчанию для планировщика (бюджет, режим, ограничения, техника и т.д.).
 model Profile {
-  userId    String   @id
-  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  settings  Json
+  userId       String   @id
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  settings     Json
   /// Список «Докупить»: продукты, которых не хватает для выбранных рецептов.
-  buyList   Json     @default("[]")
+  buyList      Json     @default("[]")
   /// Логотипы магазинов (data URL), загруженные пользователем: { storeId: "data:image/png;base64,..." }.
-  storeLogos Json    @default("{}")
+  storeLogos   Json     @default("{}")
   /// Продукты «Что дома», введённые вручную (не из каталога): [{ productId, name, unit, amount, expiresAt }].
-  customPantry Json  @default("[]")
+  customPantry Json     @default("[]")
   /// Живая синхронизация между устройствами: номер версии (растёт при каждой сохранённой правке).
-  rev       Int      @default(0)
+  rev          Int      @default(0)
   /// Текущее меню и список покупок: { plan, shopping, planAt }. Остальное лежит в таблицах и колонках выше.
-  live      Json?
+  live         Json?
   /// Какие устройства сейчас открыты: { id устройства: когда последний раз был на связи (мс) }.
-  devices   Json?
-  updatedAt DateTime @updatedAt
+  devices      Json?
+  updatedAt    DateTime @updatedAt
 }
 
 model FamilyMember {
@@ -68,6 +71,18 @@ enum FoodPreference {
   like
   neutral
   exclude
+}
+
+/// Журнал заходов зарегистрированных: одна запись — один заход (новый, если с прошлой активности прошло больше 30 минут).
+/// Только пользователь и время; ни адреса, ни устройства, ни страниц не храним. Старше 90 дней удаляется ежедневным cron.
+model Visit {
+  id     String   @id @default(cuid())
+  userId String
+  user   User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  at     DateTime @default(now())
+
+  @@index([at])
+  @@index([userId, at])
 }
 
 model UserFoodPreference {
@@ -103,17 +118,17 @@ model FavoriteRecipe {
 
 /// Сохранённое меню вместе со снимком списка покупок (для истории и повтора закупки).
 model MenuPlan {
-  id            String   @id
-  userId        String
-  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  createdAt     DateTime @default(now())
-  title         String
-  days          Int
-  settings      Json
-  plan          Json
-  shopping      Json
-  usedCost      Float
-  purchaseCost  Float
+  id           String   @id
+  userId       String
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt    DateTime @default(now())
+  title        String
+  days         Int
+  settings     Json
+  plan         Json
+  shopping     Json
+  usedCost     Float
+  purchaseCost Float
 
   @@index([userId, createdAt])
 }
@@ -195,26 +210,26 @@ model StorePrice {
 
 /// Рецепт: каталожный (userId = null) или собственный рецепт пользователя.
 model Recipe {
-  id        String   @id
-  name      String
-  emoji     String
-  imageUrl  String?
+  id          String   @id
+  name        String
+  emoji       String
+  imageUrl    String?
   /// Автор и страница фотографии (для подписи, если фото взято из внешнего источника).
   photoAuthor String?
   photoUrl    String?
-  mealTypes String[]
-  timeMin   Int
-  methods   String[]
-  equipment String[]
-  kcal      Float
-  protein   Float
-  fat       Float
-  carbs     Float
-  steps     String[]
+  mealTypes   String[]
+  timeMin     Int
+  methods     String[]
+  equipment   String[]
+  kcal        Float
+  protein     Float
+  fat         Float
+  carbs       Float
+  steps       String[]
   /// Деликатное блюдо: мягкое для кишечника (без жарки, жирного и острого, с клетчаткой).
-  gentle    Boolean  @default(false)
-  userId    String?
-  user      User?    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  gentle      Boolean  @default(false)
+  userId      String?
+  user        User?    @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   ingredients RecipeIngredient[]
   favorites   FavoriteRecipe[]

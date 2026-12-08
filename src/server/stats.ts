@@ -1,3 +1,4 @@
+import { groupVisitsByDay, type VisitDay } from "@/domain/visits";
 import { prisma } from "@/server/db";
 
 /** Владелец сайта: адреса из переменной ADMIN_EMAILS (через запятую). Если переменная пуста, доступа нет ни у кого. */
@@ -18,7 +19,7 @@ export const TEST_DOMAINS = ["t.io", "example.com", "test.local", "e2e.local"];
 const realUser = { NOT: TEST_DOMAINS.map((d) => ({ email: { endsWith: `@${d}` } })) };
 
 export interface SiteStats {
-  users: { total: number; today: number; yesterday: number; last7: number; last30: number; activeLast7: number; withMenu: number };
+  users: { total: number; today: number; yesterday: number; last7: number; last30: number; activeToday: number; activeLast7: number; withMenu: number };
   menus: { total: number; today: number; last7: number };
   families: { households: number; members: number };
   usage: { pantryItems: number; favorites: number; customRecipes: number; pushDevices: number };
@@ -35,13 +36,14 @@ export async function loadStats(): Promise<SiteStats> {
   const d30 = new Date(now - 30 * DAY);
   const d14 = new Date(todayStart.getTime() - 13 * DAY);
   const u = { user: realUser };
-  const [total, today, yesterday, last7, last30, activeLast7, withMenu, menusTotal, menusToday, menus7, households, members, pantryItems, favorites, customRecipes, pushDevices, usersRows, menusRows] = await Promise.all([
+  const [total, today, yesterday, last7, last30, activeToday, activeLast7, withMenu, menusTotal, menusToday, menus7, households, members, pantryItems, favorites, customRecipes, pushDevices, usersRows, menusRows] = await Promise.all([
     prisma.user.count({ where: realUser }),
     prisma.user.count({ where: { ...realUser, createdAt: { gte: todayStart } } }),
     prisma.user.count({ where: { ...realUser, createdAt: { gte: yesterdayStart, lt: todayStart } } }),
     prisma.user.count({ where: { ...realUser, createdAt: { gte: d7 } } }),
     prisma.user.count({ where: { ...realUser, createdAt: { gte: d30 } } }),
-    prisma.profile.count({ where: { ...u, updatedAt: { gte: d7 } } }),
+    prisma.user.count({ where: { ...realUser, lastSeenAt: { gte: todayStart } } }),
+    prisma.user.count({ where: { ...realUser, lastSeenAt: { gte: d7 } } }),
     prisma.user.count({ where: { ...realUser, plans: { some: {} } } }),
     prisma.menuPlan.count({ where: u }),
     prisma.menuPlan.count({ where: { ...u, createdAt: { gte: todayStart } } }),
@@ -66,7 +68,7 @@ export async function loadStats(): Promise<SiteStats> {
     if (e) e.menus++;
   }
   return {
-    users: { total, today, yesterday, last7, last30, activeLast7, withMenu },
+    users: { total, today, yesterday, last7, last30, activeToday, activeLast7, withMenu },
     menus: { total: menusTotal, today: menusToday, last7: menus7 },
     families: { households, members },
     usage: { pantryItems, favorites, customRecipes, pushDevices },
@@ -79,19 +81,40 @@ export interface UserRow {
   email: string;
   name: string | null;
   createdAt: string;
+  /** Последний заход; null — после выкладки журнала человек ещё не заходил. */
+  lastSeenAt: string | null;
   menus: number;
   family: boolean;
 }
 
 /** Список зарегистрированных для владельца (последние 300). Пароли и их хэши сюда не попадают. */
-export async function loadUsers(): Promise<UserRow[]> {
+export async function loadUsers(sort: "seen" | "created" = "seen"): Promise<UserRow[]> {
   const rows = await prisma.user.findMany({
     where: realUser,
-    orderBy: { createdAt: "desc" },
+    orderBy: sort === "seen" ? [{ lastSeenAt: { sort: "desc", nulls: "last" } }, { createdAt: "desc" }] : { createdAt: "desc" },
     take: 300,
-    select: { email: true, name: true, createdAt: true, membership: { select: { userId: true } }, _count: { select: { plans: true } } },
+    select: { email: true, name: true, createdAt: true, lastSeenAt: true, membership: { select: { userId: true } }, _count: { select: { plans: true } } },
   });
-  return rows.map((r) => ({ email: r.email, name: r.name, createdAt: r.createdAt.toISOString(), menus: r._count.plans, family: !!r.membership }));
+  return rows.map((r) => ({
+    email: r.email,
+    name: r.name,
+    createdAt: r.createdAt.toISOString(),
+    lastSeenAt: r.lastSeenAt?.toISOString() ?? null,
+    menus: r._count.plans,
+    family: !!r.membership,
+  }));
+}
+
+/** Журнал заходов за последние дни (по Москве), до 500 записей: кто и когда открывал сайт. */
+export async function loadVisits(days = 14): Promise<VisitDay[]> {
+  const from = new Date(startOfMskDay(Date.now()) - (days - 1) * DAY);
+  const rows = await prisma.visit.findMany({
+    where: { at: { gte: from }, user: realUser },
+    orderBy: { at: "desc" },
+    take: 500,
+    select: { at: true, user: { select: { email: true, name: true } } },
+  });
+  return groupVisitsByDay(rows.map((r) => ({ at: r.at.toISOString(), email: r.user.email, name: r.user.name })));
 }
 
 export interface SupportRow {

@@ -10,6 +10,8 @@ export function reconcileStores(
   priority: string | undefined,
   available: string[],
 ): { storeIds: string[]; priorityStoreId: string | undefined } | null {
+  // Пустой каталог (например, база ещё не заполнена): менять нечего, иначе каждое «исправление» запускало бы следующее.
+  if (!available.length) return null;
   const have = new Set(available);
   const kept = selected.filter((id) => have.has(id));
   const priorityOk = !priority || have.has(priority);

@@ -129,6 +129,10 @@ describe("Смена города и выбранные магазины", () =>
   it("если основных сетей нет — первые магазины города", () => {
     expect(reconcileStores(["x"], undefined, ["lenta", "ashan", "metro", "okey"])?.storeIds).toEqual(["lenta", "ashan", "metro"]);
   });
+  it("пустой каталог магазинов — ничего не меняем (иначе бесконечный цикл правок)", () => {
+    expect(reconcileStores([], undefined, [])).toBeNull();
+    expect(reconcileStores(["magnit"], "magnit", [])).toBeNull();
+  });
   it("приоритетный магазин вне города сбрасывается", () => {
     expect(reconcileStores(["magnit"], "bristol", ["magnit"])).toEqual({ storeIds: ["magnit"], priorityStoreId: undefined });
   });

@@ -33,6 +33,9 @@ export default async function AdminPage() {
         <Link href="/admin/messages" className="text-sm font-medium text-brand">
           Сообщения из поддержки{unread > 0 ? ` (новых: ${unread})` : ""} →
         </Link>
+        <Link href="/admin/visits" className="text-sm font-medium text-brand">
+          Кто и когда заходил →
+        </Link>
         <Link href="/admin/users" className="text-sm font-medium text-brand">
           Список зарегистрированных →
         </Link>
@@ -41,7 +44,8 @@ export default async function AdminPage() {
         <Tile label="Зарегистрировались сегодня" value={s.users.today} hint={`вчера: ${s.users.yesterday} · сутки по Москве`} />
         <Tile label="Зарегистрировано всего" value={s.users.total} />
         <Tile label="Новые за 7 дней" value={s.users.last7} hint={`за 30 дней: ${s.users.last30}`} />
-        <Tile label="Сохраняли данные за 7 дней" value={s.users.activeLast7} hint="примерная оценка активных" />
+        <Tile label="Заходили сегодня" value={s.users.activeToday} hint="зарегистрированные · сутки по Москве" />
+        <Tile label="Заходили за 7 дней" value={s.users.activeLast7} hint="журнал ведётся с момента его включения" />
         <Tile label="Составили меню" value={s.users.withMenu} hint={`${pct}% зарегистрированных`} />
         <Tile label="Меню всего" value={s.menus.total} hint={`сегодня: ${s.menus.today} · за 7 дней: ${s.menus.last7}`} />
         <Tile label="Семей" value={s.families.households} hint={`участников: ${s.families.members}`} />

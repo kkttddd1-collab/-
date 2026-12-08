@@ -1,9 +1,10 @@
-import { NextResponse } from "next/server";
+import { after, NextResponse } from "next/server";
 import { z } from "zod";
 import { auth } from "@/auth";
 import { jsonError, readJson, zodError } from "@/server/http";
 import { applyLivePatch, patchSchema, peersOf, pollLive } from "@/server/live-sync";
 import { crossSite } from "@/server/origin";
+import { touchUser } from "@/server/presence";
 import { rateLimit } from "@/server/rate-limit";
 
 export const dynamic = "force-dynamic";
@@ -17,6 +18,8 @@ const deviceId = z.string().regex(/^[\w-]{8,64}$/);
 export async function GET(req: Request) {
   const userId = (await auth())?.user?.id;
   if (!userId) return jsonError(401, "Нужно войти в аккаунт");
+  // Журнал заходов для владельца: после ответа, чтобы не задерживать опрос.
+  after(() => touchUser(userId));
   const q = new URL(req.url).searchParams;
   const device = deviceId.safeParse(q.get("device") ?? "");
   if (!device.success) return jsonError(400, "Нет идентификатора устройства");
