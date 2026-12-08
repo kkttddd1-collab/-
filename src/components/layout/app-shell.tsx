@@ -101,14 +101,31 @@ function NavChip({
 
 function SyncBadge() {
   const status = useSyncStatus((s) => s.status);
+  const peers = useSyncStatus((s) => s.peers);
+  const remoteAt = useSyncStatus((s) => s.remoteAt);
   const { data } = useSession();
-  const text = {
-    guest: "Без аккаунта: только на этом устройстве",
-    loading: "Загружаем профиль…",
-    synced: "Сохранено в профиле",
-    saving: "Сохраняем…",
-    error: "Ошибка синхронизации",
-  }[status];
+  // «Обновлено с другого устройства» показываем несколько секунд.
+  const [flash, setFlash] = React.useState(false);
+  React.useEffect(() => {
+    if (!remoteAt) return;
+    setFlash(true);
+    const t = setTimeout(() => setFlash(false), 4000);
+    return () => clearTimeout(t);
+  }, [remoteAt]);
+  const text =
+    status === "synced"
+      ? flash
+        ? "Обновлено с другого устройства"
+        : peers > 0
+          ? `Открыто на ${peers + 1} ${(peers + 1) % 10 === 1 && (peers + 1) % 100 !== 11 ? "устройстве" : "устройствах"}`
+          : "Сохранено в профиле"
+      : {
+          guest: "Без аккаунта: только на этом устройстве",
+          loading: "Загружаем профиль…",
+          saving: "Сохраняем…",
+          error: "Ошибка синхронизации",
+          offline: "Нет связи — сохраним, когда появится",
+        }[status];
   return (
     <div className="rounded-xl bg-muted px-3 py-2 text-xs text-muted-foreground">
       <div className="flex items-center gap-2">

@@ -130,9 +130,13 @@ function toMap<T>(list: T[] | undefined, key: (x: T) => string): Record<string, 
   return m;
 }
 
+/** Поле со значением undefined при пересылке (JSON) исчезает — значит, для слияния это то же самое, что поля нет. */
+const defined = <T>(m: Record<string, T> | undefined): Record<string, T> =>
+  m ? (Object.fromEntries(Object.entries(m).filter(([, v]) => v !== undefined)) as Record<string, T>) : {};
+
 function diffMap<T>(base: Record<string, T> | undefined, cur: Record<string, T> | undefined): MapPatch<T> | undefined {
-  const b = base ?? {};
-  const c = cur ?? {};
+  const b = defined(base);
+  const c = defined(cur);
   const set: Record<string, T> = {};
   const del: string[] = [];
   for (const k of Object.keys(c)) if (safe(k) && !(k in b && same(b[k], c[k]))) set[k] = c[k];
@@ -272,7 +276,9 @@ export function applyPatch(doc: LiveDoc, patch: Patch): { doc: LiveDoc; notes: P
         } else notes.push("plan_clear_skipped");
       } else if (doc.plan && doc.plan.id === pu.plan.id) {
         // То же меню прислали повторно (повтор запроса) — ничего не меняем.
-      } else if (pu.at > (doc.planAt ?? 0) || !doc.plan) {
+      } else if (!doc.plan || serverId === pu.ifId || pu.at > (doc.planAt ?? 0)) {
+        // Меню никто не менял с тех пор, как его видело это устройство, — замена принимается без сверки часов (у устройств они расходятся).
+        // Если меню успели заменить на другом устройстве параллельно — побеждает более поздняя замена.
         out.plan = pu.plan;
         out.shopping = pu.shopping;
         out.planAt = pu.at;

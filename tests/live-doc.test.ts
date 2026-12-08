@@ -69,6 +69,15 @@ describe("разница и применение", () => {
     expect(patch.pantry).toBeUndefined();
     expect(Object.keys(patch).sort()).toEqual(["favorites", "settings"]);
   });
+  it("поле, которое стало undefined (убрали магазин-приоритет), удаляется и на сервере", () => {
+    const base = doc({ settings: { budget: 5000, priorityStoreId: "s1" } });
+    const cur = doc({ settings: { budget: 5000, priorityStoreId: undefined } });
+    const patch = JSON.parse(JSON.stringify(diffDoc(base, cur, T))); // как после пересылки по сети
+    expect(patch.settings).toEqual({ del: ["priorityStoreId"] });
+    expect(applyPatch(base, patch).doc.settings).toEqual({ budget: 5000 });
+    // и наоборот: ключ с undefined в обоих снимках — не правка
+    expect(isEmptyPatch(diffDoc(doc({ settings: { a: undefined } }), doc({ settings: {} }), T))).toBe(true);
+  });
   it("служебные ключи (__proto__) игнорируются", () => {
     const evil = JSON.parse('{"settings":{"set":{"__proto__":{"polluted":true},"ok":1}}}');
     const { doc: out } = applyPatch(doc(), evil);
@@ -158,6 +167,13 @@ describe("замена меню", () => {
     const { doc: out, notes } = applyPatch(server, diffDoc(base, doc({ plan: plan("p3") }), 400));
     expect(out.plan!.id).toBe("p2");
     expect(notes).toEqual(["plan_stale"]);
+  });
+  it("часы устройства отстают: замена меню, которое устройство видело, всё равно принимается", () => {
+    const server = doc({ plan: plan("p2"), planAt: 5_000_000 }); // другое устройство с «опережающими» часами создало p2
+    const mine = diffDoc(doc({ plan: plan("p2") }), doc({ plan: plan("p3") }), 1_000); // моё устройство видело p2
+    const out = applyPatch(server, mine);
+    expect(out.doc.plan!.id).toBe("p3");
+    expect(out.notes).toEqual([]);
   });
   it("повтор той же замены (потерянный ответ) не затирает правки, сделанные после неё", () => {
     const cur = doc({ plan: plan("p2"), shopping: { overrides: {}, checked: {}, manual: [] } });

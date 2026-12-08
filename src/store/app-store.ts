@@ -15,6 +15,7 @@ import type {
   StorePrice,
 } from "@/domain/types";
 import { type Appearance, DEFAULT_APPEARANCE, parseAppearance } from "@/lib/appearance";
+import { SYNC_BASE_KEY } from "@/lib/live-state";
 import type { UserData } from "@/lib/schemas";
 import {
   addManualToBuyList,
@@ -160,13 +161,12 @@ interface AppState {
 
   /** Данные для синхронизации с сервером. */
   userData: () => UserData;
-  applyUserData: (d: UserData) => void;
 }
 
 const touch = () => ({ dirtyAt: Date.now() });
 
 /** Новый список «Холодильник» с отметками времени правок и «могильниками» удалённых (нужны для общего списка семьи). */
-function commitPantry(
+export function commitPantry(
   prev: PantryItem[],
   next: PantryItem[],
   deleted: Record<string, number>,
@@ -215,7 +215,13 @@ export const useApp = create<AppState>()(
       setHousehold: (household) => set({ household }),
       syncOwner: null,
       setSyncOwner: (syncOwner) => set({ syncOwner }),
-      clearPersonal: () =>
+      clearPersonal: () => {
+        // Снимок для синхронизации относился к стёртым данным — без него следующий вход начнёт с чистого слияния.
+        try {
+          localStorage.removeItem(SYNC_BASE_KEY);
+        } catch {
+          /* хранилище недоступно — снимка и так нет */
+        }
         set({
           syncOwner: null,
           household: null,
@@ -233,7 +239,8 @@ export const useApp = create<AppState>()(
           appearance: DEFAULT_APPEARANCE,
           localHistory: [],
           dirtyAt: 0,
-        }),
+        });
+      },
 
       setAppearance: (patch) =>
         set((s) => ({ appearance: patch ? parseAppearance({ ...s.appearance, ...patch }) : DEFAULT_APPEARANCE, ...touch() })),
@@ -454,21 +461,6 @@ export const useApp = create<AppState>()(
           })),
         } as UserData;
       },
-      applyUserData: (d) =>
-        set({
-          settings: { ...INITIAL_SETTINGS, ...d.settings } as PlannerSettings,
-          family: d.family,
-          // В семье «Холодильник» общее: источник правды — семейный список, а не копия в аккаунте.
-          pantry: get().household ? get().pantry : d.pantry,
-          buyList: d.buyList ?? [],
-          storeLogos: d.storeLogos ?? {},
-          appearance: d.appearance ?? DEFAULT_APPEARANCE,
-          favorites: d.favorites,
-          customStores: d.customStores,
-          customPrices: d.customPrices,
-          customRecipes: d.customRecipes as Recipe[],
-          dirtyAt: 0,
-        }),
     }),
     {
       name: "smart-cart",
