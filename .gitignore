@@ -44,3 +44,4 @@ next-env.d.ts
 
 # серверные файлы (свой хостинг)
 /backups/
+.deployed
