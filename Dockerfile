@@ -6,11 +6,15 @@ COPY package.json package-lock.json ./
 RUN npm ci
 COPY . .
 ENV NEXT_TELEMETRY_DISABLED=1
+# Слабому серверу (1 ГБ памяти) не хватает стандартного предела памяти Node: разрешаем до 2,5 ГБ (с подкачкой на диске, сборка медленнее, но проходит).
+ARG BUILD_MEMORY_MB=2560
+ENV NODE_OPTIONS=--max-old-space-size=${BUILD_MEMORY_MB}
 # Сборка не обращается ни к базе, ни к внешним сайтам (шрифты лежат в пакетах).
 RUN npx prisma generate \
  && npx next build \
  && cp -r .next/static .next/standalone/.next/static \
  && cp -r public .next/standalone/public
+ENV NODE_OPTIONS=
 
 FROM node:22-bookworm-slim
 WORKDIR /app
