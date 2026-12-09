@@ -40,6 +40,8 @@ git merge --ff-only origin/main >/dev/null 2>&1 || { LOG "ОШИБКА: код �
 
 if docker compose up -d --build app; then
   git rev-parse HEAD > .deployed
+  # Настройки Caddy (deploy/Caddyfile) читаются файлом: подхватываем без остановки сайта, сбой тут не критичен.
+  docker compose exec -T caddy caddy reload --config /etc/caddy/Caddyfile >/dev/null 2>&1 || LOG "предупреждение: Caddy не перечитал настройки (docker compose restart caddy)"
   LOG "готово: сайт обновлён до $(git rev-parse --short HEAD)"
 else
   LOG "ОШИБКА СБОРКИ: сайт продолжает работать на старой версии, код уже скачан ($(git rev-parse --short HEAD))"
