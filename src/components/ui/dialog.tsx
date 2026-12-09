@@ -26,9 +26,9 @@ export function DialogContent({
       <DialogPrimitive.Overlay className={cn("dialog-overlay fixed inset-0 z-50", preview ? "bg-black/5" : "bg-black/40 backdrop-blur-[2px]")} />
       <DialogPrimitive.Content
         className={cn(
-          "dialog-content fixed z-50 flex max-h-[92dvh] w-full flex-col bg-card shadow-xl focus:outline-none",
-          "inset-x-0 bottom-0 rounded-t-3xl",
-          "sm:inset-auto sm:left-1/2 sm:top-1/2 sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-2xl",
+          "dialog-content fixed z-50 flex w-full flex-col bg-card shadow-xl focus:outline-none",
+          "inset-x-0 bottom-[var(--fix-gap,0px)] rounded-t-3xl max-h-[min(92dvh,calc(var(--vvh,100dvh)*0.92))]",
+          "sm:inset-auto sm:bottom-auto sm:max-h-[92dvh] sm:left-1/2 sm:top-1/2 sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-2xl",
           wide ? "sm:max-w-2xl" : "sm:max-w-lg",
           // Окно с предпросмотром: ниже и без размытия, чтобы страница позади была видна.
           preview && "max-h-[52dvh] sm:max-h-[80dvh]",

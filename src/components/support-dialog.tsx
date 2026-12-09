@@ -58,7 +58,7 @@ export function SupportButton({ className }: { className?: string }) {
       </button>
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent title="Поддержка" description="Опишите вопрос или проблему: сообщение придёт владельцу сайта.">
-          <div className="space-y-3 overflow-y-auto px-5 pb-5">
+          <div className="space-y-3 overflow-y-auto">
             {sent ? (
               <div className="space-y-3 py-4 text-center">
                 <p className="font-display text-xl">Сообщение отправлено</p>

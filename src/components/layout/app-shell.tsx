@@ -1,6 +1,5 @@
 "use client";
 
-import { User } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useSession } from "next-auth/react";
@@ -11,6 +10,7 @@ import { CityBanner, CityButton, PricesAttribution } from "@/components/city-pic
 import { NavArt, type NavArtName } from "@/components/nav-art";
 import { useCatalog } from "@/components/providers/catalog-provider";
 import { ThemeToggle } from "@/components/providers/theme";
+import { ViewportFix } from "@/components/layout/viewport-fix";
 import { SupportButton } from "@/components/support-dialog";
 import { useSyncStatus } from "@/components/providers/sync-provider";
 import { computeBasketView } from "@/lib/basket-view";
@@ -23,6 +23,7 @@ const MAIN: { href: string; label: string; art: NavArtName }[] = [
   { href: "/menu", label: "Моё меню", art: "menu" },
   { href: "/shopping", label: "Список покупок", art: "list" },
   { href: "/pantry", label: "Холодильник", art: "fridge" },
+  { href: "/profile", label: "Профиль", art: "profile" },
 ];
 
 /** Нижняя панель на телефоне: пять равных пунктов. «Составить меню» открывается с главной и из меню. */
@@ -157,19 +158,6 @@ function useBuyCount() {
   return useApp((s) => s.buyList.filter((i) => i.qty > 0 && !i.checked).length);
 }
 
-/** Значок профиля в шапке. */
-function Avatar({ active, withName }: { active: boolean; withName?: boolean }) {
-  const { data } = useSession();
-  const label = data?.user?.name || data?.user?.email || "";
-  const letter = label ? label[0].toUpperCase() : null;
-  return (
-    <Link href="/profile" aria-label="Профиль" aria-current={active ? "page" : undefined} className={cn("press flex items-center gap-2 rounded-xl p-0.5 hover:bg-muted", withName && "pr-3")}>
-      <span className={cn("grid size-8 place-items-center rounded-[10px] bg-muted text-sm text-muted-foreground", active && "bg-primary-soft text-brand")}>{letter ?? <User className="size-4" />}</span>
-      {withName && <span className="max-w-40 truncate text-sm">{label || "Войти"}</span>}
-    </Link>
-  );
-}
-
 /** Строка разделов в шапке: плашки с иллюстрацией; активная залита акцентом и в рамке. */
 function QuickLinks({ path, className }: { path: string; className?: string }) {
   const buy = useBuyCount();
@@ -184,12 +172,12 @@ function QuickLinks({ path, className }: { path: string; className?: string }) {
 
 export function AppShell({ children }: { children: React.ReactNode }) {
   const path = usePathname();
-  const profileActive = isActive(path, "/profile");
   const bottomIndex = BOTTOM.findIndex((n) => isActive(path, n.href));
   const shoppingLeft = useShoppingLeft();
 
   return (
     <div className="min-h-dvh lg:flex">
+      <ViewportFix />
       {/* Боковая панель (компьютер) */}
       <aside className="hidden print:!hidden lg:sticky lg:top-0 lg:flex lg:h-dvh lg:w-64 lg:shrink-0 lg:flex-col lg:gap-6 lg:border-r lg:bg-card lg:px-4 lg:py-6">
         <div className="px-1 pb-2">
@@ -214,7 +202,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <SupportButton />
             <AppearanceButton className="px-2" />
             <ThemeToggle className="px-2" />
-            <Avatar active={profileActive} withName />
           </div>
         </header>
 
@@ -227,7 +214,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               <SupportButton className="max-[399px]:size-8" />
               <AppearanceButton className="px-2 max-[399px]:px-1.5 max-[359px]:px-1" />
               <ThemeToggle className="px-2 max-[399px]:px-1.5 max-[359px]:px-1" />
-              <Avatar active={profileActive} />
             </div>
           </div>
         </header>
@@ -248,7 +234,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </footer>
         {/* Нижняя панель (телефон и планшет). Закреплена через fixed, а не sticky: на iPhone липкая панель отстаёт от прокрутки,
             «плавает» и пропадает. Место под неё отдано отступом колонки (--bottom-nav-h). */}
-        <nav className="fixed inset-x-0 bottom-0 z-40 border-t bg-background print:hidden lg:hidden" aria-label="Основная навигация" style={{ paddingBottom: "max(env(safe-area-inset-bottom), 0.875rem)", transform: "translateZ(0)" }}>
+        <nav className="fixed inset-x-0 z-40 border-t bg-background print:hidden lg:hidden" aria-label="Основная навигация" style={{ bottom: "var(--fix-gap, 0px)", paddingBottom: "max(env(safe-area-inset-bottom), 0.875rem)", transform: "translateZ(0)" }}>
           <div className="relative mx-auto grid max-w-md grid-cols-5 px-3 pt-2 pb-2">
             <span
               aria-hidden

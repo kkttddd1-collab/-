@@ -124,7 +124,7 @@ export function PriceImportDialog({ index, open, onOpenChange }: { index: Catalo
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent title="Загрузить цены" description="Фото чека или файл CSV / Excel: название, цена и (желательно) вес/объём упаковки.">
-      <div className="space-y-3 overflow-y-auto px-5 pb-5">
+      <div className="space-y-3 overflow-y-auto">
         <Select aria-label="Магазин" value={storeId} onChange={(e) => setStoreId(e.target.value)}>
           {index.catalog.stores.map((s) => (
             <option key={s.id} value={s.id}>

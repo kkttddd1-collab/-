@@ -60,7 +60,7 @@ export function PantryItemDialog({ item, index, open, onOpenChange }: { item: Pa
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent title={info.name} description={free ? "Свой продукт" : "Продукт из каталога"}>
-        <div className="space-y-4 overflow-y-auto px-5 pb-5">
+        <div className="space-y-4 overflow-y-auto">
           {free && (
             <div>
               <Label htmlFor="pi-name">Название</Label>

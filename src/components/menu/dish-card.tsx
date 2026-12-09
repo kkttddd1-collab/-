@@ -343,7 +343,7 @@ function EditEntryDialog({ open, onOpenChange, entry, recipe, computedCost }: { 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent title="Изменить блюдо" description="Правки только для этого блюда в этом меню. Пустое поле значит «как в рецепте»." wide>
-        <div className="space-y-4 overflow-y-auto px-5 pb-5">
+        <div className="space-y-4 overflow-y-auto">
           <div>
             <Label htmlFor="e-name">Название</Label>
             <Input id="e-name" value={f.name} onChange={(e) => setF((x) => ({ ...x, name: e.target.value }))} placeholder={recipe.name} maxLength={80} className="mt-1.5 h-12 text-base" />
