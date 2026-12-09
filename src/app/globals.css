@@ -114,8 +114,8 @@
   --color-warning: var(--warning);
   --color-warning-soft: var(--warning-soft);
   --color-ring: var(--ring);
-  --font-sans: var(--font-onest), ui-sans-serif, system-ui, sans-serif;
-  --font-serif: var(--font-playfair), Georgia, ui-serif, serif;
+  --font-sans: "Onest", ui-sans-serif, system-ui, sans-serif;
+  --font-serif: "Playfair Display", Georgia, ui-serif, serif;
   --radius-xl: var(--rb);
   --radius-2xl: var(--r);
 }

@@ -23,6 +23,8 @@ const csp = [
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  // Самодостаточный сервер для Docker (свой хостинг); на Vercel не мешает.
+  output: "standalone",
   async headers() {
     return [
       {

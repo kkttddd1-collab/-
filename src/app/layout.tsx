@@ -1,14 +1,13 @@
 import { Analytics } from "@vercel/analytics/next";
 import type { Metadata, Viewport } from "next";
-import { Onest, Playfair_Display } from "next/font/google";
 import { AppShell } from "@/components/layout/app-shell";
 import { Providers } from "@/components/providers";
 import { themeScript } from "@/components/providers/theme";
+// Шрифты лежат в самом сайте (пакеты @fontsource), а не грузятся с серверов Google: сборка и сайт не зависят от внешней сети.
+import "@fontsource/onest/400.css";
+import "@fontsource/onest/500.css";
+import "@fontsource/playfair-display/600.css";
 import "./globals.css";
-
-const onest = Onest({ subsets: ["latin", "cyrillic"], weight: ["400", "500"], variable: "--font-onest", display: "swap" });
-/** Слово «Самобранка» в логотипе и все заголовки (класс font-display). */
-const playfair = Playfair_Display({ subsets: ["latin", "cyrillic"], weight: ["600"], variable: "--font-playfair", display: "swap" });
 
 export const metadata: Metadata = {
   title: { default: "Самобранка: меню на неделю и список покупок", template: "%s · Самобранка" },
@@ -28,7 +27,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="ru" suppressHydrationWarning className={`${onest.variable} ${playfair.variable}`}>
+    <html lang="ru" suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
@@ -36,7 +35,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <Providers>
           <AppShell>{children}</AppShell>
         </Providers>
-        <Analytics />
+        {/* Счётчик посещений Vercel работает только на Vercel; на собственном сервере его нет. */}
+        {process.env.VERCEL ? <Analytics /> : null}
       </body>
     </html>
   );

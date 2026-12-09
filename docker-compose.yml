@@ -1,0 +1,52 @@
+# Сайт + база + HTTPS на одном сервере. Запуск: docker compose up -d --build
+# Настройки — в файле .env (шаблон: .env.production.example).
+services:
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-samobranka}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?задайте POSTGRES_PASSWORD в .env}
+      POSTGRES_DB: ${POSTGRES_DB:-samobranka}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    # Порты наружу не открыты: к базе ходит только сайт внутри сети Docker.
+
+  app:
+    build: .
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    env_file: .env
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER:-samobranka}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-samobranka}?schema=public
+      DIRECT_URL: postgresql://${POSTGRES_USER:-samobranka}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-samobranka}?schema=public
+      AUTH_TRUST_HOST: "true"
+      # Данные хранятся в России: политика конфиденциальности показывает эту отметку.
+      DATA_IN_RU: "true"
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    depends_on:
+      - app
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      SITE_DOMAIN: ${SITE_DOMAIN:?задайте SITE_DOMAIN в .env}
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+
+volumes:
+  pgdata:
+  caddy_data:
+  caddy_config:
