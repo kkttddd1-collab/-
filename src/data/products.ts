@@ -163,6 +163,15 @@ const D: Def[] = [
   { id: "couscous", name: "Кускус", cat: "grains", unit: "g", tags: ["gluten"], al: ["gluten"], life: 365, subs: ["bulgur", "rice"], packs: [[450, 119]] },
   { id: "chili_pepper", name: "Перец чили", cat: "vegetables", unit: "g", life: 14, packs: [["loose", 10, 899]] },
   { id: "nori", name: "Нори (листы для суши)", cat: "other", unit: "g", life: 365, packs: [[20, 129]] },
+  // Для домашних и русских блюд
+  { id: "semolina", name: "Крупа манная", cat: "grains", unit: "g", tags: ["gluten"], al: ["gluten"], life: 365, packs: [[700, 69]] },
+  { id: "split_peas", name: "Горох колотый", cat: "grains", unit: "g", life: 365, packs: [[800, 99]] },
+  { id: "sauerkraut", name: "Капуста квашеная", cat: "vegetables", unit: "g", life: 30, packs: [[500, 89]] },
+  { id: "pickles", name: "Огурцы солёные", cat: "vegetables", unit: "g", life: 365, packs: [[670, 149]] },
+  { id: "cocoa", name: "Какао-порошок", cat: "other", unit: "g", life: 365, packs: [[100, 159]] },
+  { id: "cream_cheese", name: "Сыр творожный", cat: "dairy", unit: "g", tags: ["lactose", "animal", "fatty"], al: ["milk"], life: 21, packs: [[140, 149]] },
+  { id: "pelmeni", name: "Пельмени замороженные", cat: "meat", unit: "g", tags: ["meat", "animal", "fatty"], al: ["gluten"], life: 180, packs: [[800, 329]] },
+  { id: "buckwheat_flour", name: "Мука гречневая", cat: "other", unit: "g", life: 365, subs: ["flour"], packs: [[500, 119]] },
 ];
 
 export const PRODUCTS: Product[] = D.map((d) => ({

@@ -77,6 +77,8 @@ function weights(s: PlannerSettings): Weights {
   return w;
 }
 
+const MAIN_REPEAT_PENALTY = 0.8;
+
 export interface ScoreState {
   /** Сколько раз блюдо уже встречается в меню. */
   uses: Map<string, number>;
@@ -86,6 +88,41 @@ export interface ScoreState {
   products: Set<string>;
   dayRecipes: Set<string>;
   dayIndex: number;
+  /** Сколько раз в меню уже стоит блюдо с этим главным продуктом (чтобы не было «одних яиц»). */
+  mainUses: Map<string, number>;
+}
+
+/** Вспомогательные продукты: сами по себе не делают блюдо «яичным», «куриным» и т. п. */
+const NOT_MAIN = new Set([
+  "sunflower_oil", "olive_oil", "sugar", "flour", "whole_wheat_flour", "honey", "tomato_paste", "soy_sauce", "butter", "ghee",
+  "greens", "garlic", "ginger", "chili_pepper", "lemon", "milk", "lactose_free_milk", "oat_milk", "coconut_milk", "sour_cream", "cream",
+  "curry_paste", "sesame", "nori", "tomato_canned",
+]);
+
+/** Ключевые продукты блюда для контроля однообразия: главный и яйца, если их 2 и больше. */
+export function keyProductsOf(recipe: Recipe, overrides: Record<string, string> = {}): string[] {
+  const out: string[] = [];
+  const main = mainProductOf(recipe, overrides);
+  if (main) out.push(main);
+  const eggs = recipe.ingredients.find((i) => i.productId === "eggs");
+  if (eggs && eggs.amount >= 2 && !out.includes("eggs")) out.push("eggs");
+  return out;
+}
+
+/** Главный продукт блюда: ингредиент с наибольшей массой (яйцо считаем по 55 г), без вспомогательных. */
+export function mainProductOf(recipe: Recipe, overrides: Record<string, string> = {}): string | null {
+  let best: string | null = null;
+  let bestG = 0;
+  for (const i of recipe.ingredients) {
+    const pid = overrides[i.productId] ?? i.productId;
+    if (NOT_MAIN.has(pid)) continue;
+    const g = i.productId === "eggs" ? i.amount * 55 : i.amount;
+    if (g > bestG) {
+      bestG = g;
+      best = pid;
+    }
+  }
+  return best;
 }
 
 function scoreCandidate(
@@ -123,6 +160,8 @@ function scoreCandidate(
   let varietyPenalty = uses * 0.8;
   if (last !== undefined && st.dayIndex - last < 2) varietyPenalty += 3;
   if (st.dayRecipes.has(c.recipe.id)) varietyPenalty += 10;
+  // Не больше пары блюд в неделю с одним и тем же главным продуктом (яйца, творог, курица…).
+  for (const key of keyProductsOf(c.recipe, c.overrides)) varietyPenalty += MAIN_REPEAT_PENALTY * Math.max(0, (st.mainUses.get(key) ?? 0) - 1);
 
   const proteinScore = Math.min(1, c.recipe.protein / 35);
 
@@ -167,7 +206,7 @@ export function withCustomLikes(s: PlannerSettings, index: CatalogIndex): Planne
 }
 
 export function emptyState(dayIndex = 0): ScoreState {
-  return { uses: new Map(), lastDay: new Map(), products: new Set(), dayRecipes: new Set(), dayIndex };
+  return { uses: new Map(), lastDay: new Map(), products: new Set(), dayRecipes: new Set(), dayIndex, mainUses: new Map() };
 }
 
 export function stateFromPlan(plan: MenuPlan, index: CatalogIndex, dayIndex: number, skipEntryId?: string): ScoreState {
@@ -181,6 +220,7 @@ export function stateFromPlan(plan: MenuPlan, index: CatalogIndex, dayIndex: num
       if (d.index === dayIndex) st.dayRecipes.add(e.recipeId);
       const r = index.recipes.get(e.recipeId);
       r?.ingredients.forEach((i) => st.products.add(e.overrides?.[i.productId] ?? i.productId));
+      if (r) for (const key of keyProductsOf(r, e.overrides ?? {})) st.mainUses.set(key, (st.mainUses.get(key) ?? 0) + 1);
     }
   }
   return st;
@@ -191,6 +231,7 @@ function addToState(st: ScoreState, c: Candidate) {
   st.lastDay.set(c.recipe.id, st.dayIndex);
   st.dayRecipes.add(c.recipe.id);
   c.recipe.ingredients.forEach((i) => st.products.add(c.overrides[i.productId] ?? i.productId));
+  for (const key of keyProductsOf(c.recipe, c.overrides)) st.mainUses.set(key, (st.mainUses.get(key) ?? 0) + 1);
 }
 
 /** Ранжирует допустимые блюда для конкретного места в меню (используется при замене). */
