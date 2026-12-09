@@ -1,7 +1,12 @@
 # HTTPS-сертификат Let's Encrypt Caddy выпускает и продлевает сам.
 {$SITE_DOMAIN} {
 	encode zstd gzip
-	reverse_proxy app:3000
+	# Настоящий адрес клиента: заголовок от клиента не принимаем, иначе
+	# ограничение частоты запросов обходится подделкой X-Real-IP.
+	reverse_proxy app:3000 {
+		header_up X-Real-IP {remote_host}
+		header_up X-Forwarded-For {remote_host}
+	}
 }
 
 www.{$SITE_DOMAIN} {
