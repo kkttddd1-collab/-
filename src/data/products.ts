@@ -154,6 +154,15 @@ const D: Def[] = [
   { id: "pumpkin_seeds", name: "Семечки тыквенные", cat: "nuts", unit: "g", tags: ["fatty"], life: 180, packs: [[150, 169]] },
   { id: "peanut_butter", name: "Арахисовая паста без сахара", cat: "nuts", unit: "g", tags: ["fatty"], al: ["peanuts"], life: 180, packs: [[300, 259]] },
   { id: "whole_wheat_flour", name: "Мука цельнозерновая", cat: "other", unit: "g", tags: ["gluten"], al: ["gluten"], life: 365, subs: ["flour"], packs: [[1000, 99]] },
+  // Для блюд мировой кухни
+  { id: "rice_noodles", name: "Лапша рисовая", cat: "pasta", unit: "g", life: 365, subs: ["pasta"], packs: [[200, 119]] },
+  { id: "coconut_milk", name: "Кокосовое молоко", cat: "other", unit: "ml", tags: ["fatty"], life: 365, packs: [[400, 169]] },
+  { id: "tortilla", name: "Тортильи пшеничные", cat: "bread", unit: "g", tags: ["gluten"], al: ["gluten"], life: 30, subs: ["lavash"], packs: [[240, 129]] },
+  { id: "sesame", name: "Кунжут", cat: "nuts", unit: "g", tags: ["fatty"], al: ["sesame"], life: 365, packs: [[100, 99]] },
+  { id: "curry_paste", name: "Паста карри тайская", cat: "other", unit: "g", life: 365, packs: [[50, 149]] },
+  { id: "couscous", name: "Кускус", cat: "grains", unit: "g", tags: ["gluten"], al: ["gluten"], life: 365, subs: ["bulgur", "rice"], packs: [[450, 119]] },
+  { id: "chili_pepper", name: "Перец чили", cat: "vegetables", unit: "g", life: 14, packs: [["loose", 10, 899]] },
+  { id: "nori", name: "Нори (листы для суши)", cat: "other", unit: "g", life: 365, packs: [[20, 129]] },
 ];
 
 export const PRODUCTS: Product[] = D.map((d) => ({

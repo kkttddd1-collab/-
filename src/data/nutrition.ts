@@ -37,6 +37,7 @@ export const NUTRITION: Record<string, [number, number, number, number]> = {
   // прочее
   sunflower_oil: [899, 0, 99.9, 0], olive_oil: [899, 0, 99.8, 0], sugar: [399, 0, 0, 99.8], honey: [329, 0.8, 0, 81], flour: [334, 10, 1, 70],
   whole_wheat_flour: [340, 13, 2.5, 64], prunes: [231, 2.3, 0.7, 57], ryazhenka: [54, 2.9, 2.5, 4.2], oat_bran: [246, 17.3, 7, 66], tomato_paste: [80, 4.8, 0.5, 14], soy_sauce: [60, 8, 0, 6], beans: [95, 6.5, 0.5, 15], tofu: [76, 8, 4.8, 1.9],
+  rice_noodles: [360, 6, 0.6, 80], coconut_milk: [197, 2, 21, 3], tortilla: [310, 8, 8, 52], sesame: [573, 18, 50, 23], curry_paste: [100, 2, 5, 11], couscous: [360, 12.8, 0.6, 73], chili_pepper: [40, 2, 0.4, 9], nori: [35, 5.8, 0.3, 5],
 };
 
 /** Вес одной штуки для продуктов, количество которых указано в штуках. */

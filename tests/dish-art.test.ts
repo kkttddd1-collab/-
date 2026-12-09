@@ -30,3 +30,17 @@ describe("Иллюстрации блюд", () => {
     expect(dishColors({ id: "z", name: "Что-то своё", ingredients: [{ productId: "unknown", amount: 10 }] }).length).toBeGreaterThan(0);
   });
 });
+
+describe("вид блюд мировой кухни", () => {
+  it.each([
+    ["Рамен с курицей и яйцом", "soup"],
+    ["Ленивая лазанья из лаваша с фаршем", "bake"],
+    ["Гуакамоле с овощными палочками", "bowl"],
+    ["Тост с хумусом и огурцом", "sandwich"],
+    ["Тако с говяжьим фаршем", "sandwich"],
+    ["Тайский зелёный карри с курицей", "stew"],
+    ["Ризотто с грибами и пармезаном", "pasta"],
+  ])("%s → %s", (name, kind) => {
+    expect(dishKind({ id: "x", name })).toBe(kind);
+  });
+});

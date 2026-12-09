@@ -1,6 +1,7 @@
 import type { CookMethod, Equipment, MealType, Recipe } from "@/domain/types";
 import { PP_RECIPES } from "./recipes-pp";
 import { WEEKLY_RECIPES } from "./recipes-weekly";
+import { WORLD_RECIPES } from "./recipes-world";
 
 /**
  * Каталог рецептов. Количество ингредиентов указано НА 1 ПОРЦИЮ.
@@ -469,4 +470,4 @@ const GENTLE_EXISTING = new Set([
 ]);
 
 /** Весь каталог: базовые рецепты + рецепты правильного питания + еженедельные пополнения. */
-export const RECIPES: Recipe[] = [...BASE_RECIPES, ...PP_RECIPES, ...WEEKLY_RECIPES].map((r) => (GENTLE_EXISTING.has(r.id) ? { ...r, gentle: true } : r));
+export const RECIPES: Recipe[] = [...BASE_RECIPES, ...PP_RECIPES, ...WEEKLY_RECIPES, ...WORLD_RECIPES].map((r) => (GENTLE_EXISTING.has(r.id) ? { ...r, gentle: true } : r));
