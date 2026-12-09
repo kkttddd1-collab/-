@@ -16,12 +16,13 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
   const [password, setPassword] = React.useState("");
   const [name, setName] = React.useState("");
   const [errors, setErrors] = React.useState<Record<string, string>>({});
+  const [consent, setConsent] = React.useState(false);
   const [busy, setBusy] = React.useState(false);
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     const schema = mode === "register" ? registerSchema : credentialsSchema;
-    const parsed = schema.safeParse({ email, password, name: name || undefined });
+    const parsed = schema.safeParse({ email, password, name: name || undefined, consent: mode === "register" ? consent : undefined });
     if (!parsed.success) {
       const errs: Record<string, string> = {};
       for (const i of parsed.error.issues) errs[String(i.path[0])] ??= i.message;
@@ -88,6 +89,32 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
         <FieldError>{errors.password}</FieldError>
         {mode === "register" && !errors.password && <p className="mt-1 text-xs text-muted-foreground">Минимум 8 символов</p>}
       </div>
+      {mode === "register" && (
+        <div>
+          <label className="flex cursor-pointer items-start gap-2.5 text-sm">
+            <input
+              type="checkbox"
+              id="consent"
+              checked={consent}
+              onChange={(e) => setConsent(e.target.checked)}
+              aria-invalid={!!errors.consent}
+              className="mt-0.5 size-5 shrink-0 cursor-pointer accent-[var(--primary)]"
+            />
+            <span>
+              Я принимаю{" "}
+              <Link href="/privacy" target="_blank" className="font-medium text-brand underline underline-offset-2">
+                политику конфиденциальности
+              </Link>{" "}
+              и{" "}
+              <Link href="/terms" target="_blank" className="font-medium text-brand underline underline-offset-2">
+                пользовательское соглашение
+              </Link>{" "}
+              и даю согласие на обработку моих персональных данных
+            </span>
+          </label>
+          <FieldError>{errors.consent}</FieldError>
+        </div>
+      )}
       <FieldError>{errors.form}</FieldError>
       <Button type="submit" className="w-full" size="lg" disabled={busy}>
         {busy && <Loader2 className="animate-spin" />}

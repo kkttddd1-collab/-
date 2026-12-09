@@ -236,6 +236,15 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         <main key={path} className="page-enter mx-auto w-full max-w-6xl flex-1 px-4 pt-6 pb-6 print:max-w-none print:p-0 sm:px-6 lg:px-10 lg:pt-8 lg:pb-12">{children}</main>
         <footer className="mx-auto w-full max-w-6xl px-4 pb-4 print:hidden sm:px-6 lg:px-10">
           <PricesAttribution />
+          <p className="mt-2 text-xs text-muted-foreground">
+            <Link href="/privacy" className="underline-offset-2 hover:underline">
+              Политика конфиденциальности
+            </Link>
+            {" · "}
+            <Link href="/terms" className="underline-offset-2 hover:underline">
+              Соглашение
+            </Link>
+          </p>
         </footer>
         {/* Нижняя панель (телефон и планшет). Закреплена через fixed, а не sticky: на iPhone липкая панель отстаёт от прокрутки,
             «плавает» и пропадает. Место под неё отдано отступом колонки (--bottom-nav-h). */}

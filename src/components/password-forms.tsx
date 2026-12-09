@@ -202,3 +202,64 @@ export function ChangePasswordForm({ email }: { email: string }) {
     </form>
   );
 }
+
+/** Удаление аккаунта и всех данных: нужен пароль, действие необратимо. */
+export function DeleteAccountForm({ onDeleted }: { onDeleted: () => void | Promise<void> }) {
+  const [open, setOpen] = React.useState(false);
+  const [password, setPassword] = React.useState("");
+  const [error, setError] = React.useState("");
+  const [busy, setBusy] = React.useState(false);
+
+  const submit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!password) return setError("Введите пароль");
+    setError("");
+    setBusy(true);
+    try {
+      const r = await post("/api/me/delete", { password });
+      if (!r.ok) return setError(errorOf(r.data));
+      await onDeleted();
+    } catch {
+      setError("Ошибка сети. Попробуйте ещё раз.");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  if (!open)
+    return (
+      <div className="space-y-3">
+        <p className="text-sm text-muted-foreground">Аккаунт и все ваши данные (меню, холодильник, рецепты, настройки) будут удалены без возможности восстановления.</p>
+        <Button type="button" variant="danger" onClick={() => setOpen(true)}>
+          Удалить аккаунт
+        </Button>
+      </div>
+    );
+  return (
+    <form onSubmit={submit} className="space-y-3" noValidate>
+      <p className="text-sm text-danger">Это действие нельзя отменить. Чтобы подтвердить, введите пароль.</p>
+      <div>
+        <Label htmlFor="del-pw">Пароль</Label>
+        <Input id="del-pw" type="password" className="mt-1.5" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="current-password" aria-invalid={!!error} />
+        <FieldError>{error}</FieldError>
+      </div>
+      <div className="flex flex-wrap gap-2.5">
+        <Button type="submit" variant="danger" disabled={busy}>
+          {busy && <Loader2 className="animate-spin" />}
+          Удалить навсегда
+        </Button>
+        <Button
+          type="button"
+          variant="outline"
+          onClick={() => {
+            setOpen(false);
+            setPassword("");
+            setError("");
+          }}
+        >
+          Отмена
+        </Button>
+      </div>
+    </form>
+  );
+}

@@ -20,6 +20,9 @@ model User {
   passwordChangedAt DateTime?
   /// Последний заход на сайт (с точностью до ~5 минут): виден только владельцу в админке.
   lastSeenAt        DateTime?
+  /// Когда и с какой редакцией документов человек согласился при регистрации (политика и соглашение).
+  consentAt         DateTime?
+  consentVersion    String?
 
   visits      Visit[]
   resets      PasswordReset[]

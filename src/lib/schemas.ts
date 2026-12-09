@@ -162,6 +162,8 @@ export const changePasswordSchema = z
 
 export const registerSchema = credentialsSchema.extend({
   name: z.string().trim().max(80).optional(),
+  /** Согласие с политикой конфиденциальности и соглашением: без него аккаунт не создаётся. */
+  consent: z.literal(true, { error: "Нужно принять политику конфиденциальности и соглашение" }),
 });
 
 export const unitSchema = unit;

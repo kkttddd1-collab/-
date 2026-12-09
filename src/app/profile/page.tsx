@@ -8,7 +8,7 @@ import { toast } from "sonner";
 import { RecipeImage, WithCatalog } from "@/components/common";
 import { CityCard } from "@/components/city-picker";
 import { PageHeader } from "@/components/layout/app-shell";
-import { ChangePasswordForm } from "@/components/password-forms";
+import { ChangePasswordForm, DeleteAccountForm } from "@/components/password-forms";
 import { PantryEditor } from "@/components/pantry-editor";
 import { signOutAndClear } from "@/components/providers/sync-provider";
 import { PreferencesEditor } from "@/components/planner/preferences-editor";
@@ -84,6 +84,22 @@ function SecurityCard() {
   return (
     <Card icon={<KeyRound />} title="Пароль">
       <ChangePasswordForm email={data.user.email} />
+    </Card>
+  );
+}
+
+/** Удаление аккаунта и всех данных — только для вошедших в аккаунт. */
+function DeleteAccountCard() {
+  const { status } = useSession();
+  if (status !== "authenticated") return null;
+  return (
+    <Card icon={<ShieldAlert />} title="Удалить аккаунт">
+      <DeleteAccountForm
+        onDeleted={async () => {
+          await signOutAndClear();
+          toast.success("Аккаунт и данные удалены");
+        }}
+      />
     </Card>
   );
 }
@@ -236,6 +252,7 @@ function ProfileView({ index }: { index: CatalogIndex }) {
         <Card icon={<Heart />} title="Любимые и исключённые продукты">
           <PreferencesEditor settings={settings} onChange={setSettings} index={index} />
         </Card>
+        <DeleteAccountCard />
       </div>
     </>
   );
