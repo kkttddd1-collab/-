@@ -85,11 +85,16 @@ const D: Def[] = [
   { id: "sour_cream", name: "Сметана 15%", cat: "dairy", unit: "g", tags: ["lactose", "animal"], al: ["milk"], life: 10, subs: ["yogurt"], packs: [[300, 109]] },
   { id: "cottage_cheese", name: "Творог 5%", cat: "dairy", unit: "g", tags: ["lactose", "animal"], al: ["milk"], life: 7, packs: [[300, 159]] },
   { id: "yogurt", name: "Йогурт натуральный", cat: "dairy", unit: "g", tags: ["lactose", "animal"], al: ["milk"], life: 10, subs: ["sour_cream"], packs: [[270, 89]] },
-  { id: "butter", name: "Масло сливочное 82%", cat: "dairy", unit: "g", tags: ["lactose", "animal", "fatty"], al: ["milk"], life: 30, subs: ["sunflower_oil"], packs: [[180, 229]] },
+  { id: "butter", name: "Масло сливочное 82%", cat: "dairy", unit: "g", tags: ["lactose", "animal", "fatty"], al: ["milk"], life: 30, subs: ["ghee", "sunflower_oil"], packs: [[180, 229]] },
+  { id: "ghee", name: "Масло топлёное (гхи)", cat: "dairy", unit: "g", tags: ["animal", "fatty"], al: ["milk"], life: 180, subs: ["butter", "sunflower_oil"], packs: [[250, 429]] },
   { id: "cream", name: "Сливки 10%", cat: "dairy", unit: "ml", tags: ["lactose", "animal", "fatty"], al: ["milk"], life: 10, packs: [[500, 199]] },
   // Сыры
-  { id: "cheese", name: "Сыр полутвёрдый", cat: "cheese", unit: "g", tags: ["lactose", "animal", "fatty"], al: ["milk"], life: 30, subs: ["mozzarella"], packs: [[200, 239]] },
+  { id: "cheese", name: "Сыр полутвёрдый", cat: "cheese", unit: "g", tags: ["lactose", "animal", "fatty"], al: ["milk"], life: 30, subs: ["mozzarella", "parmesan"], packs: [[200, 239]] },
   { id: "mozzarella", name: "Сыр моцарелла", cat: "cheese", unit: "g", tags: ["lactose", "animal"], al: ["milk"], life: 14, subs: ["cheese"], packs: [[125, 149]] },
+  { id: "parmesan", name: "Сыр твёрдый (пармезан)", cat: "cheese", unit: "g", tags: ["lactose", "animal", "fatty"], al: ["milk"], life: 90, subs: ["cheese"], packs: [[150, 349]] },
+  { id: "brie", name: "Сыр бри (к вину)", cat: "cheese", unit: "g", tags: ["lactose", "animal", "fatty"], al: ["milk"], life: 21, subs: ["camembert"], packs: [[125, 319]] },
+  { id: "camembert", name: "Сыр камамбер (к вину)", cat: "cheese", unit: "g", tags: ["lactose", "animal", "fatty"], al: ["milk"], life: 21, subs: ["brie"], packs: [[125, 299]] },
+  { id: "blue_cheese", name: "Сыр дор блю (с плесенью)", cat: "cheese", unit: "g", tags: ["lactose", "animal", "fatty"], al: ["milk"], life: 30, packs: [[100, 289]] },
   { id: "feta", name: "Сыр брынза", cat: "cheese", unit: "g", tags: ["lactose", "animal"], al: ["milk"], life: 20, packs: [[250, 219]] },
   // Яйца
   { id: "eggs", name: "Яйца куриные С1", cat: "eggs", unit: "pcs", tags: ["animal"], al: ["eggs"], life: 25, packs: [[10, 119]] },

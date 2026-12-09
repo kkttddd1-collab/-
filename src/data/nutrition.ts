@@ -30,6 +30,7 @@ export const NUTRITION: Record<string, [number, number, number, number]> = {
   milk: [52, 2.8, 2.5, 4.7], lactose_free_milk: [45, 3, 1.5, 4.7], oat_milk: [45, 1, 1.5, 7], kefir: [53, 2.9, 2.5, 4], sour_cream: [158, 2.6, 15, 3],
   cottage_cheese: [121, 17, 5, 1.8], low_fat_cottage: [88, 18, 0.6, 1.8], yogurt: [66, 5, 2, 3.5], greek_yogurt: [73, 9, 2, 4], butter: [748, 0.5, 82, 0.8],
   cream: [118, 3, 10, 4], cheese: [360, 24, 28, 0], mozzarella: [240, 18, 17, 2], feta: [260, 17, 21, 1.5], eggs: [143, 12.6, 9.5, 0.7],
+  parmesan: [392, 33, 28, 0], brie: [334, 21, 28, 0.5], camembert: [300, 20, 24, 0.5], blue_cheese: [354, 21, 29, 0], ghee: [892, 0.3, 99, 0],
   // орехи, семена
   walnuts: [654, 15, 65, 7], peanuts: [600, 26, 50, 10], almonds: [579, 21, 50, 22], chia: [486, 17, 31, 42], flax_seeds: [534, 18, 42, 29],
   sunflower_seeds: [580, 21, 50, 12], pumpkin_seeds: [559, 30, 49, 11], peanut_butter: [588, 25, 50, 20],
