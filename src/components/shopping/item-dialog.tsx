@@ -21,10 +21,14 @@ export function ItemDialog({ item, plan, index, open, onOpenChange }: { item: Ba
   const updatePlan = useApp((s) => s.updatePlan);
   const shopping = useApp((s) => s.shopping);
   const [qty, setQty] = React.useState("");
+  const [paid, setPaid] = React.useState("");
   const product = item ? index.products.get(item.productId) : undefined;
 
   React.useEffect(() => {
-    if (item && product) setQty(String(Math.round(item.toBuy * 100) / 100));
+    if (item && product) {
+      setQty(String(Math.round(item.toBuy * 100) / 100));
+      setPaid(String(Math.round(item.purchaseCost)));
+    }
   }, [item, product, open]);
 
   if (!item || !product) return null;
@@ -43,6 +47,13 @@ export function ItemDialog({ item, plan, index, open, onOpenChange }: { item: Ba
     toast.success("Количество изменено, стоимость пересчитана");
   };
 
+  const savePaid = () => {
+    const v = Number(paid.replace(/\s/g, "").replace(",", "."));
+    if (!Number.isFinite(v) || v < 0 || v > 1_000_000) return toast.error("Введите сумму в рублях");
+    patch({ price: Math.round(v * 100) / 100 });
+    toast.success("Цена сохранена, бюджет пересчитан");
+  };
+
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent title={product.name} description={`Для меню нужно ${formatQty(item.need, product.unit)}${item.fromPantry > 0 ? `, дома есть ${formatQty(item.fromPantry, product.unit)}` : ""}`}>
@@ -56,6 +67,20 @@ export function ItemDialog({ item, plan, index, open, onOpenChange }: { item: Ba
             {override.qty !== undefined && (
               <button type="button" className="mt-1.5 inline-flex items-center gap-1 text-xs text-brand hover:underline cursor-pointer" onClick={() => patch({ qty: undefined })}>
                 <RotateCcw className="size-3" /> Вернуть расчёт по меню
+              </button>
+            )}
+          </div>
+
+          <div>
+            <Label htmlFor="paid">Сколько заплатили за эту покупку, ₽</Label>
+            <p className="text-xs text-muted-foreground">Если в магазине вышло дешевле или дороже, чем посчитало приложение, впишите сумму из чека.</p>
+            <div className="mt-1.5 flex gap-2">
+              <Input id="paid" inputMode="decimal" value={paid} onChange={(e) => setPaid(e.target.value)} />
+              <Button onClick={savePaid}>Сохранить</Button>
+            </div>
+            {override.price !== undefined && (
+              <button type="button" className="mt-1.5 inline-flex items-center gap-1 text-xs text-brand hover:underline cursor-pointer" onClick={() => patch({ price: undefined })}>
+                <RotateCcw className="size-3" /> Вернуть расчётную цену
               </button>
             )}
           </div>

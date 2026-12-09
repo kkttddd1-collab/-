@@ -30,6 +30,8 @@ export interface ItemOverride {
   qty?: number;
   storeId?: string;
   removed?: boolean;
+  /** Сколько реально заплатил за эту покупку (₽), если отличается от расчёта по ценам магазина. */
+  price?: number;
 }
 
 export interface ManualItem {

@@ -5,10 +5,21 @@ import type { CatalogIndex } from "@/domain/pricing";
 import type { MenuPlan, PantryItem } from "@/domain/types";
 import type { ManualItem, ShoppingState } from "@/store/app-store";
 
+/** Ключ в `shopping.overrides`, под которым хранится «сколько потратил всего» (в поле price). Ездит вместе с остальными правками списка. */
+export const SPENT_KEY = "__total";
+
+/** Сколько человек указал как потраченное по чеку (₽) или null, если не указывал. */
+export function spentOf(shopping: Pick<ShoppingState, "overrides">): number | null {
+  const v = shopping.overrides[SPENT_KEY]?.price;
+  return typeof v === "number" && Number.isFinite(v) && v >= 0 ? v : null;
+}
+
 export interface BasketView {
   items: BasketItem[];
   manual: ManualItem[];
   totals: BasketTotals & { manualCost: number; grandTotal: number; boughtCost: number; remainingCost: number };
+  /** «Потратил всего», если указано вручную. */
+  spent: number | null;
 }
 
 /** Корзина с учётом ручных правок списка покупок (количество, магазин, удаление, свои позиции). */
@@ -32,9 +43,16 @@ export function computeBasketView(index: CatalogIndex, plan: MenuPlan, pantry: P
     priorityStoreId: s.priorityStoreId,
     strategy: s.shoppingStrategy,
     storeOverrides,
-  }).sort((a, b) => (index.products.get(a.productId)?.name ?? "").localeCompare(index.products.get(b.productId)?.name ?? "", "ru"));
+  })
+    // Если человек указал, сколько реально заплатил за покупку, считаем по его цене.
+    .map((i) => {
+      const price = shopping.overrides[i.productId]?.price;
+      return typeof price === "number" && Number.isFinite(price) && price >= 0 ? { ...i, purchaseCost: round2(price) } : i;
+    })
+    .sort((a, b) => (index.products.get(a.productId)?.name ?? "").localeCompare(index.products.get(b.productId)?.name ?? "", "ru"));
 
   const base = basketTotals(items);
+  base.leftoverValue = Math.max(0, base.leftoverValue);
   const manualCost = round2(shopping.manual.reduce((sum, m) => sum + (m.price || 0), 0));
   for (const m of shopping.manual) if (m.storeId) base.byStore[m.storeId] = round2((base.byStore[m.storeId] ?? 0) + (m.price || 0));
   const boughtCost = round2(
@@ -46,5 +64,6 @@ export function computeBasketView(index: CatalogIndex, plan: MenuPlan, pantry: P
     items,
     manual: shopping.manual,
     totals: { ...base, manualCost, grandTotal, boughtCost, remainingCost: round2(grandTotal - boughtCost) },
+    spent: spentOf(shopping),
   };
 }

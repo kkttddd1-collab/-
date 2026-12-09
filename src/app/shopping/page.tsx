@@ -129,6 +129,7 @@ function ShoppingView({ index, plan }: { index: CatalogIndex; plan: MenuPlan }) 
     const st = i.storeId ? storeById.get(i.storeId) : null;
     const checked = isChecked(i.productId);
     const edited = shopping.overrides[i.productId]?.qty !== undefined;
+    const ownPrice = shopping.overrides[i.productId]?.price !== undefined;
     return (
       <li key={i.productId} className="flex items-start gap-3 px-3 py-3 sm:px-4">
         <Checkbox className="mt-0.5" checked={checked} onChange={() => toggle(i.productId)} label={`Куплено: ${p.name}`} />
@@ -155,7 +156,8 @@ function ShoppingView({ index, plan }: { index: CatalogIndex; plan: MenuPlan }) 
         </button>
         <div className="text-right">
           <div className="text-sm font-medium tabular">{formatMoney(i.purchaseCost)}</div>
-          {i.usedCost < i.purchaseCost - 1 && <div className="text-[11px] text-muted-foreground tabular">в блюда {formatMoney(i.usedCost)}</div>}
+          {ownPrice && <div className="text-[11px] text-muted-foreground">ваша цена</div>}
+          {!ownPrice && i.usedCost < i.purchaseCost - 1 && <div className="text-[11px] text-muted-foreground tabular">в блюда {formatMoney(i.usedCost)}</div>}
           <div className="mt-1 flex justify-end">
             <Button size="icon-sm" variant="ghost" aria-label={`Изменить ${p.name}`} onClick={() => setEditing(i)}>
               <Pencil />

@@ -85,6 +85,7 @@ export const sharedStateSchema = z.object({
         qty: z.number().min(0).max(1e6).optional(),
         storeId: z.string().max(120).optional(),
         removed: z.boolean().optional(),
+        price: z.number().min(0).max(10_000_000).optional(),
       }),
       600,
     ),
