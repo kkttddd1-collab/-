@@ -1,5 +1,6 @@
 "use client";
 
+import { reachGoal } from "@/lib/analytics";
 import { Heart, Loader2, RotateCcw } from "lucide-react";
 import { useRouter } from "next/navigation";
 import * as React from "react";
@@ -86,6 +87,7 @@ function PlannerForm({ index }: { index: CatalogIndex }) {
           return;
         }
         setPlan(plan);
+        reachGoal("menu_created");
         toast.success("Меню готово");
         router.push("/menu");
       } catch (e) {

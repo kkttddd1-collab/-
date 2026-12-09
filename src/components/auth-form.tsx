@@ -1,5 +1,6 @@
 "use client";
 
+import { reachGoal } from "@/lib/analytics";
 import { Loader2 } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -45,6 +46,7 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
         setErrors({ form: "Неверный email или пароль" });
         return;
       }
+      if (mode === "register") reachGoal("register");
       toast.success(mode === "register" ? "Аккаунт создан. Ваши настройки сохранены в профиле." : "Вы вошли в аккаунт");
       router.push("/profile");
       router.refresh();

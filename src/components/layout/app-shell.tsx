@@ -11,6 +11,7 @@ import { NavArt, type NavArtName } from "@/components/nav-art";
 import { useCatalog } from "@/components/providers/catalog-provider";
 import { ThemeToggle } from "@/components/providers/theme";
 import { ViewportFix } from "@/components/layout/viewport-fix";
+import { CookieConsent, CookieSettingsLink } from "@/components/cookie-consent";
 import { SupportButton } from "@/components/support-dialog";
 import { useSyncStatus } from "@/components/providers/sync-provider";
 import { computeBasketView } from "@/lib/basket-view";
@@ -178,6 +179,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   return (
     <div className="min-h-dvh lg:flex">
       <ViewportFix />
+      <CookieConsent />
       {/* Боковая панель (компьютер) */}
       <aside className="hidden print:!hidden lg:sticky lg:top-0 lg:flex lg:h-dvh lg:w-64 lg:shrink-0 lg:flex-col lg:gap-6 lg:border-r lg:bg-card lg:px-4 lg:py-6">
         <div className="px-1 pb-2">
@@ -230,6 +232,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <Link href="/terms" className="underline-offset-2 hover:underline">
               Соглашение
             </Link>
+            <CookieSettingsLink />
           </p>
         </footer>
         {/* Нижняя панель (телефон и планшет). Закреплена через fixed, а не sticky: на iPhone липкая панель отстаёт от прокрутки,
