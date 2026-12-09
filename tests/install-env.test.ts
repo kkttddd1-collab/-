@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { detectInstallEnv, needsInstallHelp } from "@/lib/install-env";
+import { detectInstallEnv, needsInstallBanner, needsInstallHelp } from "@/lib/install-env";
 
 const IPHONE_SAFARI = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Mobile/15E148 Safari/604.1";
 const IPHONE_CHROME = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) CriOS/130.0.6723.90 Mobile/15E148 Safari/604.1";
@@ -13,7 +13,7 @@ const MAC_SAFARI = IPAD_AS_MAC;
 describe("Определение, где открыт сайт (для инструкции «На экран Домой»)", () => {
   it("iPhone в Safari: показываем инструкцию", () => {
     const e = detectInstallEnv({ userAgent: IPHONE_SAFARI });
-    expect(e).toEqual({ ios: true, android: false, standalone: false, safari: true });
+    expect(e).toEqual({ ios: true, android: false, standalone: false, safari: true, inApp: false });
     expect(needsInstallHelp(e)).toBe(true);
   });
 
@@ -42,5 +42,16 @@ describe("Определение, где открыт сайт (для инст�
     expect(needsInstallHelp(a)).toBe(false);
     expect(needsInstallHelp(detectInstallEnv({ userAgent: MAC_SAFARI, platform: "MacIntel", maxTouchPoints: 0 }))).toBe(false);
     expect(needsInstallHelp(null)).toBe(false);
+  });
+
+  it("в окне TikTok и Instagram подсказку про «Домой» не показываем", () => {
+    const tiktok = "Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 musical_ly_35.1.0 BytedanceWebview/d8a21c6";
+    const insta = "Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148 Instagram 330.0.0";
+    for (const ua of [tiktok, insta]) {
+      const e = detectInstallEnv({ userAgent: ua });
+      expect(e.inApp).toBe(true);
+      expect(needsInstallBanner(e)).toBe(false);
+    }
+    expect(needsInstallBanner(detectInstallEnv({ userAgent: IPHONE_SAFARI }))).toBe(true);
   });
 });

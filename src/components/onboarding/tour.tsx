@@ -1,7 +1,6 @@
 "use client";
 
 import { CalendarDays, ChefHat, ListChecks, Palette, Refrigerator, X } from "lucide-react";
-import { usePathname } from "next/navigation";
 import * as React from "react";
 import { create } from "zustand";
 import { BrandMark } from "@/components/brand-mark";
@@ -9,7 +8,7 @@ import { SafariBarArt } from "@/components/install-steps";
 import { NavArt } from "@/components/nav-art";
 import { StepVisual } from "@/components/recipes/step-visual";
 import { Button } from "@/components/ui/button";
-import { needsInstallHelp, readInstallEnv } from "@/lib/install-env";
+import { needsInstallBanner, readInstallEnv } from "@/lib/install-env";
 import { cn } from "@/lib/utils";
 import { useApp } from "@/store/app-store";
 
@@ -71,20 +70,17 @@ const SLIDES: Slide[] = [
 
 /** Короткое обучение: показывается один раз новому пользователю, его можно пропустить. */
 export function Tour() {
-  const path = usePathname();
-  const hydrated = useApp((s) => s.hydrated);
-  const done = useApp((s) => s.tourDone);
-  const hasPlan = useApp((s) => !!s.plan);
   const setDone = useApp((s) => s.setTourDone);
   const { replay, end } = useTour();
   const [i, setI] = React.useState(0);
   const [ios, setIos] = React.useState(false);
-  React.useEffect(() => setIos(needsInstallHelp(readInstallEnv())), []);
+  React.useEffect(() => setIos(needsInstallBanner(readInstallEnv())), []);
   // Слайд про «Домой» идёт сразу после приветствия и только там, где он нужен: на iPhone и iPad, пока сайт не поставлен на экран.
   const slides = React.useMemo(() => (ios ? [SLIDES[0], INSTALL_SLIDE, ...SLIDES.slice(1)] : SLIDES), [ios]);
   const primary = React.useRef<HTMLButtonElement>(null);
 
-  const open = replay || (hydrated && !done && !hasPlan && !/\/cook$/.test(path) && !/^\/(login|register)/.test(path));
+  // Само поверх сайта не открывается: новому гостю сначала показываем ценность, а обучение предлагает карточка на главной (TourPrompt).
+  const open = replay;
   const close = React.useCallback(() => {
     setDone(true);
     end();
@@ -145,6 +141,26 @@ export function Tour() {
           </Button>
         </div>
       </div>
+    </div>
+  );
+}
+
+/** Одна строка на главной вместо окна на весь экран: обучение по желанию. Пропадает после просмотра или крестика. */
+export function TourPrompt() {
+  const hydrated = useApp((s) => s.hydrated);
+  const done = useApp((s) => s.tourDone);
+  const setDone = useApp((s) => s.setTourDone);
+  const start = useTour((s) => s.start);
+  if (!hydrated || done) return null;
+  return (
+    <div className="flex items-center gap-3 rounded-2xl border bg-card px-4 py-2.5 text-sm">
+      <span className="min-w-0 flex-1">Первый раз здесь? Покажем за минуту, как всё устроено.</span>
+      <Button size="sm" variant="outline" onClick={() => { setDone(true); start(); }}>
+        Показать
+      </Button>
+      <button type="button" aria-label="Не нужно" onClick={() => setDone(true)} className="press grid size-11 shrink-0 cursor-pointer place-items-center rounded-lg text-muted-foreground hover:bg-black/5">
+        <X className="size-4" />
+      </button>
     </div>
   );
 }

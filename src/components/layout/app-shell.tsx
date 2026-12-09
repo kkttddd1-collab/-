@@ -211,7 +211,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <Logo />
             <div className="flex items-center gap-0.5">
               <CityButton className="max-[399px]:px-1.5 max-[359px]:px-1" />
-              <SupportButton className="max-[399px]:size-8" />
+              <SupportButton className="max-[399px]:w-10" />
               <AppearanceButton className="px-2 max-[399px]:px-1.5 max-[359px]:px-1" />
               <ThemeToggle className="px-2 max-[399px]:px-1.5 max-[359px]:px-1" />
             </div>

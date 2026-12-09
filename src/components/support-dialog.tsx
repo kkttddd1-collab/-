@@ -52,7 +52,7 @@ export function SupportButton({ className }: { className?: string }) {
           setSent(false);
           setOpen(true);
         }}
-        className={cn("press inline-flex size-9 cursor-pointer items-center justify-center rounded-xl text-muted-foreground hover:bg-muted hover:text-foreground", className)}
+        className={cn("press inline-flex size-11 cursor-pointer items-center justify-center rounded-xl text-muted-foreground hover:bg-muted hover:text-foreground", className)}
       >
         <LifeBuoy className="size-5" strokeWidth={1.5} />
       </button>

@@ -32,7 +32,7 @@
     "lucide-react": "^1.84.0",
     "next": "15.5.29",
     "next-auth": "^5.0.0-beta.32",
-    "nodemailer": "^7.0.13",
+    "nodemailer": "^10.6.5",
     "prisma": "^6.19.3",
     "react": "19.1.0",
     "react-dom": "19.1.0",
@@ -62,5 +62,8 @@
   },
   "prisma": {
     "seed": "tsx prisma/seed.ts"
+  },
+  "overrides": {
+    "nodemailer": "$nodemailer"
   }
 }

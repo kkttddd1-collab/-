@@ -168,7 +168,7 @@ export function AppearanceButton({ className }: { className?: string }) {
           type="button"
           aria-label="Оформление: цвет и фон сайта"
           title="Оформление"
-          className={cn("press inline-flex cursor-pointer items-center gap-3 rounded-xl px-3 py-2 text-sm hover:bg-muted", className)}
+          className={cn("press inline-flex min-h-11 min-w-10 cursor-pointer items-center justify-center gap-3 rounded-xl px-3 py-2 text-sm hover:bg-muted", className)}
         >
           <Palette className="size-5" />
         </button>

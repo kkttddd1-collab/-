@@ -9,10 +9,23 @@ import "@fontsource/onest/500.css";
 import "@fontsource/playfair-display/600.css";
 import "./globals.css";
 
+/** Адрес сайта для ссылок в превью (APP_URL задаётся в .env на сервере). */
+const SITE_URL = process.env.APP_URL?.trim() || "https://xn--80aaacw2alegedzi8q.xn--p1ai";
+
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
   title: { default: "Самобранка: меню на неделю и список покупок", template: "%s · Самобранка" },
   description: "Меню на неделю под ваш бюджет и точный список покупок с расчётом стоимости.",
   applicationName: "Самобранка",
+  openGraph: {
+    type: "website",
+    locale: "ru_RU",
+    siteName: "Самобранка",
+    title: "Самобранка: меню на неделю и список покупок",
+    description: "Меню на неделю под ваш бюджет и точный список покупок с расчётом стоимости.",
+    images: [{ url: "/og.png", width: 1200, height: 630, alt: "Самобранка" }],
+  },
+  twitter: { card: "summary_large_image", title: "Самобранка: меню на неделю и список покупок", images: ["/og.png"] },
   appleWebApp: { capable: true, title: "Самобранка", statusBarStyle: "default" },
 };
 

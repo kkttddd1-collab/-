@@ -1,6 +1,7 @@
 "use client";
 
 import { AlertTriangle, CheckCircle2, Pencil } from "lucide-react";
+import Link from "next/link";
 import * as React from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/primitives";
@@ -105,6 +106,12 @@ export function BudgetSummary({ plan, view }: { plan: MenuPlan; view: BasketView
           <dd className="tabular">{formatMoney(view.totals.leftoverValue)}</dd>
         </div>
       </dl>
+      <p className="mt-3 text-xs text-muted-foreground">
+        Цены примерные: ориентир по данным магазинов, а не цена с кассы. Свою цену можно указать у каждой покупки в списке.{" "}
+        <Link href="/stores" className="underline underline-offset-2">
+          Подробнее
+        </Link>
+      </p>
       {view.totals.unavailableCount > 0 && <p className="mt-3 text-sm text-warning">{view.totals.unavailableCount} продукт(ов) нет в выбранных магазинах — они не учтены в сумме.</p>}
     </div>
   );

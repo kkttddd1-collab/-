@@ -33,7 +33,7 @@ export function ThemeToggle({ className, withLabel }: { className?: string; with
       type="button"
       onClick={toggle}
       aria-label={label}
-      className={cn("inline-flex items-center gap-3 rounded-xl px-3 py-2 text-sm hover:bg-muted cursor-pointer", className)}
+      className={cn("inline-flex min-h-11 min-w-10 items-center justify-center gap-3 rounded-xl px-3 py-2 text-sm hover:bg-muted cursor-pointer", className)}
     >
       {theme === "dark" ? <Sun className="size-5" /> : <Moon className="size-5" />}
       {withLabel && <span>{label}</span>}

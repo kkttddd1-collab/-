@@ -4,7 +4,7 @@ import { Check, ChevronDown, Share, SquarePlus, X } from "lucide-react";
 import * as React from "react";
 import { BrandMark } from "@/components/brand-mark";
 import { InstallSteps } from "@/components/install-steps";
-import { type InstallEnv, needsInstallHelp, readInstallEnv } from "@/lib/install-env";
+import { type InstallEnv, needsInstallBanner, readInstallEnv } from "@/lib/install-env";
 import { cn } from "@/lib/utils";
 
 const KEY = "smart-cart-install-hidden";
@@ -33,7 +33,7 @@ export function InstallBanner() {
       setHidden(false);
     }
   }, []);
-  if (!needsInstallHelp(env) || hidden) return null;
+  if (!needsInstallBanner(env) || hidden) return null;
 
   return (
     <section aria-label="Как поставить Самобранку на экран «Домой»" className="rounded-2xl border border-primary/30 bg-primary-soft p-4">

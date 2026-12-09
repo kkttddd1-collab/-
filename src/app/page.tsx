@@ -2,6 +2,7 @@
 
 import { GuestNotice } from "@/components/guest-notice";
 import { InstallBanner } from "@/components/install-banner";
+import { TourPrompt } from "@/components/onboarding/tour";
 import { NavArt, type NavArtName } from "@/components/nav-art";
 import { ArrowRight, CalendarDays, ListChecks, Wallet } from "lucide-react";
 import Link from "next/link";
@@ -187,6 +188,7 @@ export default function HomePage() {
   return (
     <div className="space-y-8">
       <InstallBanner />
+      <TourPrompt />
       {hydrated && plan && <GuestNotice />}
       {hydrated && !plan && <EmptyHero />}
       {hydrated && plan && <WithCatalog>{(index) => <Today index={index} />}</WithCatalog>}

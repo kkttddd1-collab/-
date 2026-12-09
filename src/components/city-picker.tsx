@@ -113,7 +113,7 @@ export function CityButton({ className }: { className?: string }) {
         onClick={() => setOpen(true)}
         aria-label={`Город: ${cityById(id).name}. Сменить город`}
         title="Сменить город"
-        className={cn("press inline-flex h-9 max-w-[8.5rem] cursor-pointer items-center gap-1 rounded-xl px-2 text-sm text-muted-foreground hover:bg-muted hover:text-foreground sm:max-w-[12rem]", className)}
+        className={cn("press inline-flex h-11 min-w-10 max-w-[8.5rem] justify-center cursor-pointer items-center gap-1 rounded-xl px-2 text-sm text-muted-foreground hover:bg-muted hover:text-foreground sm:max-w-[12rem]", className)}
       >
         <MapPin className="size-[18px] shrink-0" strokeWidth={1.5} />
         <span className="hidden truncate min-[480px]:inline">{cityById(id).name}</span>
@@ -180,7 +180,7 @@ export function CityBanner() {
           <Button size="sm" onClick={() => setOpen(true)}>
             Выбрать город
           </Button>
-          <button type="button" aria-label="Оставить Воронеж" title="Оставить Воронеж" onClick={() => setSettings({ cityId: DEFAULT_CITY_ID })} className="press grid size-8 cursor-pointer place-items-center rounded-lg hover:bg-primary/10">
+          <button type="button" aria-label="Оставить Воронеж" title="Оставить Воронеж" onClick={() => setSettings({ cityId: DEFAULT_CITY_ID })} className="press grid size-11 cursor-pointer place-items-center rounded-lg hover:bg-primary/10">
             <X className="size-4" />
           </button>
         </div>
