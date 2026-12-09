@@ -4,6 +4,7 @@ import { PageHeader } from "@/components/layout/app-shell";
 import { auth } from "@/auth";
 import { mailProvider } from "@/server/mail";
 import { countUnreadSupport, isAdminEmail, loadStats } from "@/server/stats";
+import { ExportButton } from "./export-button";
 import { TestMailButton } from "./mail-test";
 
 export const dynamic = "force-dynamic";
@@ -83,6 +84,11 @@ export default async function AdminPage() {
               : "Не настроена: заявки на сброс приходят вам в «Сообщения». Как подключить — в README, раздел «Письма»."}
         </p>
         {mailProvider() && <TestMailButton />}
+      </section>
+      <section className="mt-6 rounded-2xl border bg-card p-4">
+        <h2 className="font-display text-xl">Перенос на другой сервер</h2>
+        <p className="mt-1 text-sm text-muted-foreground">Временная выгрузка всей базы одним файлом. Порядок переноса описан в README.</p>
+        <ExportButton />
       </section>
       <p className="mt-4 text-xs text-muted-foreground">Тестовые адреса (@t.io, @example.com, @test.local, @e2e.local) в числах не учитываются.</p>
       <p className="mt-1 text-xs text-muted-foreground">Обновлено {new Date(s.generatedAt).toLocaleString("ru-RU")}</p>
