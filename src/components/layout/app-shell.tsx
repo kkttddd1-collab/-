@@ -232,6 +232,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <Link href="/terms" className="underline-offset-2 hover:underline">
               Соглашение
             </Link>
+            {" · "}
+            <a href="https://db-ip.com" target="_blank" rel="noopener noreferrer" className="underline-offset-2 hover:underline">
+              IP Geolocation by DB-IP
+            </a>
             <CookieSettingsLink />
           </p>
         </footer>

@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server";
 import { CITIES } from "@/data/cities";
 import cityList from "@/data/cities.json";
+import { clientIp } from "@/lib/client-ip";
+import { cityByIp } from "@/server/geoip";
 
 export const dynamic = "force-dynamic";
 
@@ -25,8 +27,9 @@ const ALIASES: Record<string, string[]> = {
 };
 
 /**
- * Подсказка города по IP: хостинг передаёт название города в заголовке (на Vercel — x-vercel-ip-city).
- * Ничего не сохраняем и не пишем в журнал; если города нет в списке приложения — отвечаем null.
+ * Подсказка города по IP: сначала заголовок хостинга (на Vercel — x-vercel-ip-city), иначе локальная база
+ * DB-IP на нашем сервере (src/server/geoip.ts). Ничего не сохраняем и не пишем в журнал;
+ * если города нет в списке приложения — отвечаем null.
  */
 export async function GET(req: Request) {
   let name = "";
@@ -34,6 +37,10 @@ export async function GET(req: Request) {
     name = decodeURIComponent(req.headers.get("x-vercel-ip-city") ?? "").trim().toLowerCase();
   } catch {
     name = "";
+  }
+  if (!name) {
+    const ip = clientIp(req.headers);
+    if (ip !== "unknown") name = cityByIp(ip) ?? "";
   }
   const ru = (cityList as { id: string; name: string }[]).find((c) => c.name.toLowerCase() === name)?.id;
   const en = Object.entries(ALIASES).find(([, names]) => names.includes(name))?.[0];

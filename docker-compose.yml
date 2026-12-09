@@ -30,6 +30,10 @@ services:
       AUTH_TRUST_HOST: "true"
       # Данные хранятся в России: политика конфиденциальности показывает эту отметку.
       DATA_IN_RU: "true"
+      # База «город по IP» (скачивает scripts/deploy/update-geoip.sh); нет файла — подсказка города просто не появится.
+      GEOIP_FILE: /app/geo/ru.csv
+    volumes:
+      - ./geo:/app/geo:ro
 
   caddy:
     image: caddy:2-alpine

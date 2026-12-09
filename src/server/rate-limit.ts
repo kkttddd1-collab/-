@@ -2,9 +2,8 @@ import "server-only";
 import { prisma } from "./db";
 
 /** IP клиента (на Vercel заголовок выставляет платформа). */
-export function clientIp(headers: Headers): string {
-  return headers.get("x-real-ip")?.trim() || headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
-}
+export { clientIp } from "@/lib/client-ip";
+
 
 /**
  * Ограничение частоты с хранением в базе (на Vercel память между запросами не общая).

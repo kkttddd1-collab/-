@@ -168,18 +168,51 @@ export function CityBanner() {
   const status = useSyncStatus((s) => s.status);
   const setSettings = useApp((s) => s.setSettings);
   const [open, setOpen] = React.useState(false);
+  const [guess, setGuess] = React.useState<string | null>(null);
+  const waiting = hydrated && status !== "loading" && !chosen;
+  React.useEffect(() => {
+    if (!waiting) return;
+    let off = false;
+    fetch("/api/geo")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((j: { cityId: string | null } | null) => !off && j?.cityId && setGuess(j.cityId))
+      .catch(() => {});
+    return () => {
+      off = true;
+    };
+  }, [waiting]);
   if (!hydrated || status === "loading" || chosen) return null;
+  const guessCity = guess && guess !== DEFAULT_CITY_ID ? cityById(guess) : null;
   return (
     <div className="mx-auto w-full max-w-6xl px-4 pt-4 print:hidden sm:px-6 lg:px-10">
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-2xl border border-primary/30 bg-primary-soft px-4 py-3 text-sm text-brand">
         <MapPin className="size-5 shrink-0" strokeWidth={1.75} />
         <p className="min-w-0 flex-1 basis-56">
-          Сейчас показаны цены города <b>{cityById(DEFAULT_CITY_ID).name}</b>. Живёте в другом городе — выберите его, и магазины с ценами подстроятся.
+          {guessCity ? (
+            <>
+              Похоже, вы в городе <b>{guessCity.name}</b>. Выберите его, и магазины с ценами подстроятся. Пока показаны цены города {cityById(DEFAULT_CITY_ID).name}.
+            </>
+          ) : (
+            <>
+              Сейчас показаны цены города <b>{cityById(DEFAULT_CITY_ID).name}</b>. Живёте в другом городе — выберите его, и магазины с ценами подстроятся.
+            </>
+          )}
         </p>
         <div className="flex items-center gap-2">
-          <Button size="sm" onClick={() => setOpen(true)}>
-            Выбрать город
-          </Button>
+          {guessCity ? (
+            <>
+              <Button size="sm" onClick={() => setSettings({ cityId: guessCity.id })}>
+                Да, {guessCity.name}
+              </Button>
+              <Button size="sm" variant="outline" onClick={() => setOpen(true)}>
+                Другой
+              </Button>
+            </>
+          ) : (
+            <Button size="sm" onClick={() => setOpen(true)}>
+              Выбрать город
+            </Button>
+          )}
           <button type="button" aria-label="Оставить Воронеж" title="Оставить Воронеж" onClick={() => setSettings({ cityId: DEFAULT_CITY_ID })} className="press grid size-11 cursor-pointer place-items-center rounded-lg hover:bg-primary/10">
             <X className="size-4" />
           </button>
