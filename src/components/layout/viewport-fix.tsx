@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { fixedGap } from "@/lib/viewport-gap";
+import { fixedGap, isOverscrolled } from "@/lib/viewport-gap";
 
 /**
  * Следит за видимой областью экрана и записывает на <html> две переменные:
@@ -14,6 +14,7 @@ export function ViewportFix() {
     const root = document.documentElement;
     const update = () => {
       const vv = window.visualViewport;
+      if (isOverscrolled(window.scrollY, window.innerHeight, root.scrollHeight)) return;
       const h = probe.current?.getBoundingClientRect().height ?? window.innerHeight;
       root.style.setProperty("--fix-gap", `${fixedGap(h, vv?.height, vv?.offsetTop)}px`);
       root.style.setProperty("--vvh", `${Math.round(vv?.height ?? window.innerHeight)}px`);

@@ -124,6 +124,14 @@ html {
   -webkit-tap-highlight-color: transparent;
 }
 
+/* В приложении с экрана «Домой» страница не оттягивается «резинкой» за края: из-за неё уезжала нижняя панель */
+@media (display-mode: standalone) {
+  html,
+  body {
+    overscroll-behavior-y: none;
+  }
+}
+
 body {
   background: radial-gradient(120% 420px at 50% 0%, var(--glow), transparent 70%) no-repeat, var(--background);
   background-color: var(--background);
