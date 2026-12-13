@@ -5,7 +5,7 @@ import { dishCost, type CatalogIndex } from "./pricing";
 import { isHealthy } from "./healthy";
 import { CARB_SHARE, STANDARD_DAY_KCAL, mealShares } from "./nutrition-goal";
 import { effectiveBudget, familyServings } from "./scaling";
-import type { MealType, MenuPlan, PantryItem, PlanDay, PlanEntry, PlannerSettings, Recipe } from "./types";
+import type { MealType, MenuPlan, PantryItem, PlanDay, PlanEntry, PlannerSettings, Product, Recipe } from "./types";
 import { formatMoney } from "./units";
 
 export const MEAL_ORDER: MealType[] = ["breakfast", "lunch", "dinner", "snack"];
@@ -23,6 +23,8 @@ export interface Candidate {
   costPerServing: number;
   /** Блюдо правильного питания. */
   healthy: boolean;
+  /** Белковая категория главного продукта (молочное, птица, мясо, рыба, яйца) — для разнообразия внутри дня. */
+  mainCat?: string;
 }
 
 /** Детерминированный генератор случайных чисел (mulberry32). */
@@ -50,7 +52,13 @@ export function candidatesFor(mealType: MealType, s: PlannerSettings, index: Cat
     if (!recipe.mealTypes.includes(mealType)) continue;
     const check = checkRecipe(recipe, s, index.products);
     if (!check.allowed) continue;
-    out.push({ recipe, overrides: check.overrides, costPerServing: dishCost(index, recipe, 1, s.storeIds, check.overrides), healthy: isHealthy(recipe, index.products) });
+    out.push({
+      recipe,
+      overrides: check.overrides,
+      costPerServing: dishCost(index, recipe, 1, s.storeIds, check.overrides),
+      healthy: isHealthy(recipe, index.products),
+      mainCat: mainCategoryOf(recipe, check.overrides, index.products),
+    });
   }
   return out;
 }
@@ -78,6 +86,17 @@ function weights(s: PlannerSettings): Weights {
 }
 
 const MAIN_REPEAT_PENALTY = 0.8;
+/** Штраф за второе блюдо дня с той же белковой категорией (курица в обед и на ужин, творог утром и на перекус). */
+const DAY_CAT_PENALTY = 1.0;
+
+/** Категории, повтор которых в один день делает рацион однообразным; овощи, крупы, фрукты и прочее не считаем. */
+const PROTEIN_GROUP: Record<string, string> = { dairy: "dairy", cheese: "dairy", poultry: "poultry", meat: "meat", fish: "fish", seafood: "fish", eggs: "eggs" };
+
+export function mainCategoryOf(recipe: Recipe, overrides: Record<string, string>, products: Map<string, Product>): string | undefined {
+  const main = mainProductOf(recipe, overrides);
+  const cat = main ? products.get(main)?.category : undefined;
+  return cat ? PROTEIN_GROUP[cat] : undefined;
+}
 
 export interface ScoreState {
   /** Сколько раз блюдо уже встречается в меню. */
@@ -90,6 +109,8 @@ export interface ScoreState {
   dayIndex: number;
   /** Сколько раз в меню уже стоит блюдо с этим главным продуктом (чтобы не было «одних яиц»). */
   mainUses: Map<string, number>;
+  /** Белковые категории блюд текущего дня: сколько блюд каждой уже стоит. */
+  dayCats: Map<string, number>;
 }
 
 /** Вспомогательные продукты: сами по себе не делают блюдо «яичным», «куриным» и т. п. */
@@ -162,6 +183,8 @@ function scoreCandidate(
   if (st.dayRecipes.has(c.recipe.id)) varietyPenalty += 10;
   // Не больше пары блюд в неделю с одним и тем же главным продуктом (яйца, творог, курица…).
   for (const key of keyProductsOf(c.recipe, c.overrides)) varietyPenalty += MAIN_REPEAT_PENALTY * Math.max(0, (st.mainUses.get(key) ?? 0) - 1);
+  // Разнообразие внутри дня: не курица и в обед, и на ужин, не творог и утром, и на перекус.
+  if (c.mainCat) varietyPenalty += DAY_CAT_PENALTY * (st.dayCats.get(c.mainCat) ?? 0);
 
   const proteinScore = Math.min(1, c.recipe.protein / 35);
 
@@ -206,7 +229,7 @@ export function withCustomLikes(s: PlannerSettings, index: CatalogIndex): Planne
 }
 
 export function emptyState(dayIndex = 0): ScoreState {
-  return { uses: new Map(), lastDay: new Map(), products: new Set(), dayRecipes: new Set(), dayIndex, mainUses: new Map() };
+  return { uses: new Map(), lastDay: new Map(), products: new Set(), dayRecipes: new Set(), dayIndex, mainUses: new Map(), dayCats: new Map() };
 }
 
 export function stateFromPlan(plan: MenuPlan, index: CatalogIndex, dayIndex: number, skipEntryId?: string): ScoreState {
@@ -217,8 +240,12 @@ export function stateFromPlan(plan: MenuPlan, index: CatalogIndex, dayIndex: num
       st.uses.set(e.recipeId, (st.uses.get(e.recipeId) ?? 0) + 1);
       const prev = st.lastDay.get(e.recipeId);
       if (prev === undefined || Math.abs(dayIndex - d.index) < Math.abs(dayIndex - prev)) st.lastDay.set(e.recipeId, d.index);
-      if (d.index === dayIndex) st.dayRecipes.add(e.recipeId);
       const r = index.recipes.get(e.recipeId);
+      if (d.index === dayIndex) {
+        st.dayRecipes.add(e.recipeId);
+        const cat = r ? mainCategoryOf(r, e.overrides ?? {}, index.products) : undefined;
+        if (cat) st.dayCats.set(cat, (st.dayCats.get(cat) ?? 0) + 1);
+      }
       r?.ingredients.forEach((i) => st.products.add(e.overrides?.[i.productId] ?? i.productId));
       if (r) for (const key of keyProductsOf(r, e.overrides ?? {})) st.mainUses.set(key, (st.mainUses.get(key) ?? 0) + 1);
     }
@@ -232,6 +259,7 @@ function addToState(st: ScoreState, c: Candidate) {
   st.dayRecipes.add(c.recipe.id);
   c.recipe.ingredients.forEach((i) => st.products.add(c.overrides[i.productId] ?? i.productId));
   for (const key of keyProductsOf(c.recipe, c.overrides)) st.mainUses.set(key, (st.mainUses.get(key) ?? 0) + 1);
+  if (c.mainCat) st.dayCats.set(c.mainCat, (st.dayCats.get(c.mainCat) ?? 0) + 1);
 }
 
 /** Ранжирует допустимые блюда для конкретного места в меню (используется при замене). */
@@ -268,6 +296,7 @@ function fillDay(
 ): PlanDay {
   st.dayIndex = dayIndex;
   st.dayRecipes = new Set();
+  st.dayCats = new Map();
   const servings = familyServings(s);
   const entries: PlanEntry[] = [];
   for (const meal of enabledMeals(s)) {
