@@ -2,7 +2,7 @@
 
 import { History, RotateCcw, Trash2 } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useSession } from "next-auth/react";
+import { useSafeSession } from "@/lib/use-safe-session";
 import * as React from "react";
 import { toast } from "sonner";
 import { useSyncStatus } from "@/components/providers/sync-provider";
@@ -34,7 +34,7 @@ function isPlan(v: unknown): v is MenuPlan {
 /** История меню: открыть, повторить закупку, удалить. */
 export function MenuHistory() {
   const router = useRouter();
-  const { status } = useSession();
+  const { status } = useSafeSession();
   const localHistory = useApp((s) => s.localHistory);
   const removeHistory = useApp((s) => s.removeHistory);
   const loadFromHistory = useApp((s) => s.loadFromHistory);

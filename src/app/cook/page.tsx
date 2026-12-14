@@ -16,6 +16,7 @@ import { familyServings } from "@/domain/scaling";
 import { suggestFromStock } from "@/domain/suggestions";
 import { formatQty } from "@/domain/units";
 import { useApp } from "@/store/app-store";
+import { recipeTimeLabel } from "@/lib/recipe-time";
 
 function CookView({ index }: { index: CatalogIndex }) {
   const params = useSearchParams();
@@ -101,7 +102,7 @@ function CookView({ index }: { index: CatalogIndex }) {
                     <div className="mt-1 flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
                       <Badge tone={s.coverage === 1 ? "primary" : "accent"}>{s.coverage === 1 ? "всё есть" : `есть ${Math.round(s.coverage * 100)}%`}</Badge>
                       <span className="flex items-center gap-1">
-                        <Clock className="size-3" /> {s.recipe.timeMin} мин
+                        <Clock className="size-3" /> {recipeTimeLabel(s.recipe)}
                       </span>
                     </div>
                     {s.missing.length > 0 && (

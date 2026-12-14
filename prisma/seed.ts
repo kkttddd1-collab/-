@@ -74,6 +74,7 @@ async function main() {
       emoji: r.emoji,
       mealTypes: r.mealTypes,
       timeMin: r.timeMin,
+      waitMin: r.waitMin ?? null,
       methods: r.methods,
       equipment: r.equipment ?? [],
       kcal: r.kcal,

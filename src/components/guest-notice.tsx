@@ -2,14 +2,14 @@
 
 import { X } from "lucide-react";
 import Link from "next/link";
-import { useSession } from "next-auth/react";
+import { useSafeSession } from "@/lib/use-safe-session";
 import * as React from "react";
 
 const KEY = "guest-notice-dismissed";
 
 /** Напоминание гостю: данные хранятся только в этом браузере и пропадут, если очистить его данные или сменить телефон. */
 export function GuestNotice() {
-  const { status } = useSession();
+  const { status } = useSafeSession();
   const [hidden, setHidden] = React.useState(true);
   React.useEffect(() => {
     try {

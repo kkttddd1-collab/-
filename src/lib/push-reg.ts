@@ -4,6 +4,9 @@
  */
 export const PUSH_SCOPE = "/push-v2/";
 export const PUSH_SCRIPT = "/push-sw.js";
+/** Служба работы без интернета (public/sw.js): страницы и каталог из кэша, когда нет связи. */
+export const OFFLINE_SCOPE = "/";
+export const OFFLINE_SCRIPT = "/sw.js";
 
 export async function getPushRegistration(timeoutMs = 15000): Promise<ServiceWorkerRegistration> {
   const reg = await navigator.serviceWorker.register(PUSH_SCRIPT, { scope: PUSH_SCOPE, updateViaCache: "none" });

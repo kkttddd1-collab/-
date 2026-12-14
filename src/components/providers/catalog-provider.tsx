@@ -7,6 +7,7 @@ import type { Catalog } from "@/domain/types";
 import { reconcileStores } from "@/domain/city-stores";
 import { useCityId } from "@/lib/use-city";
 import { useApp } from "@/store/app-store";
+import { useHydrated } from "@/lib/use-hydrated";
 
 interface CatalogCtx {
   index: CatalogIndex | null;
@@ -90,4 +91,12 @@ export function CatalogProvider({ children }: { children: React.ReactNode }) {
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }
 
-export const useCatalog = () => React.useContext(Ctx);
+/**
+ * Каталог для компонентов. Во время гидратации отвечает «загружается», как сервер:
+ * если каталог успел прийти раньше, чем ожила эта часть страницы, разметка иначе разошлась бы с серверной.
+ */
+export function useCatalog(): CatalogCtx {
+  const ctx = React.useContext(Ctx);
+  const ready = useHydrated();
+  return ready ? ctx : { ...ctx, index: null, base: null, loading: true, error: null };
+}

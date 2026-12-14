@@ -16,6 +16,8 @@ import { formatMoney } from "@/domain/units";
 import { MEAL_LABELS } from "@/lib/labels";
 import { cn, plural } from "@/lib/utils";
 import { useApp } from "@/store/app-store";
+import { matchesQuery } from "@/lib/search-text";
+import { recipeTimeLabel, totalTimeMin } from "@/lib/recipe-time";
 
 function RecipesView({ index }: { index: CatalogIndex }) {
   const settings = useApp((s) => s.settings);
@@ -31,12 +33,11 @@ function RecipesView({ index }: { index: CatalogIndex }) {
   const [gentle, setGentle] = React.useState(false);
 
   const list = React.useMemo(() => {
-    const query = q.trim().toLowerCase();
     return [...index.recipes.values()]
-      .filter((r) => !query || r.name.toLowerCase().includes(query) || r.ingredients.some((i) => index.products.get(i.productId)?.name.toLowerCase().includes(query)))
+      .filter((r) => matchesQuery([r.name, ...r.ingredients.map((i) => index.products.get(i.productId)?.name ?? "")], q))
       .filter((r) => !meal || r.mealTypes.includes(meal))
       .filter((r) => !onlyFav || favorites.includes(r.id))
-      .filter((r) => !quick || r.timeMin <= 30)
+      .filter((r) => !quick || totalTimeMin(r) <= 30)
       .filter((r) => !mine || r.custom)
       .filter((r) => !pp || isHealthy(r, index.products))
       .filter((r) => !gentle || r.gentle)
@@ -126,7 +127,7 @@ function RecipesView({ index }: { index: CatalogIndex }) {
                     <h2 className="font-display line-clamp-2 text-[15px] leading-5 group-hover:text-brand">{r.name}</h2>
                     <div className="mt-1.5 flex flex-wrap gap-x-2.5 gap-y-1 text-xs text-muted-foreground">
                       <span className="flex items-center gap-1">
-                        <MetaArt name="clock" /> {r.timeMin} мин
+                        <MetaArt name="clock" /> {recipeTimeLabel(r)}
                       </span>
                       <span className="flex items-center gap-1">
                         <MetaArt name="flame" /> {r.kcal}

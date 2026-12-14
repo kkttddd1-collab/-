@@ -12,6 +12,7 @@ import { DEFAULT_CITY_ID } from "@/data/cities";
 import { ruDate, useCityChosen, useCityId } from "@/lib/use-city";
 import { cn } from "@/lib/utils";
 import { useApp } from "@/store/app-store";
+import { matchesQuery } from "@/lib/search-text";
 
 /** Окно выбора города: от него зависят магазины и цены на всём сайте. */
 export function CityPickerDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (v: boolean) => void }) {
@@ -40,7 +41,7 @@ export function CityPickerDialog({ open, onOpenChange }: { open: boolean; onOpen
     toast.success(`Город: ${cityById(id).name}. Магазины и цены подстроены.`);
   };
 
-  const list = CITIES.filter((c) => c.name.toLowerCase().includes(q.trim().toLowerCase()));
+  const list = CITIES.filter((c) => matchesQuery(c.name, q));
   const guessCity = guess && guess !== current ? cityById(guess) : null;
 
   return (

@@ -80,7 +80,7 @@ const D: Def[] = [
   // Молочные
   { id: "milk", name: "Молоко 2,5%", cat: "dairy", unit: "ml", tags: ["lactose", "animal"], al: ["milk"], life: 7, subs: ["lactose_free_milk", "oat_milk"], packs: [[900, 89]] },
   { id: "lactose_free_milk", name: "Молоко безлактозное 1,5%", cat: "dairy", unit: "ml", tags: ["animal"], al: ["milk"], life: 10, subs: ["oat_milk"], packs: [[900, 139]] },
-  { id: "oat_milk", name: "Напиток овсяный", cat: "dairy", unit: "ml", life: 30, packs: [[1000, 189]] },
+  { id: "oat_milk", name: "Напиток овсяный", cat: "dairy", unit: "ml", tags: ["gluten"], al: ["gluten"], life: 30, packs: [[1000, 189]] },
   { id: "kefir", name: "Кефир 2,5%", cat: "dairy", unit: "ml", tags: ["lactose", "animal"], al: ["milk"], life: 7, packs: [[900, 99]] },
   { id: "sour_cream", name: "Сметана 15%", cat: "dairy", unit: "g", tags: ["lactose", "animal"], al: ["milk"], life: 10, subs: ["yogurt"], packs: [[300, 109]] },
   { id: "cottage_cheese", name: "Творог 5%", cat: "dairy", unit: "g", tags: ["lactose", "animal"], al: ["milk"], life: 7, packs: [[300, 159]] },
@@ -159,7 +159,8 @@ const D: Def[] = [
   { id: "coconut_milk", name: "Кокосовое молоко", cat: "other", unit: "ml", tags: ["fatty"], life: 365, packs: [[400, 169]] },
   { id: "tortilla", name: "Тортильи пшеничные", cat: "bread", unit: "g", tags: ["gluten"], al: ["gluten"], life: 30, subs: ["lavash"], packs: [[240, 129]] },
   { id: "sesame", name: "Кунжут", cat: "nuts", unit: "g", tags: ["fatty"], al: ["sesame"], life: 365, packs: [[100, 99]] },
-  { id: "curry_paste", name: "Паста карри тайская", cat: "other", unit: "g", life: 365, packs: [[50, 149]] },
+  { id: "curry_paste", name: "Паста карри тайская", cat: "other", unit: "g", tags: ["seafood", "animal"], al: ["fish", "shellfish"], life: 365, subs: ["curry_spice"], packs: [[50, 149]] },
+  { id: "curry_spice", name: "Приправа карри молотая", cat: "other", unit: "g", life: 365, packs: [[20, 59]] },
   { id: "couscous", name: "Кускус", cat: "grains", unit: "g", tags: ["gluten"], al: ["gluten"], life: 365, subs: ["bulgur", "rice"], packs: [[450, 119]] },
   { id: "chili_pepper", name: "Перец чили", cat: "vegetables", unit: "g", life: 14, packs: [["loose", 10, 899]] },
   { id: "nori", name: "Нори (листы для суши)", cat: "other", unit: "g", life: 365, packs: [[20, 129]] },
@@ -170,7 +171,7 @@ const D: Def[] = [
   { id: "pickles", name: "Огурцы солёные", cat: "vegetables", unit: "g", life: 365, packs: [[670, 149]] },
   { id: "cocoa", name: "Какао-порошок", cat: "other", unit: "g", life: 365, packs: [[100, 159]] },
   { id: "cream_cheese", name: "Сыр творожный", cat: "dairy", unit: "g", tags: ["lactose", "animal", "fatty"], al: ["milk"], life: 21, packs: [[140, 149]] },
-  { id: "pelmeni", name: "Пельмени замороженные", cat: "meat", unit: "g", tags: ["meat", "animal", "fatty"], al: ["gluten"], life: 180, packs: [[800, 329]] },
+  { id: "pelmeni", name: "Пельмени замороженные", cat: "meat", unit: "g", tags: ["meat", "animal", "fatty"], al: ["gluten", "eggs"], life: 180, packs: [[800, 329]] },
   { id: "buckwheat_flour", name: "Мука гречневая", cat: "other", unit: "g", life: 365, subs: ["flour"], packs: [[500, 119]] },
 ];
 

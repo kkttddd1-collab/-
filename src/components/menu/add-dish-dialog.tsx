@@ -15,6 +15,8 @@ import { familyServings } from "@/domain/scaling";
 import type { MealType, MenuPlan } from "@/domain/types";
 import { MEAL_LABELS } from "@/lib/labels";
 import { useApp } from "@/store/app-store";
+import { matchesQuery } from "@/lib/search-text";
+import { recipeTimeLabel } from "@/lib/recipe-time";
 
 /** Добавление блюда в день: из каталога или своего рецепта. Блюда с аллергенами добавить нельзя. */
 export function AddDishDialog({ plan, dayIndex, index, open, onOpenChange }: { plan: MenuPlan; dayIndex: number; index: CatalogIndex; open: boolean; onOpenChange: (o: boolean) => void }) {
@@ -25,9 +27,8 @@ export function AddDishDialog({ plan, dayIndex, index, open, onOpenChange }: { p
   const [onlyFav, setOnlyFav] = React.useState(false);
 
   const list = React.useMemo(() => {
-    const query = q.trim().toLowerCase();
     return [...index.recipes.values()]
-      .filter((r) => (!query || r.name.toLowerCase().includes(query)) && (!onlyFav || favorites.includes(r.id)))
+      .filter((r) => matchesQuery([r.name, ...r.ingredients.map((i) => index.products.get(i.productId)?.name ?? "")], q) && (!onlyFav || favorites.includes(r.id)))
       .map((r) => {
         const check = checkRecipe(r, plan.settings, index.products);
         const allergy = r.ingredients.some((i) => {
@@ -66,7 +67,7 @@ export function AddDishDialog({ plan, dayIndex, index, open, onOpenChange }: { p
                     {r.name} {r.custom && <span className="text-xs text-warning">· мой рецепт</span>}
                   </div>
                   <div className="text-xs text-muted-foreground">
-                    {r.timeMin} мин · {r.kcal} ккал · {r.mealTypes.map((m) => MEAL_LABELS[m].toLowerCase()).join(", ")}
+                    {recipeTimeLabel(r)} · {r.kcal} ккал · {r.mealTypes.map((m) => MEAL_LABELS[m].toLowerCase()).join(", ")}
                   </div>
                   {!check.allowed && (
                     <div className={`mt-0.5 flex items-center gap-1 text-xs ${allergy ? "text-danger" : "text-warning"}`}>

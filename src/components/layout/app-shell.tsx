@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useSession } from "next-auth/react";
+import { useSafeSession } from "@/lib/use-safe-session";
 import * as React from "react";
 import { AppearanceButton } from "@/components/appearance-editor";
 import { BrandMark } from "@/components/brand-mark";
@@ -17,6 +17,7 @@ import { useSyncStatus } from "@/components/providers/sync-provider";
 import { computeBasketView } from "@/lib/basket-view";
 import { cn } from "@/lib/utils";
 import { useApp } from "@/store/app-store";
+import { useHydrated } from "@/lib/use-hydrated";
 
 /** Разделы боковой панели на компьютере. */
 const MAIN: { href: string; label: string; art: NavArtName }[] = [
@@ -108,7 +109,7 @@ function SyncBadge() {
   const status = useSyncStatus((s) => s.status);
   const peers = useSyncStatus((s) => s.peers);
   const remoteAt = useSyncStatus((s) => s.remoteAt);
-  const { data } = useSession();
+  const { data } = useSafeSession();
   // «Обновлено с другого устройства» показываем несколько секунд.
   const [flash, setFlash] = React.useState(false);
   React.useEffect(() => {
@@ -148,15 +149,18 @@ function useShoppingLeft(): number {
   const plan = useApp((s) => s.plan);
   const pantry = useApp((s) => s.pantry);
   const shopping = useApp((s) => s.shopping);
+  const ready = useHydrated();
   return React.useMemo(() => {
-    if (!plan || !index) return 0;
+    if (!ready || !plan || !index) return 0;
     const view = computeBasketView(index, plan, pantry, shopping);
     return view.items.filter((i) => i.toBuy > 0 && !shopping.checked[i.productId]).length + view.manual.filter((m) => !shopping.checked[m.id]).length;
-  }, [index, plan, pantry, shopping]);
+  }, [ready, index, plan, pantry, shopping]);
 }
 
 function useBuyCount() {
-  return useApp((s) => s.buyList.filter((i) => i.qty > 0 && !i.checked).length);
+  const ready = useHydrated();
+  const n = useApp((s) => s.buyList.filter((i) => i.qty > 0 && !i.checked).length);
+  return ready ? n : 0;
 }
 
 /** Строка разделов в шапке: плашки с иллюстрацией; активная залита акцентом и в рамке. */

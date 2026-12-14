@@ -135,7 +135,26 @@ function MenuView({ index, plan }: { index: CatalogIndex; plan: MenuPlan }) {
         </div>
       )}
 
-      <BudgetSummary plan={plan} view={view} />
+      <BudgetSummary
+        plan={plan}
+        view={view}
+        satiety={
+          lacking
+            ? {
+                avgKcal,
+                target,
+                extraCost,
+                onScale:
+                  factor > 1.01
+                    ? () => {
+                        updatePlan((p) => scalePortions(p, factor));
+                        toast.success("Порции увеличены, список покупок пересчитан");
+                      }
+                    : null,
+              }
+            : null
+        }
+      />
 
       <div className="sticky top-12 z-20 -mx-4 mt-6 border-b bg-background/95 px-4 backdrop-blur lg:top-[38px] lg:mx-0 lg:px-0">
         <div className="flex gap-1 overflow-x-auto overflow-y-hidden overscroll-x-contain scrollbar-none" role="tablist" aria-label="Дни">
@@ -215,24 +234,6 @@ function MenuView({ index, plan }: { index: CatalogIndex; plan: MenuPlan }) {
               Б {totals.protein} · Ж {totals.fat} · У {totals.carbs} г за день
               {!goal && ` · ориентир ${REF_KCAL} ккал для взрослого, свою норму можно задать в «Составить меню»`}
             </p>
-            {lacking && scaled && (
-              <div className="mt-2 flex flex-wrap items-center justify-between gap-2 rounded-xl bg-warning-soft px-3 py-2 text-xs">
-                <span>
-                  В среднем за день меню даёт {avgKcal} ккал из {target}. Можно увеличить порции до ×{scaled.settings.adultPortion.toLocaleString("ru-RU")}
-                  {extraCost > 0 ? `, покупка вырастет примерно на ${formatMoney(extraCost)}` : ""}.
-                </span>
-                <Button
-                  size="sm"
-                  variant="outline"
-                  onClick={() => {
-                    updatePlan((p) => scalePortions(p, factor));
-                    toast.success("Порции увеличены, список покупок пересчитан");
-                  }}
-                >
-                  Подогнать порции
-                </Button>
-              </div>
-            )}
           </div>
         )}
         {current.entries.length === 0 ? (

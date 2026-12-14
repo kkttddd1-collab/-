@@ -53,3 +53,22 @@ describe("Целостность каталога", () => {
     }
   });
 });
+
+describe("Время ожидания и аллергены", () => {
+  it("ожидание задано только у существующих рецептов", async () => {
+    const { RECIPE_WAIT_MIN } = await import("@/data/recipe-wait");
+    const ids = new Set(RECIPES.map((r) => r.id));
+    for (const id of Object.keys(RECIPE_WAIT_MIN)) expect(ids.has(id), id).toBe(true);
+  });
+  it("если в шагах есть ночь или замачивание на часы, у рецепта указано ожидание", () => {
+    const long = /на ночь|замочите (перловку|горох)|минимум на \d+ час|на \d+(–\d+)? час|на час|замоченную заранее/i;
+    for (const r of RECIPES) if (r.steps.some((s) => long.test(s))) expect(r.waitMin, r.id).toBeGreaterThan(0);
+  });
+  it("аллергены в составе продуктов", () => {
+    const p = (id: string) => catalog.products.find((x) => x.id === id)!;
+    expect(p("oat_milk").allergens).toContain("gluten");
+    expect(p("curry_paste").allergens).toEqual(expect.arrayContaining(["fish", "shellfish"]));
+    expect(p("curry_paste").substitutes).toContain("curry_spice");
+    expect(p("pelmeni").allergens).toContain("eggs");
+  });
+});

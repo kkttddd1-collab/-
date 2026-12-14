@@ -4,6 +4,7 @@ import { WEEKLY_RECIPES } from "./recipes-weekly";
 import { HOME_RECIPES } from "./recipes-home";
 import { DAILY_RECIPES } from "./recipes-daily";
 import { WORLD_RECIPES } from "./recipes-world";
+import { RECIPE_WAIT_MIN } from "./recipe-wait";
 
 /**
  * Каталог рецептов. Количество ингредиентов указано НА 1 ПОРЦИЮ.
@@ -92,7 +93,7 @@ const BASE_RECIPES: Recipe[] = [
     "Слегка измельчите орехи ножом.",
     "Выложите в миску йогурт, банан и посыпьте орехами.",
   ]),
-  R("millet_porridge", "Пшённая каша на молоке", "🥣", B, 30, ["boil", "multicooker"], [310, 10, 8, 50], "millet:60,milk:180,butter:5", [
+  R("millet_porridge", "Пшённая каша на молоке", "🥣", B, 35, ["boil", "multicooker"], [310, 10, 8, 50], "millet:60,milk:180,butter:5", [
     "Тщательно промойте пшено, залейте кипятком на 2 минуты и слейте воду — уйдёт горечь.",
     "Залейте пшено молоком, посолите и доведите до кипения.",
     "Варите на слабом огне 20–25 минут, помешивая. В мультиварке — режим «Каша», 30 минут.",
@@ -156,7 +157,7 @@ const BASE_RECIPES: Recipe[] = [
     "Через 10 минут добавьте поломанные спагетти и варите ещё 6–7 минут.",
     "Выньте курицу, отделите мясо от костей и верните в суп. Посыпьте зеленью.",
   ]),
-  R("borscht", "Борщ", "🥣", L, 60, ["boil", "stew"], [290, 15, 12, 28], "beef:90,beet:80,cabbage:80,potato:80,carrot:30,onion:30,tomato_paste:15,sunflower_oil:8,sour_cream:20,garlic:3", [
+  R("borscht", "Борщ", "🥣", L, 70, ["boil", "stew"], [290, 15, 12, 28], "beef:90,beet:80,cabbage:80,potato:80,carrot:30,onion:30,tomato_paste:15,sunflower_oil:8,sour_cream:20,garlic:3", [
     "Залейте говядину водой, доведите до кипения, снимите пену и варите 40 минут.",
     "Натрите свёклу и морковь, нарежьте лук. Обжарьте на масле 5 минут, добавьте томатную пасту и тушите ещё 5 минут.",
     "Добавьте в бульон картофель кубиками, через 10 минут — нашинкованную капусту.",
@@ -472,4 +473,8 @@ const GENTLE_EXISTING = new Set([
 ]);
 
 /** Весь каталог: базовые рецепты + рецепты правильного питания + еженедельные пополнения. */
-export const RECIPES: Recipe[] = [...BASE_RECIPES, ...PP_RECIPES, ...WEEKLY_RECIPES, ...WORLD_RECIPES, ...HOME_RECIPES, ...DAILY_RECIPES].map((r) => (GENTLE_EXISTING.has(r.id) ? { ...r, gentle: true } : r));
+export const RECIPES: Recipe[] = [...BASE_RECIPES, ...PP_RECIPES, ...WEEKLY_RECIPES, ...WORLD_RECIPES, ...HOME_RECIPES, ...DAILY_RECIPES].map((r) => {
+  const out = GENTLE_EXISTING.has(r.id) ? { ...r, gentle: true } : r;
+  const wait = RECIPE_WAIT_MIN[r.id];
+  return wait ? { ...out, waitMin: wait } : out;
+});

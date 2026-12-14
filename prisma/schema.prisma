@@ -222,6 +222,8 @@ model Recipe {
   photoUrl    String?
   mealTypes   String[]
   timeMin     Int
+  /// Пассивное ожидание заранее (замачивание, ночь в холодильнике), минут.
+  waitMin     Int?
   methods     String[]
   equipment   String[]
   kcal        Float

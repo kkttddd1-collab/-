@@ -2,7 +2,7 @@
 
 import { LifeBuoy } from "lucide-react";
 import { usePathname } from "next/navigation";
-import { useSession } from "next-auth/react";
+import { useSafeSession } from "@/lib/use-safe-session";
 import * as React from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -14,7 +14,7 @@ import { cn } from "@/lib/utils";
 export function SupportButton({ className }: { className?: string }) {
   const [open, setOpen] = React.useState(false);
   const path = usePathname();
-  const { data } = useSession();
+  const { data } = useSafeSession();
   const [message, setMessage] = React.useState("");
   const [email, setEmail] = React.useState("");
   const [website, setWebsite] = React.useState("");

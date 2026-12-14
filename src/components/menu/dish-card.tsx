@@ -16,6 +16,7 @@ import { dishCost, type CatalogIndex } from "@/domain/pricing";
 import type { MealType, MenuPlan, PlanEntry, Recipe } from "@/domain/types";
 import { formatMoney } from "@/domain/units";
 import { MEAL_LABELS } from "@/lib/labels";
+import { recipeTimeLabel } from "@/lib/recipe-time";
 import { cn } from "@/lib/utils";
 import { useApp } from "@/store/app-store";
 
@@ -93,7 +94,7 @@ export function DishCard({ entry, plan, index, dayIndex }: { entry: PlanEntry; p
         </button>
         <div className="flex flex-wrap gap-x-3 gap-y-1 text-xs text-muted-foreground">
           <span className="flex items-center gap-1">
-            <Clock className="size-3.5" /> {v.timeMin} мин
+            <Clock className="size-3.5" /> {recipeTimeLabel({ timeMin: v.timeMin, waitMin: recipe.waitMin })}
           </span>
           <span className="flex items-center gap-1">
             <Flame className="size-3.5" /> {v.kcal} ккал
@@ -228,7 +229,7 @@ function ReplaceDialog({
                     <span className="min-w-0 flex-1">
                       <span className="block text-sm font-medium">{c.recipe.name}</span>
                       <span className="text-xs text-muted-foreground">
-                        {c.recipe.timeMin} мин · {c.recipe.kcal} ккал {favorites.includes(c.recipe.id) && "· ♥"}
+                        {recipeTimeLabel(c.recipe)} · {c.recipe.kcal} ккал {favorites.includes(c.recipe.id) && "· ♥"}
                       </span>
                     </span>
                     <span className="text-right text-sm">

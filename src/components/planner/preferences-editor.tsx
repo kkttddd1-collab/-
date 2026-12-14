@@ -8,6 +8,7 @@ import type { FoodPreference, PlannerSettings, PrefCategory, Product } from "@/d
 import { PREF_CATEGORY_LABELS } from "@/lib/labels";
 import { cn } from "@/lib/utils";
 import { TagInput } from "./tag-input";
+import { matchesQuery } from "@/lib/search-text";
 
 const ORDER: PrefCategory[] = ["meat", "poultry", "fish", "seafood", "vegetables", "fruits", "grains", "pasta", "dairy", "eggs", "bread", "cheese", "nuts", "other"];
 
@@ -78,8 +79,7 @@ export function PreferencesEditor({
     onChange({ preferences: next });
   };
 
-  const query = q.trim().toLowerCase();
-  const filtered = query ? [...index.products.values()].filter((p) => p.name.toLowerCase().includes(query)) : null;
+  const filtered = q.trim() ? [...index.products.values()].filter((p) => matchesQuery(p.name, q)) : null;
 
   const row = (p: Product) => (
     <li key={p.id} className="flex items-center justify-between gap-3 py-2">

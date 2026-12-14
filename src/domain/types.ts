@@ -114,8 +114,10 @@ export interface Recipe {
   emoji: string;
   imageUrl?: string;
   mealTypes: MealType[];
-  /** Активное + пассивное время, минут. */
+  /** Время готовки, минут (без долгого ожидания из waitMin). */
   timeMin: number;
+  /** Пассивное ожидание заранее, минут: замачивание, ночь в холодильнике, настаивание. */
+  waitMin?: number;
   methods: CookMethod[];
   equipment?: Equipment[];
   /** На 1 порцию. */

@@ -2,7 +2,7 @@
 
 import { Copy, LogOut, Users } from "lucide-react";
 import Link from "next/link";
-import { useSession } from "next-auth/react";
+import { useSafeSession } from "@/lib/use-safe-session";
 import * as React from "react";
 import { toast } from "sonner";
 import { applyShared } from "@/components/providers/household-sync";
@@ -25,7 +25,7 @@ async function call(method: string, body?: unknown) {
 
 /** Общий семейный список: создать семью и пригласить по коду либо войти по коду. */
 export function FamilyListCard() {
-  const { status } = useSession();
+  const { status } = useSafeSession();
   const household = useApp((s) => s.household);
   const [code, setCode] = React.useState("");
   const [busy, setBusy] = React.useState(false);

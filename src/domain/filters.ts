@@ -1,4 +1,5 @@
 import type { PlannerSettings, Product, Recipe } from "./types";
+import { totalTimeMin } from "@/lib/recipe-time";
 
 export type RejectReason =
   | { kind: "allergy"; productId: string }
@@ -88,7 +89,7 @@ export function checkRecipe(recipe: Recipe, s: PlannerSettings, products: Map<st
   // Пустой список способов = «не ограничивать» (при составлении меню сайт требует выбрать способы отдельно).
   if (s.methods.length > 0 && !recipe.methods.some((m) => s.methods.includes(m))) reasons.push({ kind: "method" });
   if ((recipe.equipment ?? []).some((e) => !s.equipment.includes(e))) reasons.push({ kind: "equipment" });
-  if (s.maxTime !== null && recipe.timeMin > s.maxTime) reasons.push({ kind: "time" });
+  if (s.maxTime !== null && totalTimeMin(recipe) > s.maxTime) reasons.push({ kind: "time" });
 
   return { allowed: reasons.length === 0, overrides, reasons };
 }

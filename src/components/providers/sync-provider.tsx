@@ -55,7 +55,8 @@ export function SyncProvider({ children }: { children: React.ReactNode }) {
   React.useEffect(() => {
     if (!hydrated) return;
     if (status === "unauthenticated") {
-      setStatus("guest");
+      // Без связи вход не проверить: данные аккаунта на устройстве — значит, это «нет связи», а не гость.
+      setStatus(useApp.getState().syncOwner && !navigator.onLine ? "offline" : "guest");
       // На устройстве лежат данные аккаунта, а входа уже нет (срок вышел или пароль сменили на другом устройстве):
       // стираем их, чтобы не остались у постороннего. Сначала убеждаемся, что это ответ сервера, а не обрыв связи.
       if (useApp.getState().syncOwner && !voluntarySignOut) {
@@ -68,6 +69,15 @@ export function SyncProvider({ children }: { children: React.ReactNode }) {
       voluntarySignOut = false;
     }
   }, [status, hydrated, setStatus]);
+
+  // Приложение открыли без связи: проверить вход не удалось. Связь вернулась — проверяем снова, иначе отметки,
+  // сделанные без интернета (например, в магазине), не уйдут в профиль, пока приложение не свернут и не откроют.
+  React.useEffect(() => {
+    if (status === "authenticated") return;
+    const onOnline = () => void refresh.current();
+    window.addEventListener("online", onOnline);
+    return () => window.removeEventListener("online", onOnline);
+  }, [status]);
 
   // Живая синхронизация: правки уходят на сервер сразу, чужие правки приходят в течение нескольких секунд.
   React.useEffect(() => {

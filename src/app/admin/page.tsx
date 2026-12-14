@@ -28,7 +28,7 @@ export default async function AdminPage() {
   const pct = s.users.total ? Math.round((s.users.withMenu / s.users.total) * 100) : 0;
   return (
     <>
-      <PageHeader title="Статистика" description="Только суммарные числа по зарегистрированным пользователям. Посещения сайта (в том числе без регистрации) смотрите в Vercel: проект, раздел Analytics." />
+      <PageHeader title="Статистика" description="Только суммарные числа по зарегистрированным пользователям. Заходы вошедших — в разделе «Кто и когда заходил»; посещения без регистрации — в Яндекс Метрике, если она подключена." />
       <div className="mb-3 flex flex-wrap gap-x-5 gap-y-1">
         <Link href="/admin/messages" className="text-sm font-medium text-brand">
           Сообщения из поддержки{unread > 0 ? ` (новых: ${unread})` : ""} →

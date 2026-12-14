@@ -2,7 +2,7 @@
 
 import { Bell, GraduationCap, Coins, Heart, History, KeyRound, LogIn, LogOut, Refrigerator, ShieldAlert, ShieldCheck, Smartphone, UserRound, Users } from "lucide-react";
 import Link from "next/link";
-import { useSession } from "next-auth/react";
+import { useSafeSession } from "@/lib/use-safe-session";
 import * as React from "react";
 import { toast } from "sonner";
 import { RecipeImage, WithCatalog } from "@/components/common";
@@ -25,7 +25,7 @@ import { ALLERGEN_LABELS, DIET_LABELS, MODE_LABELS } from "@/lib/labels";
 import { useApp } from "@/store/app-store";
 
 function AccountCard() {
-  const { data, status } = useSession();
+  const { data, status } = useSafeSession();
   if (status === "loading") return null;
   if (status !== "authenticated")
     return (
@@ -79,7 +79,7 @@ function AccountCard() {
 
 /** Смена пароля — только для вошедших в аккаунт. */
 function SecurityCard() {
-  const { data, status } = useSession();
+  const { data, status } = useSafeSession();
   if (status !== "authenticated" || !data.user?.email) return null;
   return (
     <Card icon={<KeyRound />} title="Пароль">
@@ -90,7 +90,7 @@ function SecurityCard() {
 
 /** Удаление аккаунта и всех данных — только для вошедших в аккаунт. */
 function DeleteAccountCard() {
-  const { status } = useSession();
+  const { status } = useSafeSession();
   if (status !== "authenticated") return null;
   return (
     <Card icon={<ShieldAlert />} title="Удалить аккаунт">

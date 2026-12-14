@@ -5,7 +5,7 @@ import { sendPush } from "@/server/push";
 
 export const dynamic = "force-dynamic";
 
-/** Раз в день (Vercel Cron): напоминает о продуктах, срок годности которых заканчивается в ближайшие 2 дня. */
+/** Раз в день (cron на сервере, 07:00): напоминает о продуктах, срок годности которых заканчивается в ближайшие 2 дня. */
 export async function GET(req: Request) {
   const secret = process.env.CRON_SECRET;
   if (!secret || req.headers.get("authorization") !== `Bearer ${secret}`) return NextResponse.json({ error: "forbidden" }, { status: 403 });

@@ -14,6 +14,7 @@ import type { Recipe } from "@/domain/types";
 import { formatMoney, formatQty } from "@/domain/units";
 import { METHOD_LABELS, MEAL_LABELS } from "@/lib/labels";
 import { cn } from "@/lib/utils";
+import { recipeTimeLabel, waitLabel } from "@/lib/recipe-time";
 import { useApp } from "@/store/app-store";
 
 /** Полная карточка рецепта: фото, КБЖУ, ингредиенты на выбранное число порций, шаги, стоимость. */
@@ -99,7 +100,7 @@ export function RecipeDetails({
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-4 text-sm text-muted-foreground">
           <span className="flex items-center gap-1.5">
-            <MetaArt name="clock" className="size-5" /> {recipe.timeMin} мин
+            <MetaArt name="clock" className="size-5" /> {recipeTimeLabel(recipe)}
           </span>
           <span className="flex items-center gap-1.5">
             <MetaArt name="flame" className="size-5" /> {Math.round(recipe.kcal * servings)} ккал всего
@@ -110,6 +111,12 @@ export function RecipeDetails({
           <Stepper label="Порций" value={servings} min={0.5} max={20} step={0.5} onChange={setServings} format={(v) => v.toLocaleString("ru-RU")} />
         </div>
       </div>
+
+      {recipe.waitMin ? (
+        <p className="rounded-lg bg-[var(--icon-soft)] px-3 py-2 text-sm">
+          Начните заранее: {recipe.waitMin >= 360 ? "блюдо готовится с вечера, нужна ночь в холодильнике" : `плюс ${waitLabel(recipe.waitMin)} ожидания (замачивание, настаивание или охлаждение)`}.
+        </p>
+      ) : null}
 
       <div>
         <h3 className="menu-h font-display text-lg">Ингредиенты</h3>

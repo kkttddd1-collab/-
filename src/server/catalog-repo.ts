@@ -42,6 +42,7 @@ export async function getSystemCatalog(cityId: string = DEFAULT_CITY_ID): Promis
       imageUrl: r.imageUrl ?? undefined,
       mealTypes: r.mealTypes as MealType[],
       timeMin: r.timeMin,
+      waitMin: r.waitMin ?? undefined,
       methods: r.methods as CookMethod[],
       equipment: r.equipment as Equipment[],
       kcal: r.kcal,

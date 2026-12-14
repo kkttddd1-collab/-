@@ -10,6 +10,7 @@ import type { CatalogIndex } from "@/domain/pricing";
 import type { Catalog } from "@/domain/types";
 import { formatMoney, priceUnitLabel } from "@/domain/units";
 import { useApp } from "@/store/app-store";
+import { matchesQuery } from "@/lib/search-text";
 
 function PriceInput({ value, onSave, label }: { value: number | null; onSave: (v: number | null) => void; label: string }) {
   const [text, setText] = React.useState(value === null ? "" : String(value));
@@ -49,13 +50,12 @@ export function PriceEditor({ index, base }: { index: CatalogIndex; base: Catalo
   const resetPrice = useApp((s) => s.resetPrice);
   const [storeId, setStoreId] = React.useState(index.catalog.stores[0]?.id ?? "");
   const [q, setQ] = React.useState("");
-  const query = q.trim().toLowerCase();
   const store = index.catalog.stores.find((s) => s.id === storeId);
   const priceMap = new Map(index.catalog.prices.filter((p) => p.storeId === storeId).map((p) => [p.packageId, p]));
   const baseMap = new Map(base.prices.filter((p) => p.storeId === storeId).map((p) => [p.packageId, p]));
 
   const products = [...index.products.values()]
-    .filter((p) => !query || p.name.toLowerCase().includes(query))
+    .filter((p) => matchesQuery(p.name, q))
     .sort((a, b) => a.name.localeCompare(b.name, "ru"));
 
   return (

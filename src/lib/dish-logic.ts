@@ -66,7 +66,7 @@ export const COLORS: Record<string, [string, string]> = {
   sunflower_seeds: ["#cfc7a5", "#aea87f"], pumpkin_seeds: ["#6f9a3e", "#4e7a22"], peanut_butter: ["#b9803f", "#8f5f26"],
   sunflower_oil: ["#f5d65a", "#d9b53a"], olive_oil: ["#c3c24a", "#9c9b2a"], honey: ["#e8a63a", "#c4821a"], tomato_paste: ["#c63a2a", "#9a2519"], soy_sauce: ["#4b2d1f", "#2e190f"],
   rice_noodles: ["#f4ecd6", "#ddd0a8"], coconut_milk: ["#fbf6ea", "#e6dcc2"], tortilla: ["#e9cfa0", "#c9a870"], sesame: ["#e8dcc0", "#c9b88f"],
-  curry_paste: ["#7fae4a", "#58862a"], couscous: ["#efd8a0", "#d3b873"], chili_pepper: ["#d9352a", "#a82219"], nori: ["#2f4a3a", "#1c2f24"],
+  curry_paste: ["#7fae4a", "#58862a"], curry_spice: ["#e0a630", "#b8801a"], couscous: ["#efd8a0", "#d3b873"], chili_pepper: ["#d9352a", "#a82219"], nori: ["#2f4a3a", "#1c2f24"],
   semolina: ["#f4e9c8", "#dccb99"], split_peas: ["#d9c46a", "#b39b3a"], sauerkraut: ["#ecebc4", "#cdcb8f"], pickles: ["#7a9a3a", "#55741f"],
   cocoa: ["#6b4030", "#44261b"], cream_cheese: ["#fffaf0", "#eadfc6"], pelmeni: ["#f2dcc0", "#d6b88e"], buckwheat_flour: ["#c9b79a", "#a39073"],
   brie: ["#fbf3d9", "#e6d9ae"], camembert: ["#fbf3d9", "#e6d9ae"], blue_cheese: ["#e9eadf", "#b9bfa8"], parmesan: ["#f6dd8c", "#dcbf5a"], ghee: ["#f4c94a", "#d9a720"],

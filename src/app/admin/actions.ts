@@ -31,8 +31,8 @@ export type TestMailResult = { ok: true; to: string } | { ok: false; error: stri
 export async function sendTestMail(): Promise<TestMailResult> {
   const to = (await auth())?.user?.email;
   if (!isAdminEmail(to) || !to) return { ok: false, error: "Нет доступа" };
-  if (!mailConfigured()) return { ok: false, error: "Почта не настроена: задайте переменные в Vercel (см. README)" };
+  if (!mailConfigured()) return { ok: false, error: "Почта не настроена: заполните SMTP_HOST, SMTP_USER и SMTP_PASS в файле .env на сервере (см. README)" };
   if (!(await rateLimit(`testmail:${to}`, 5, 600))) return { ok: false, error: "Слишком часто. Подождите несколько минут." };
   const ok = await sendMail(to, "Самобранка: проверка почты", "Если вы читаете это письмо, отправка писем с сайта настроена правильно. Теперь ссылки для смены пароля будут приходить пользователям сами.");
-  return ok ? { ok: true, to } : { ok: false, error: "Не удалось отправить. Проверьте ключи в Vercel (Environment Variables) и журнал функции." };
+  return ok ? { ok: true, to } : { ok: false, error: "Не удалось отправить. Проверьте SMTP_* в файле .env на сервере и журнал: docker compose logs app." };
 }

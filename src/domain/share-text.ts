@@ -1,5 +1,6 @@
 import type { MealType, MenuPlan, Recipe } from "@/domain/types";
 import { formatMoney } from "@/domain/units";
+import { recipeTimeLabel } from "@/lib/recipe-time";
 
 const MEALS: Record<MealType, string> = { breakfast: "Завтрак", lunch: "Обед", dinner: "Ужин", snack: "Перекус" };
 
@@ -36,7 +37,7 @@ export function shoppingShareText(groups: ShareListGroup[], total: number): stri
 
 /** Рецепт текстом: название, время, ингредиенты и шаги. */
 export function recipeShareText(recipe: Recipe, ingredientLines: string[]): string {
-  const lines = [recipe.name, `${recipe.timeMin} мин · ${recipe.kcal} ккал на порцию`, "", "Ингредиенты", ...ingredientLines.map((l) => `• ${l}`)];
+  const lines = [recipe.name, `${recipeTimeLabel(recipe)} · ${recipe.kcal} ккал на порцию`, "", "Ингредиенты", ...ingredientLines.map((l) => `• ${l}`)];
   if (recipe.steps.length) lines.push("", "Приготовление", ...recipe.steps.map((s, i) => `${i + 1}. ${s}`));
   return lines.join("\n");
 }

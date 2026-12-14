@@ -99,7 +99,7 @@ function StoresView({ index }: { index: CatalogIndex }) {
           const count = storePrices.length;
           const realCount = storePrices.filter((p) => p.source === "catalog" || p.source === "manual").length;
           return (
-            <div key={s.id} className={cn("rounded-2xl border bg-card p-4 transition-opacity", !on && "opacity-70")}>
+            <div key={s.id} className={cn("rounded-2xl border bg-card p-4 transition-colors", !on && "border-dashed bg-muted/40")}>
               <div className="flex items-start gap-3">
                 <StoreMark store={s} size="md" />
                 <div className="min-w-0 flex-1">

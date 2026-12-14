@@ -2,7 +2,7 @@
 
 import { Bell, BellOff, Loader2 } from "lucide-react";
 import Link from "next/link";
-import { useSession } from "next-auth/react";
+import { useSafeSession } from "@/lib/use-safe-session";
 import * as React from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -44,7 +44,7 @@ async function save(sub: PushSubscription, topics: Topics) {
 
 /** Push-уведомления: «срок годности подходит» и «новое меню готово». */
 export function NotificationsCard() {
-  const { status } = useSession();
+  const { status } = useSafeSession();
   const [supported, setSupported] = React.useState<boolean | null>(null);
   const [server, setServer] = React.useState<{ configured: boolean; publicKey: string | null } | null>(null);
   /** Подписка этого устройства есть на сервере (уведомления включены). */

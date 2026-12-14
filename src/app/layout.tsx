@@ -42,10 +42,10 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="ru" suppressHydrationWarning>
-      <head>
-        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
-      </head>
       <body className="antialiased">
+        {/* Тема до гидратации — без «вспышки» светлой темы. Скрипт в body, а не в head:
+            в head React 19 иногда сбивался при сверке разметки и перерисовывал всю страницу. */}
+        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
         <Providers>
           <AppShell>{children}</AppShell>
         </Providers>
