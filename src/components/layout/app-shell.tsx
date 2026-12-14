@@ -163,7 +163,7 @@ function useBuyCount() {
 function QuickLinks({ path, className }: { path: string; className?: string }) {
   const buy = useBuyCount();
   return (
-    <nav aria-label="Разделы" className={cn("flex gap-2 overflow-x-auto py-2 scrollbar-none", className)}>
+    <nav aria-label="Разделы" className={cn("flex gap-2 overflow-x-auto overflow-y-hidden py-2 scrollbar-none", className)}>
       {QUICK.map((q) => (
         <NavChip key={q.href} href={q.href} label={q.label} art={q.art} active={isActive(path, q.href)} badge={q.href === "/to-buy" ? buy : undefined} compact />
       ))}

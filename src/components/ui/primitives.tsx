@@ -147,7 +147,7 @@ export function Segmented<T extends string | number | null>({
   ariaLabel?: string;
 }) {
   return (
-    <div role="radiogroup" aria-label={ariaLabel} className={cn("flex gap-1 rounded-xl bg-muted p-1 overflow-x-auto scrollbar-none", className)}>
+    <div role="radiogroup" aria-label={ariaLabel} className={cn("flex gap-1 rounded-xl bg-muted p-1 overflow-x-auto overflow-y-hidden scrollbar-none", className)}>
       {options.map((o) => {
         const active = o.value === value;
         return (

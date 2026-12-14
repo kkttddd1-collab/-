@@ -75,7 +75,7 @@ function RecipesView({ index }: { index: CatalogIndex }) {
           <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
           <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Блюдо или продукт, например «курица»" className="pl-9" aria-label="Поиск рецептов" />
         </div>
-        <div className="-mx-4 flex items-start gap-2 overflow-x-auto px-4 pb-1 scrollbar-none sm:mx-0 sm:flex-wrap sm:px-0">
+        <div className="-mx-4 flex items-start gap-2 overflow-x-auto overflow-y-hidden overscroll-x-contain px-4 pb-1 scrollbar-none sm:mx-0 sm:flex-wrap sm:px-0">
           <Chip selected={meal === null} onClick={() => setMeal(null)}>
             Все
           </Chip>

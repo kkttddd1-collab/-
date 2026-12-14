@@ -138,7 +138,7 @@ function MenuView({ index, plan }: { index: CatalogIndex; plan: MenuPlan }) {
       <BudgetSummary plan={plan} view={view} />
 
       <div className="sticky top-12 z-20 -mx-4 mt-6 border-b bg-background/95 px-4 backdrop-blur lg:top-[38px] lg:mx-0 lg:px-0">
-        <div className="flex gap-1 overflow-x-auto scrollbar-none" role="tablist" aria-label="Дни">
+        <div className="flex gap-1 overflow-x-auto overflow-y-hidden overscroll-x-contain scrollbar-none" role="tablist" aria-label="Дни">
           {plan.days.map((d) => {
             const t = dayTitle(d.index);
             const active = d.index === current.index;
@@ -151,7 +151,7 @@ function MenuView({ index, plan }: { index: CatalogIndex; plan: MenuPlan }) {
                 onClick={() => setDay(d.index)}
                 className={cn(
                   "relative flex shrink-0 cursor-pointer flex-col items-center px-3 py-2 text-xs transition-colors",
-                  active ? "text-foreground after:absolute after:inset-x-2 after:-bottom-px after:h-0.5 after:rounded-full after:bg-primary" : "text-muted-foreground hover:text-foreground",
+                  active ? "text-foreground after:absolute after:inset-x-2 after:bottom-0 after:h-0.5 after:rounded-full after:bg-primary" : "text-muted-foreground hover:text-foreground",
                 )}
               >
                 <span className={cn("text-sm", active && "font-medium")}>День {d.index + 1}</span>
