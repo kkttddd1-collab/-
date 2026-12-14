@@ -69,14 +69,18 @@ def get(path: str) -> str | None:
     f = os.path.join(args.cache, hashlib.md5(path.encode()).hexdigest() + ".html")
     if os.path.exists(f) and os.path.getsize(f) > 0:
         return open(f, encoding="utf-8", errors="replace").read()
+    # Качаем во временный файл и переносим целиком: процессы одного города делят кэш, и без этого второй процесс
+    # читал недокачанную карту сайта (14.12.2026: в Москве 4863 страницы вместо 7368 — половина цен пропала).
+    tmp = f"{f}.{os.getpid()}.part"
     for attempt in range(6):
         pace()
-        r = subprocess.run(["curl", "-s", "-L", "--max-time", "60", "-A", UA, "-o", f, "-w", "%{http_code}", BASE + path], capture_output=True, text=True)
-        if r.stdout.strip() == "200" and os.path.getsize(f) > 0:
+        r = subprocess.run(["curl", "-s", "-L", "--max-time", "60", "-A", UA, "-o", tmp, "-w", "%{http_code}", BASE + path], capture_output=True, text=True)
+        if r.stdout.strip() == "200" and os.path.exists(tmp) and os.path.getsize(tmp) > 0:
+            os.replace(tmp, f)
             return open(f, encoding="utf-8", errors="replace").read()
         time.sleep(2 + attempt * 2)
-    if os.path.exists(f):
-        os.remove(f)
+    if os.path.exists(tmp):
+        os.remove(tmp)
     return None
 
 
