@@ -1,13 +1,13 @@
 import type { CityPriceData } from "./types";
 
 /**
- * Цены магазинов города «Красноярск» с сайта krasnoyarsk.shopoclick.ru на 2026-12-14. Собрано скриптом scripts/shopoclick (fetch.py + build_ts.py), вручную не править.
+ * Цены магазинов города «Красноярск» с сайта krasnoyarsk.shopoclick.ru на 2026-12-15. Собрано скриптом scripts/shopoclick (fetch.py + build_ts.py), вручную не править.
  * Сайт показывает обычные цены без акций; для каждой сети берётся один магазин города, поэтому в вашем магазине цена может отличаться.
  * Цена продукта — «типичный» товар категории (медиана по нескольким брендам), пересчитанный на нашу упаковку; у весовых товаров — цена за 1 кг.
  * prices: [магазин, упаковка нашего каталога, цена ₽]; factors: уровень цен магазина к базовым ценам каталога (для демо-цен продуктов, которых нет на сайте).
  */
 const data: CityPriceData = {
-  date: "2026-12-14",
+  date: "2026-12-15",
   factors: {"lenta": 0.94, "magnit": 0.94, "metro": 1.01, "pyaterochka": 1.07},
   prices: [
     // lenta
@@ -23,7 +23,7 @@ const data: CityPriceData = {
     ["lenta", "cabbage_0", 32],
     ["lenta", "canned_tuna_0", 169],
     ["lenta", "carrot_0", 34],
-    ["lenta", "chicken_drumstick_0", 396],
+    ["lenta", "chicken_drumstick_0", 385],
     ["lenta", "chicken_fillet_0", 214],
     ["lenta", "chicken_fillet_1", 429],
     ["lenta", "chicken_liver_0", 239],
@@ -96,6 +96,7 @@ const data: CityPriceData = {
     ["magnit", "cottage_cheese_0", 146],
     ["magnit", "cream_0", 133],
     ["magnit", "cucumber_0", 192],
+    ["magnit", "eggplant_0", 300],
     ["magnit", "flour_0", 76],
     ["magnit", "frozen_veg_mix_0", 215],
     ["magnit", "ginger_0", 600],
@@ -118,7 +119,6 @@ const data: CityPriceData = {
     ["magnit", "pasta_penne_0", 84],
     ["magnit", "potato_0", 37],
     ["magnit", "potato_1", 92],
-    ["magnit", "pumpkin_0", 130],
     ["magnit", "radish_0", 360],
     ["magnit", "rice_0", 151],
     ["magnit", "ryazhenka_0", 54],
@@ -134,27 +134,29 @@ const data: CityPriceData = {
     ["magnit", "tomato_paste_0", 121],
     ["magnit", "whole_grain_bread_0", 65],
     // metro
-    ["metro", "avocado_0", 669],
+    ["metro", "avocado_0", 659],
     ["metro", "barley_0", 39],
     ["metro", "beans_0", 144],
-    ["metro", "beet_0", 49],
-    ["metro", "bell_pepper_0", 319],
+    ["metro", "beet_0", 57],
+    ["metro", "bell_pepper_0", 359],
     ["metro", "bread_0", 57],
     ["metro", "buckwheat_0", 177],
     ["metro", "bulgur_0", 176],
     ["metro", "butter_0", 199],
-    ["metro", "cabbage_0", 51],
+    ["metro", "cabbage_0", 58],
     ["metro", "canned_tuna_0", 186],
-    ["metro", "carrot_0", 47],
-    ["metro", "cauliflower_0", 281],
+    ["metro", "carrot_0", 51],
+    ["metro", "cauliflower_0", 277],
+    ["metro", "chicken_drumstick_0", 314],
     ["metro", "chicken_fillet_0", 240],
     ["metro", "chicken_fillet_1", 479],
+    ["metro", "chicken_liver_0", 258],
     ["metro", "corn_0", 139],
     ["metro", "cottage_cheese_0", 155],
     ["metro", "cream_0", 139],
     ["metro", "cucumber_0", 329],
     ["metro", "eggplant_0", 329],
-    ["metro", "eggs_0", 156],
+    ["metro", "eggs_0", 144],
     ["metro", "flour_0", 78],
     ["metro", "frozen_berries_0", 283],
     ["metro", "frozen_veg_mix_0", 149],
@@ -168,10 +170,10 @@ const data: CityPriceData = {
     ["metro", "milk_0", 131],
     ["metro", "millet_0", 94],
     ["metro", "minced_chicken_0", 243],
-    ["metro", "minced_meat_0", 203],
-    ["metro", "minced_meat_1", 406],
-    ["metro", "mushrooms_0", 170],
-    ["metro", "oat_milk_0", 106],
+    ["metro", "minced_meat_0", 195],
+    ["metro", "minced_meat_1", 390],
+    ["metro", "mushrooms_0", 197],
+    ["metro", "oat_milk_0", 119],
     ["metro", "oats_0", 87],
     ["metro", "olive_oil_0", 619],
     ["metro", "olives_0", 167],
@@ -182,7 +184,7 @@ const data: CityPriceData = {
     ["metro", "potato_1", 112],
     ["metro", "pumpkin_0", 90],
     ["metro", "quinoa_0", 304],
-    ["metro", "radish_0", 338],
+    ["metro", "radish_0", 370],
     ["metro", "rice_0", 159],
     ["metro", "ryazhenka_0", 65],
     ["metro", "rye_bread_0", 104],
@@ -190,8 +192,8 @@ const data: CityPriceData = {
     ["metro", "shrimp_0", 525],
     ["metro", "sour_cream_0", 95],
     ["metro", "sunflower_oil_0", 132],
-    ["metro", "sweet_potato_0", 266],
-    ["metro", "tomato_0", 273],
+    ["metro", "sweet_potato_0", 286],
+    ["metro", "tomato_0", 261],
     ["metro", "tomato_paste_0", 129],
     // pyaterochka
     ["pyaterochka", "barley_0", 75],
