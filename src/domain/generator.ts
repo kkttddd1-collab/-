@@ -324,7 +324,7 @@ function fillDay(
   return { index: dayIndex, entries };
 }
 
-export function planPurchaseCost(plan: MenuPlan, index: CatalogIndex, pantry?: PantryItem[]): number {
+function planTotals(plan: MenuPlan, index: CatalogIndex, pantry?: PantryItem[]) {
   const needs = computeNeeds(plan, index.recipes, pantry);
   return basketTotals(
     buildBasket(index, needs, {
@@ -332,7 +332,53 @@ export function planPurchaseCost(plan: MenuPlan, index: CatalogIndex, pantry?: P
       priorityStoreId: plan.settings.priorityStoreId,
       strategy: plan.settings.shoppingStrategy,
     }),
-  ).purchaseCost;
+  );
+}
+
+export function planPurchaseCost(plan: MenuPlan, index: CatalogIndex, pantry?: PantryItem[]): number {
+  return planTotals(plan, index, pantry).purchaseCost;
+}
+
+// Evaluate actual packages, including shared ingredients and pantry deductions.
+function improveCoverage(plan: MenuPlan, index: CatalogIndex, ctx: GenContext, pools: Map<MealType, Candidate[]>) {
+  const s = plan.settings;
+  if (!["breakfast","lunch","dinner"].every(m=>enabledMeals(s).some(x=>x===m))) return plan;
+  const target = s.nutrition?.kcal ?? 1800;
+  const limit = effectiveBudget(s);
+  const energy = (id: string) => (index.recipes.get(id)?.kcal ?? 0) * s.adultPortion;
+  const daily = plan.days.map(d => d.entries.reduce((n,e)=>n+energy(e.recipeId),0));
+  if (!daily.length || daily.reduce((n,k)=>n+k,0) >= daily.length * target * .85) return plan;
+  let totals = planTotals(plan,index,ctx.pantry);
+  if (totals.purchaseCost > limit) return plan;
+  const days = plan.days.map(d=>({...d,entries:[...d.entries]}));
+  const result = {...plan, days};
+  let checks = 0;
+  for (const i of daily.map((_,i)=>i).sort((a,b)=>daily[a]-daily[b])) {
+    const entries = days[i].entries;
+    for (const [j,old] of entries.entries()) {
+      if (daily[i] >= target * .95 || checks >= 200) break;
+      const options = (pools.get(old.mealType) ?? []).filter(c=>
+        energy(c.recipe.id)>energy(old.recipeId) &&
+        !entries.some(e=>e.recipeId===c.recipe.id) &&
+        days.filter(d=>d.entries.some(e=>e.recipeId===c.recipe.id)).length < Math.ceil(days.length/3)
+      ).sort((a,b)=>a.costPerServing/a.recipe.kcal-b.costPerServing/b.recipe.kcal);
+      let best = old, score = 0, selected = totals;
+      for (const c of options.slice(0,8)) {
+        const gain = energy(c.recipe.id)-energy(old.recipeId);
+        if (daily[i]+gain > target*1.05 || checks>=200) continue;
+        checks++;
+        entries[j] = {...old,recipeId:c.recipe.id,overrides:Object.keys(c.overrides).length?c.overrides:undefined};
+        const t = planTotals(result,index,ctx.pantry);
+        if (t.purchaseCost>limit || t.unavailableCount>totals.unavailableCount || t.leftoverValue>totals.leftoverValue) continue;
+        const value = Math.min(gain,target-daily[i]) + (totals.leftoverValue-t.leftoverValue)*.3;
+        if(value>score){best=entries[j];score=value;selected=t;}
+      }
+      entries[j]=best;
+      daily[i]+=energy(best.recipeId)-energy(old.recipeId);
+      totals=selected;
+    }
+  }
+  return result;
 }
 
 /**
@@ -409,7 +455,7 @@ export function generatePlan(settings: PlannerSettings, index: CatalogIndex, ctx
   for (let d = 0; d < s.days; d++) days.push(fillDay(d, s, index, pools, st, ctx, random));
 
   let plan: MenuPlan = { id: newId("plan"), createdAt: new Date().toISOString(), days, settings, warnings };
-  plan = fitBudget(plan, index, ctx);
+  plan = improveCoverage(fitBudget(plan, index, ctx), index, ctx, pools);
 
   const budget = effectiveBudget(s);
   const total = planPurchaseCost(plan, index, ctx.pantry);

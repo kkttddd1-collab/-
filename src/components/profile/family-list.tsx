@@ -30,6 +30,16 @@ export function FamilyListCard() {
   const [code, setCode] = React.useState("");
   const [busy, setBusy] = React.useState(false);
 
+  React.useEffect(()=>{
+    if(status!=="authenticated" || household) return;
+    const match=location.hash.match(/^#family-([A-Z0-9]{8})$/);
+    if(match) {
+      setCode(match[1]);
+      history.replaceState(null,"",location.pathname+location.search+"#family");
+      document.getElementById("family")?.scrollIntoView();
+    }
+  },[status,household]);
+
   if (status !== "authenticated")
     return (
       <p className="text-sm text-muted-foreground">
@@ -104,6 +114,14 @@ export function FamilyListCard() {
             <Copy /> Копировать
           </Button>
         </div>
+        <Button type="button" variant="outline" onClick={async()=>{
+          try {
+            await navigator.clipboard.writeText(location.origin+"/profile#family-"+household.code);
+            toast.success("Ссылка скопирована. Отправьте её только близким.");
+          } catch {toast.error("Скопируйте код вручную");}
+        }}>Скопировать приглашение</Button>
+        <p className="text-sm">Ссылка содержит действующий код семьи. Участники увидят общие покупки, запасы и семейные расходы при активном Плюсе.</p>
+        <Expenses key={household.code} />
         <Button
           variant="outline"
           className="w-full border-danger/40 text-danger hover:bg-danger-soft"
@@ -179,6 +197,7 @@ export function FamilyListCard() {
         }}
       >
         <Input
+          id="family"
           aria-label="Код приглашения"
           value={code}
           onChange={(e) => setCode(e.target.value.toUpperCase().slice(0, 8))}
@@ -196,4 +215,39 @@ export function FamilyListCard() {
       </form>
     </div>
   );
+}
+
+type Ledger={householdId:string;rows:{id:string;amount:number;createdAt:string}[]};
+function Expenses(){
+  const [ledger,setLedger]=React.useState<Ledger|null>(null);
+  const [message,setMessage]=React.useState("");
+  const [busy,setBusy]=React.useState(false);
+  const [value,setValue]=React.useState("");
+  const load=React.useCallback(async (signal?:AbortSignal,entry?:{householdId:string;amount:number})=>{
+    setBusy(true);
+    try{
+      const r=await fetch("/api/household/expenses",{signal,cache:"no-store",...(entry?{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(entry)}:{})});
+      const data=await r.json();
+      if(signal?.aborted)return;
+      if(!r.ok){setLedger(null);setMessage(data.error||"История недоступна");return;}
+      setLedger(data);setMessage("");
+      if(entry)setValue("");
+    }catch{if(!signal?.aborted)setMessage("Ошибка связи. Обновите историю перед повтором.");}
+    finally{if(!signal?.aborted)setBusy(false);}
+  },[]);
+  React.useEffect(()=>{const c=new AbortController();void load(c.signal);return ()=>c.abort();},[load]);
+  const amount=Math.round(Number(value.replace(",","."))*100);
+  const money=(n:number)=>(n/100).toLocaleString("ru-RU",{style:"currency",currency:"RUB"});
+  return <section className="space-y-2 rounded-xl border p-3">
+    <strong>Расходы семьи · Плюс</strong>
+    <p role="status">{message}</p>
+    {ledger && <>
+      <p>Последние {ledger.rows.length} из максимум 50 показанных записей · {money(ledger.rows.reduce((s,r)=>s+r.amount,0))}</p>
+      <Input aria-label="Сумма чека в рублях" inputMode="decimal" placeholder="Сумма чека, ₽" value={value} onChange={e=>setValue(e.target.value)}/>
+      <Button type="button" disabled={busy||!/^\d+([.,]\d{1,2})?$/.test(value)||amount<1||amount>100000000}
+        onClick={()=>void load(undefined,{amount,householdId:ledger.householdId})}>Добавить расход</Button>
+      <ul className="max-h-60 overflow-auto">{ledger.rows.map(r=><li key={r.id}>{new Date(r.createdAt).toLocaleString("ru-RU")} · {money(r.amount)}</li>)}</ul>
+    </>}
+    <Button type="button" variant="outline" disabled={busy} onClick={()=>void load()}>Обновить историю</Button>
+  </section>;
 }

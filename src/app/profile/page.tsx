@@ -221,10 +221,11 @@ function ProfileView({ index }: { index: CatalogIndex }) {
                   <td>Да</td><td className="bg-primary-soft">Да</td>
                 </tr>
               ))}
+              <tr className="border-t"><th scope="row" className="text-left">Журнал расходов семьи</th><td>Нет</td><td>Да</td></tr>
               <tr className="border-t"><th scope="row" className="py-3 text-left font-normal">Цена</th><td>0 ₽</td><td className="rounded-b-xl bg-primary-soft">Уточняется</td></tr>
             </tbody>
           </table>
-          <p className="mt-3 text-sm text-muted-foreground">Дополнительные функции подписки пока не определены. Оформление и оплата недоступны.</p>
+          <p className="mt-3 text-sm text-muted-foreground">Семейный Плюс добавляет общий журнал расходов. Оформление и оплата недоступны.</p>
         </Card>
         <SecurityCard />
         <div className="flex flex-col gap-2 sm:flex-row">

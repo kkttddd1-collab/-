@@ -255,7 +255,18 @@ model RecipeIngredient {
 // ───────── Семья и уведомления ─────────
 
 /// Общий список покупок семьи: одно меню и один список на всех участников.
+model FamilyExpense {
+  id String @id @default(cuid())
+  householdId String
+  household Household @relation(fields: [householdId], references: [id], onDelete: Cascade)
+  amount Int
+  createdAt DateTime @default(now())
+  @@index([householdId, createdAt])
+}
+
 model Household {
+  plusUntil DateTime?
+  expenses FamilyExpense[]
   id        String   @id @default(cuid())
   /// Код приглашения (вводит второй участник).
   code      String   @unique
