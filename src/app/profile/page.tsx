@@ -207,6 +207,25 @@ function ProfileView({ index }: { index: CatalogIndex }) {
       <PageHeader title="Профиль" description="Настройки по умолчанию, семья, запасы, история меню и избранное." />
       <div className="space-y-4">
         <AccountCard />
+        <Card icon={<Coins />} title="Сравнение тарифов" id="plans">
+          <table className="w-full table-fixed text-center text-sm">
+            <thead><tr>
+              <th className="w-2/5 py-3 text-left" scope="col">Возможности</th>
+              <th scope="col" className="break-words">Бесплатно</th>
+              <th scope="col" className="rounded-t-xl bg-primary-soft text-brand">Плюс<br /><span className="text-xs font-normal">В проекте</span></th>
+            </tr></thead>
+            <tbody>
+              {["Меню под бюджет", "Магазины и исключения", "Список покупок и фильтры", "Общий список семьи с аккаунтом"].map((feature) => (
+                <tr key={feature} className="border-t">
+                  <th scope="row" className="py-3 pr-2 text-left font-normal">{feature}</th>
+                  <td>Да</td><td className="bg-primary-soft">Да</td>
+                </tr>
+              ))}
+              <tr className="border-t"><th scope="row" className="py-3 text-left font-normal">Цена</th><td>0 ₽</td><td className="rounded-b-xl bg-primary-soft">Уточняется</td></tr>
+            </tbody>
+          </table>
+          <p className="mt-3 text-sm text-muted-foreground">Дополнительные функции подписки пока не определены. Оформление и оплата недоступны.</p>
+        </Card>
         <SecurityCard />
         <div className="flex flex-col gap-2 sm:flex-row">
           <Button asChild variant="outline" className="w-full sm:w-auto">

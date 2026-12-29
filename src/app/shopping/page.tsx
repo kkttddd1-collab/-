@@ -86,9 +86,21 @@ function ShoppingView({ index, plan }: { index: CatalogIndex; plan: MenuPlan }) 
   const removeManual = (id: string) => setShopping((s) => ({ ...s, manual: s.manual.filter((m) => m.id !== id) }));
 
   type Row = { kind: "item"; item: BasketItem } | { kind: "manual"; item: ManualItem };
+  const [selected, selectStore] = React.useState("*");
+  const amounts = new Map<string, number>([["*", 0]]);
+  const account = (id: string, store: string | null | undefined, price: number) => {
+    const cost = isChecked(id) ? 0 : price;
+    const key = store || "";
+    amounts.set(key, (amounts.get(key) ?? 0) + cost);
+    amounts.set("*", amounts.get("*")! + cost);
+  };
+  for (const i of toBuy) account(i.productId, i.storeId, i.purchaseCost);
+  for (const m of view.manual) account(m.id, m.storeId, m.price || 0);
+  const active = amounts.has(selected) ? selected : "*";
+  const matches = (i: { storeId?: string | null }) => active === "*" || (i.storeId || "") === active;
   const groups = new Map<ShopCategory, Row[]>();
   const bought: Row[] = [];
-  for (const item of toBuy) {
+  for (const item of toBuy.filter(matches)) {
     const row: Row = { kind: "item", item };
     if (isChecked(item.productId)) bought.push(row);
     else {
@@ -96,12 +108,12 @@ function ShoppingView({ index, plan }: { index: CatalogIndex; plan: MenuPlan }) 
       groups.set(cat, [...(groups.get(cat) ?? []), row]);
     }
   }
-  for (const m of view.manual) {
+  for (const m of view.manual.filter(matches)) {
     const row: Row = { kind: "manual", item: m };
     if (isChecked(m.id)) bought.push(row);
     else groups.set(m.category, [...(groups.get(m.category) ?? []), row]);
   }
-  const totalCount = toBuy.length + view.manual.length;
+  const totalCount = toBuy.filter(matches).length + view.manual.filter(matches).length;
 
   const renderRow = (row: Row) => {
     if (row.kind === "manual") {
@@ -195,7 +207,7 @@ function ShoppingView({ index, plan }: { index: CatalogIndex; plan: MenuPlan }) 
                           : { name: index.products.get(r.item.productId)?.name ?? "продукт", qty: formatQty(r.item.toBuy, index.products.get(r.item.productId)?.unit ?? "pcs") },
                       ),
                     })),
-                    view.totals.grandTotal - view.totals.boughtCost,
+                    amounts.get(active)!,
                   ),
                 )
               }
@@ -226,6 +238,22 @@ function ShoppingView({ index, plan }: { index: CatalogIndex; plan: MenuPlan }) 
         <div className="space-y-4">
           <BudgetSummary plan={plan} view={view} />
 
+          {amounts.size > 1 && (
+            <section aria-label="Фильтр по магазинам" className="rounded-2xl border bg-card p-4">
+              <h2 className="mb-2 text-sm font-medium">Осталось купить</h2>
+              <div className="flex flex-wrap gap-2">
+                {Array.from(amounts, ([id, amount]) => (
+                  <button key={id} type="button" aria-pressed={active === id}
+                    onClick={() => selectStore(id)}
+                    className={cn("min-h-11 rounded-xl border px-3 py-2 text-sm", active === id ? "border-primary bg-primary-soft text-brand" : "hover:bg-muted")}>
+                    {id === "*" ? "Все" : id ? storeById.get(id)?.name ?? id : "Без магазина"} · {formatMoney(amount)}
+                  </button>
+                ))}
+              </div>
+              {active !== "*" && <p className="mt-2 text-xs text-muted-foreground">Фильтр действует на список и «Поделиться». Бюджет, Excel и печать учитывают всю корзину.</p>}
+            </section>
+          )}
+
           {SHOP_CATEGORY_ORDER.filter((c) => groups.has(c)).map((cat) => {
             const rows = groups.get(cat)!;
             const sum = rows.reduce((s, r) => s + (r.kind === "item" ? r.item.purchaseCost : r.item.price || 0), 0);
@@ -250,14 +278,14 @@ function ShoppingView({ index, plan }: { index: CatalogIndex; plan: MenuPlan }) 
           })}
 
           {groups.size === 0 && bought.length > 0 && (
-            <EmptyState icon={<ListChecks />} title="Всё куплено" text="Остатки от фасовки уже лежат в холодильник — они учтутся в следующем меню." />
+            <EmptyState icon={<ListChecks />} title={active === "*" ? "Всё куплено" : "Все позиции в этом фильтре куплены"} text="Остатки от фасовки учтутся в следующем меню." />
           )}
 
           {bought.length > 0 && (
             <section className="overflow-hidden rounded-2xl border bg-card opacity-90">
               <h2 className="flex items-center justify-between px-4 py-2.5 text-sm font-medium text-success">
                 Куплено · {bought.length}
-                <span className="tabular">{formatMoney(view.totals.boughtCost)}</span>
+                <span className="tabular">{formatMoney(bought.reduce((sum, r) => sum + (r.kind === "item" ? r.item.purchaseCost : r.item.price || 0), 0))}</span>
               </h2>
               <ul className="divide-y">{bought.map(renderRow)}</ul>
             </section>

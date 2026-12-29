@@ -99,6 +99,8 @@ function PlannerForm({ index }: { index: CatalogIndex }) {
   };
 
   const people = settings.adults + settings.children;
+  const storeNames = index.catalog.stores.filter((s) => settings.storeIds.includes(s.id)).map((s) => s.name);
+  const excluded = [...Object.entries(settings.preferences).filter(([, v]) => v === "exclude").map(([id]) => index.products.get(id)?.name ?? id), ...settings.customExcludes];
   const likes = Object.values(settings.preferences).filter((v) => v === "like").length;
   const excl = Object.values(settings.preferences).filter((v) => v === "exclude").length;
 
@@ -147,7 +149,29 @@ function PlannerForm({ index }: { index: CatalogIndex }) {
         </aside>
       </div>
       <div className="sticky bottom-[calc(var(--bottom-nav-h)-4px)] z-30 -mx-4 mt-6 border-y bg-card/95 px-4 py-3 backdrop-blur sm:-mx-6 lg:hidden">
-        <div className="mx-auto flex max-w-lg items-center gap-3">
+        <details className="mx-auto mb-2 max-w-lg text-sm">
+          <summary className="cursor-pointer truncate py-1 font-medium text-brand">
+            Условия · магазинов {storeNames.length} · исключено {excluded.length} ▾
+          </summary>
+          <div className="max-h-[32dvh] overflow-y-auto">
+            {[
+              ["budget", "Бюджет", formatMoney(effectiveBudget(settings))],
+              ["stores", "Магазины", storeNames.join(", ") || "Не выбраны"],
+              ["prefs", "Исключения", excluded.join(", ") || "Нет"],
+              ["restrictions", "Аллергены", String(settings.allergens.length + settings.customAllergies.length)],
+            ].map(([id, label, value]) => (
+              <button key={id} type="button" className="flex w-full items-start justify-between gap-3 border-t py-3 text-left"
+                onClick={(event) => {
+                  event.currentTarget.closest("details")?.removeAttribute("open");
+                  document.getElementById(id)?.scrollIntoView({ block: "center" });
+                }}>
+                <span className="min-w-0 break-words">{label}: {value}</span>
+                <span className="text-brand">Изменить</span>
+              </button>
+            ))}
+          </div>
+        </details>
+        <div className="mx-auto flex max-w-lg flex-wrap items-center gap-3">
           <div className="min-w-0 flex-1 text-xs text-muted-foreground">
             <div className="text-base font-medium text-foreground tabular">{formatMoney(effectiveBudget(settings))}</div>
             {settings.days} {plural(settings.days, "день", "дня", "дней")} · {people} {plural(people, "человек", "человека", "человек")}
